@@ -5,8 +5,9 @@ def game_cards(source, replace):
     source = replace(source, 'let k=await B.json();if(b.current&&C.current===N){if(k.round',
         '''const k=await B.json(),round=k?.round;
         const strings=a=>Array.isArray(a)&&a.every(s=>typeof s==="string");
-        if(!strings(k?.filters)||!k.filters.length||typeof k.ready!=="boolean"||
-           (round!=null&&(!round.id||typeof round.title!=="string"||typeof round.surface!=="string"||
+        if(!strings(k?.filters)||!k.filters.length||typeof k.ready!=="boolean"||round===undefined||
+           (round!==null&&(!Number.isSafeInteger(round.id)||round.id===0||
+             typeof round.title!=="string"||!round.title.trim()||typeof round.surface!=="string"||!round.surface.trim()||
              !strings(round.hints)||!strings(round.tags)||!Array.isArray(round.turns)||
              !round.turns.every(t=>t&&typeof t.body==="string"&&(t.reply==null||typeof t.reply==="string")))))throw Error();
         if(b.current&&C.current===N){setReadError("");if(k.round''')
@@ -42,3 +43,20 @@ def game_cards(source, replace):
         if(v===version.current)setResult(response);''')
     team = '(0,ne.jsx)("button",{"aria-pressed":u==="team",onClick:()=>{u!=="team"&&E()}'
     return replace(source, team, 'ctx.gameMode!=="solo"&&'+team)
+
+
+SOLO_SOUP_PAGE = '''{
+        if(ctx.gameMode==="solo"){
+          class SoloSoupBoundary extends Ee.Component{
+            constructor(props){super(props);this.state={failed:false};}
+            static getDerivedStateFromError(){return {failed:true};}
+            render(){
+              if(!this.state.failed)return this.props.children;
+              return h("section",{className:"s8-panel",role:"alert"},
+                h("h3",null,"单人海龟汤"),h("p",null,"本局暂时无法显示。可以重新打开，继续原来的题。"),
+                h("button",{type:"button",onClick:()=>this.setState({failed:false})},"重新打开本局"));
+            }
+          }
+          page=h(SoloSoupBoundary,null,h(bn,common));
+        }else page=h(bn,common);
+      }'''

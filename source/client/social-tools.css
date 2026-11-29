@@ -1,5 +1,10 @@
 .s8 .s8-direct-tool.garden-app[data-skin]{position:relative;min-width:0;color:var(--s8-ink);background:transparent}
 .s8 .s8-direct-tool>.ph-scroll,.s8 .s8-direct-tool>.team-room,.s8 .s8-direct-tool>.game-host{position:relative;inset:auto;width:100%;height:auto;min-height:0;max-height:none;overflow:visible;box-sizing:border-box}
+/* The soup room's question list and current case divide a definite block height. */
+.s8 .s8-direct-tool[data-dest=soup]>.soup-room{
+  height:calc(100vh - 210px);height:calc(100dvh - 210px);
+  min-height:320px;max-height:760px;
+}
 .s8 .s8-direct-tool .room-nav>.game-back,.s8 .s8-direct-tool .room-nav .game-exit{display:none}
 .s8 .s8-play-hero{display:flex;align-items:center;gap:.9rem;padding:1rem;margin-bottom:.8rem;background:var(--s8-card);border:1px solid var(--s8-line);border-radius:18px}
 .s8 .s8-play-hero img{width:76px;height:76px;border-radius:15px;object-fit:cover}

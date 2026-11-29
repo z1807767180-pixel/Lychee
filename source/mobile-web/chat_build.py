@@ -2,7 +2,7 @@
 
 from chat_inbox_build import inbox_phone, inbox_journal
 import tool_views
-from game_cards import game_cards
+from game_cards import game_cards, SOLO_SOUP_PAGE
 
 
 def replace(text, old, new):
@@ -90,7 +90,7 @@ def direct_runtime(files, *, windows=False):
         initialRatio:ctx.imageRatio||(ctx.wallpaperMode?"9:16":undefined),context:!!ctx.imageRatio,onApply:picture=>ctx.wallpaper(picture)});
       else if(dest==="quiz")page=h(window.LycheeQuizV7,{React:Ee,initialId:ctx.match.id,friendPlay:ctx.friendPlay,avatarFor:id=>ctx.avatar(players.find(p=>p.id===String(id)))});
       else if(dest==="gomoku")page=h(vn,{...common,backLabel:"工具箱"});
-      else if(dest==="soup")page=h(bn,common);
+      else if(dest==="soup")'''+SOLO_SOUP_PAGE+'''
       else if(dest==="riddles")page=h(In,common);
       else throw Error("没有这个工具");
       host.render(page);unmount=()=>host.unmount();''')
