@@ -126,7 +126,8 @@
     ui.header(self?'我的资料':'个人资料');
     const card=h('section',null,'s8-profile s8-hero'),info=h('span',null,'s8-identity');
     info.append(h('b',p.name),h('small',names[rel]||''));
-    if(p.status)info.append(h('i',p.status));if(p.mood)info.append(h('small',p.mood));
+    if(p.status)info.append(h('i',p.status));
+    info.append(h('small',p.mood?'个性签名 · '+p.mood:'未填写个性签名','s8-public-signature'));
     card.append(ui.avatar(p),info);main.append(card);
     const controls=h('div',null,'s8-actions');
     function action(label,cmd){

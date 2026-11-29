@@ -31,8 +31,8 @@
       if(typeof value!=='string'||value.length>384000||!value.startsWith('/9j/'))throw Error('暂时无法读取这张图片');
       picture=value;
       const image=h('img');image.alt=name+'待保存预览';image.src='data:image/jpeg;base64,'+value;
-      image.style.cssText=kind==='avatar'?'display:block;width:84px;height:84px;border-radius:50%;object-fit:cover':
-        'display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px';
+      if(kind==='avatar')image.style.cssText='display:block;width:84px;height:84px;border-radius:50%;object-fit:cover';
+      else image.className='s8-group-hero';
       const buttons=h('div',null,'s8-actions');buttons.append(save,discard);
       preview.replaceChildren(h('h4',name+'预览'),image,buttons);status.textContent='';
     }

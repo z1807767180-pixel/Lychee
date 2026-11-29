@@ -100,21 +100,26 @@
         sectorColor(index, count) + ' ' + (start + seam) + 'deg ' + end + 'deg';
     });
     const fontSize = Math.min(29, Math.max(16, diameter * .083));
-    const room = count < 2 ? diameter * .42 : diameter * .62 * Math.sin(Math.PI / count);
+    const radiusPercent = count === 1 ? 28 : 31.5;
+    const radius = diameter * radiusPercent / 100;
+    const room = count < 2 ? diameter * .42 : 2 * radius * Math.sin(Math.PI / count);
     const numbered = count > 8 || room < fontSize * 2.35;
     const numberSize = Math.min(15, Math.max(11, diameter * .056));
     const stride = numbered ? Math.max(1, Math.ceil((String(count).length * numberSize * .62 + 4) / room)) : 1;
+    // At rest text stays upright, including when its sector finishes at either edge.
+    // Keep the entire label box between the hub, circle rim and adjacent sectors.
+    const labelSize = numbered ? numberSize : Math.min(fontSize, room / 2.8);
+    const clearance = Math.max(0, Math.min(diameter / 2 - radius, radius - diameter * .14, room / 2) - 2);
+    const labelWidth = 2 * Math.sqrt(Math.max(0, clearance ** 2 - (labelSize * .65) ** 2));
     const labelOffset = result?.index ?? 0;
     const labels = choices.map((row, index) => {
       const distance = (index - labelOffset + count) % count;
       if (distance % stride || (distance && count - distance < stride)) return null;
       const radians = (index + 0.5) * 2 * Math.PI / count;
-      const radius = count === 1 ? 28 : 31;
       return h('span', {
         key: row.id, className: 'v7-wheel-label',
-        style: { left: 50 + radius * Math.sin(radians) + '%', top: 50 - radius * Math.cos(radians) + '%',
-          fontSize: numbered ? numberSize : Math.min(fontSize, room / 2.8),
-          maxWidth: numbered ? undefined : Math.min(room * .94, diameter * .42) }
+        style: { left: 50 + radiusPercent * Math.sin(radians) + '%', top: 50 - radiusPercent * Math.cos(radians) + '%',
+          fontSize: labelSize, width: numbered ? undefined : labelWidth }
       }, numbered ? index + 1 : row.label.trim());
     });
 

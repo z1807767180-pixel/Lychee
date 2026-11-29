@@ -219,9 +219,10 @@
     }
     function members(id,data){
       const g=data.group;
-      header('群资料',btn('邀请好友',()=>go('inviteGroup',{id})));
+      header('群资料');
       const section=h('section',null,'s8-group-overview'),backdrop=h('img',null,'s8-group-hero');
-      backdrop.src=g.heroUrl||g.cover;backdrop.alt='';
+      backdrop.src=g.heroUrl||'/mobile/orchard-courtyard.jpg';backdrop.alt='';
+      if(g.hasCustomHero===false||!g.heroUrl)backdrop.classList.add('s8-group-hero-default');
       const info=h('div',null,'s8-group-info'),labels=h('div');
       labels.append(h('h2',g.name),h('small',g.subtitle||''));
       info.append(photo(g.avatarUrl||g.cover,g.name+'群头像'),labels);
@@ -230,7 +231,8 @@
       people.setAttribute('aria-label','群成员');
       const heads=h('div',null,'s8-member-strip');
       for(const m of data.members.slice(0,6))heads.append(memberChip(m,id));
-      main.append(people,heads,row('群设置','群名、简介和邀请码',()=>go('groupEdit',{id}),'/mobile/nav-me-on.webp'),
+      main.append(people,heads,row('邀请好友','选择要邀请的好友',()=>go('inviteGroup',{id})),
+        row('群设置','群名、简介和邀请码',()=>go('groupEdit',{id}),'/mobile/nav-me-on.webp'),
         row('群头像与主图','选择照片或使用 AI 生图',()=>go('groupArt',{id,kind:'avatar'}),g.avatarUrl||g.cover));
       if(data.pin)main.append(row('置顶消息',data.pin.body,()=>go('group',{id,locate:true})));
       main.append(row('聊天图片','最近聊天中的图片',()=>go('groupPhotos',{id}),'/mobile/garden-feed.webp'),
