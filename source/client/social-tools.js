@@ -33,7 +33,7 @@
     return new Proxy(values,{get(target,key){
       if(Object.hasOwn(target,key))return target[key];
       const value=window[key];
-      return ['addEventListener','removeEventListener','dispatchEvent','getComputedStyle','matchMedia','postMessage','open','requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout','setInterval','clearInterval'].includes(key)&&typeof value==='function'?value.bind(window):value;
+      return ['addEventListener','removeEventListener','dispatchEvent','getComputedStyle','matchMedia','postMessage','open','confirm','requestAnimationFrame','cancelAnimationFrame','setTimeout','clearTimeout','setInterval','clearInterval'].includes(key)&&typeof value==='function'?value.bind(window):value;
     }});
   }
   function mount(ui,params){
