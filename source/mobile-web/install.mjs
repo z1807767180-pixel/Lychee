@@ -20,6 +20,16 @@ const oldRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWit
 const v7Routes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname.startsWith('/g/')";
 const newRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname==='/api/v8/social'||url.pathname.startsWith('/g/')";
 
+// Static mobile files are streamed by the original outer server, ahead of the scoped API.
+export function installGameContentTypes(entry) {
+  const fallback = "types[extname(file)]||'application/octet-stream'";
+  const gameTypes = "{'.wasm':'application/wasm','.zip':'application/zip','.md':'text/plain; charset=utf-8','.py':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8'}";
+  const typed = "((url.pathname.includes('/client/gomoku-bot/') && " + gameTypes + "[extname(file)]) || " + fallback + ")";
+  if (entry.includes(typed)) return entry;
+  if (entry.split(fallback).length !== 2) throw Error('Unrecognized outer static file handler.');
+  return entry.replace(fallback, typed);
+}
+
 export async function installService(folder) {
   const server = join(folder,'server.mjs');
   const entry = await readFile(server,'utf8');
@@ -27,6 +37,7 @@ export async function installService(folder) {
   if (matches.length!==1 || entry.split(matches[0]).length!==2 || !entry.includes('lychee-v640/server/coexist.mjs')) {
     throw Error('Mobile 7.0: unrecognized service router. Keep the prior release.');
   }
+  const routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
   const changes = [];
   for (const name of [...Object.keys(previous),...additions]) {
     const file = join(folder,'lychee-v640','server',name);
@@ -43,7 +54,7 @@ export async function installService(folder) {
   }
   // This folder is freshly extracted by the original bootstrap; the server is not yet listening.
   for (const {file,next} of changes) await writeFile(file,next);
-  if(matches[0]!==newRoutes)await writeFile(server,entry.replace(matches[0],newRoutes));
+  if(routed!==entry)await writeFile(server,routed);
 }
 
 async function installAndroidUpdates(webRoot) {
