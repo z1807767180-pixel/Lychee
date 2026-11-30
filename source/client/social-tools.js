@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const titles={wheel:'交给命运',diet:'照记饮食',tasks:'提醒事项',focus:'番茄钟',ledger:'记账本',
-    quiz:'头脑王者',gomoku:'五子棋',soup:'海龟汤',riddles:'脑筋急转弯','ai-chat':'AI 助手','ai-image':'AI 生图',
+    quiz:'头脑王者',gomoku:'五子棋',soup:'海龟汤',riddles:'脑筋急转弯',runner:'荔枝跑酷','ai-chat':'AI 助手','ai-image':'AI 生图',
     circle:'群聊与照片',album:'原圈相册',profile:'个人资料',style:'头像与主题',notifications:'提醒与通知',
     feed:'原圈园中事',question:'原圈问一问',goal:'原圈约定',tree:'原圈荔枝树',garden:'原荔枝园',me:'原圈个人资料',tools:'原圈工具箱',notice:'公告',settings:'设置',scene:'人物场景'};
   const art={quiz:'/client/quiz-card-v7.webp',gomoku:'/mobile/tile-gomoku.webp',soup:'/mobile/tile-soup.webp',riddles:'/mobile/tile-riddles.webp'};
@@ -21,6 +21,19 @@
       document.head.append(script);
     });
     return loading;
+  }
+  const localAssets=new Map();
+  function loadLocalAsset(name){
+    if(localAssets.has(name))return localAssets.get(name);
+    const url=new URL(name,runtimeUrl);url.search=runtimeUrl.search;
+    const request=new Promise((resolve,reject)=>{
+      const css=name.endsWith('.css'),element=document.createElement(css?'link':'script');
+      if(css){element.rel='stylesheet';element.href=url.href;}else element.src=url.href;
+      element.onload=resolve;
+      element.onerror=()=>{element.remove();localAssets.delete(name);reject(Error('游戏资源未能打开，请重试。'));};
+      document.head.append(element);
+    });
+    localAssets.set(name,request);return request;
   }
   function invitation(body){
     if(typeof body!=='string')return null;
@@ -126,6 +139,22 @@
         }else if(practice)main.append(button('返回游戏大厅',()=>lobby()));
       }catch(error){if(alive(token))fail(error,()=>direct(match,practice,deck));}
     }
+    async function openLocalGame(kind){
+      clear();stage='component';const token=generation,box=h('section',null,'s8-local-game');
+      box.append(panel('正在打开游戏…','s8-muted'));main.append(box);
+      try{
+        if(kind==='runner'){
+          await Promise.all([loadLocalAsset('runner.css'),loadLocalAsset('runner-art.js')]);
+          await loadLocalAsset('social-runner.js');
+        }else{
+          await loadLocalAsset('social-gomoku-bot.js');
+        }
+        if(!alive(token))return;
+        box.replaceChildren();
+        const game=kind==='runner'?window.LycheeRunner:window.LycheeGomokuBot;
+        unmount=game.mount({node:box,accountId:me.id,back:kind==='runner'?back:()=>lobby()});
+      }catch(error){if(alive(token))fail(error,()=>openLocalGame(kind));}
+    }
     function monitorRoom(id,token){
       poll=setTimeout(async()=>{
         if(!alive(token))return;
@@ -139,7 +168,7 @@
     function hero(){
       const box=h('div',null,'s81-game-hero s81-hero-'+dest);
       if(dest==='gomoku'){
-        const heading=h('div',null,'s81-line-head');heading.append(h('h2','好友棋室'),h('small','双人对弈'));
+        const heading=h('div',null,'s81-line-head');heading.append(h('h2','五子棋室'),h('small','电脑 / 好友'));
         const tray=h('div',null,'s81-chess-tray'),board=h('div',null,'s81-chess-board');board.setAttribute('aria-hidden','true');
         for(const [x,y] of [[3,3],[11,3],[7,7],[3,11],[11,11]]){
           const star=h('i');star.style.left=(100*x/14)+'%';star.style.top=(100*y/14)+'%';board.append(star);
@@ -166,6 +195,10 @@
         solo.append(h('b','自己玩'),h('small',dest==='soup'?'独自问主持':'答题库里的题'));
         invite.append(h('b','邀请好友'),h('small',dest==='soup'?'一起猜汤底':'和好友互相出题'));
         modes.append(solo,invite);
+      }else if(dest==='gomoku'){
+        const solo=button('',()=>openLocalGame('gomoku'));
+        solo.append(h('b','自己玩'),h('small','挑战五档电脑'));
+        modes.append(solo,button('邀请好友入局',()=>lobby('friends'),true));
       }else modes.append(button(dest==='quiz'?'邀请好友对战':'邀请好友入局',()=>lobby('friends'),true));
       return modes;
     }
@@ -248,11 +281,21 @@
       try{
         if(stage==='lobby'){const data=await api.read('playLobby',{game:dest});if(alive(token))drawLobby(data,mode);}
         else if(stage==='match'){const row=await api.read('playMatch',{id:selected});if(alive(token))showMatch(row);}
-      }catch(error){if(alive(token))fail(error,()=>selected?enter(selected):lobby(mode));}
+      }catch(error){
+        if(alive(token)){
+          if(dest==='gomoku'&&stage==='lobby'&&mode==='home'){
+            if(!main.querySelector('[data-friends-unavailable]')){
+              const hint=panel('好友对局暂时无法刷新，可先与电脑下棋。','s8-muted');
+              hint.dataset.friendsUnavailable='1';main.append(hint);lastView='';
+            }
+          }else fail(error,()=>selected?enter(selected):lobby(mode));
+        }
+      }
       finally{ticking=false;if(alive(token)&&['lobby','match'].includes(stage))poll=setTimeout(()=>sync(mode,token),selected?1800:5000);}
     }
     function begin(kind,mode){
       clear();stage=kind;const token=generation;
+      if(kind==='lobby'&&mode==='home'&&dest==='gomoku')drawLobby({matches:[],ranking:[]},mode);
       function check(){if(!alive(token))return;if(ticking){poll=setTimeout(check,120);return;}sync(mode,token);}
       check();
     }
@@ -260,6 +303,7 @@
     function enter(id){selected=id;begin('match');}
     ui.header(titles[dest]||'工具箱');
     if(!Object.hasOwn(titles,dest))main.append(panel('没有这个工具'));
+    else if(dest==='runner')openLocalGame('runner');
     else if(!history&&Object.hasOwn(art,dest)){if(selected)enter(selected);else lobby();}
     else direct();
     return ()=>{disposed=true;clear();};

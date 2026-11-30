@@ -274,6 +274,17 @@ def build(out):
                  'social-v8.js','social-v8-api.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.css','social-v8-garden.css','social-tools.css',*SOCIAL_ART,
                  *TOOL_SCRIPTS, *TOOL_STYLES, *TOOL_IMAGES):
         files["client/" + name] = (ROOT / "client" / name).read_bytes()
+    for name in ("social-gomoku-bot.js", "social-runner.js", "runner-art.js", "runner.css", "runner-tile.webp"):
+        files["client/" + name] = (ROOT / "client" / name).read_bytes()
+    engine_files = {
+        "runtime": ("board.css", "engine-worker.js", "rapfi-single.js", "rapfi-single.wasm", "rapfi.data"),
+        "source": ("index.html", "SOURCES.md", "AUTHORS.txt", "LICENSE.txt", "WEIGHTS-CC0.txt",
+                   "EMSCRIPTEN-LICENSE.txt", "rebuild.py", "rapfi-source.zip"),
+    }
+    for folder, names in engine_files.items():
+        for name in names:
+            path = ROOT / "client/gomoku-bot" / folder / name
+            files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     # Use the original six emoji categories in both the social and legacy chat composers.
     source_phone = (ROOT / "source/web/mobile/phone.js").read_text(encoding="utf8")
     catalogue = re.search(r"_L=(\[\[.*?\]\])", source_phone)
