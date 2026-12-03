@@ -36,6 +36,18 @@ public final class MainActivity extends BridgeActivity {
         MessageAlerts.captureClick(this, getIntent());
         updates = new ShellUpdates(this);
         super.onCreate(state);
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                WebView web = bridge.getWebView();
+                if (web.getUrl() == null || !entry(Uri.parse(web.getUrl()))) { fallback(); return; }
+                web.evaluateJavascript("Boolean(window.lycheeSocialAndroidBack && window.lycheeSocialAndroidBack())",
+                    handled -> { if (!"true".equals(handled) && !isFinishing()) fallback(); });
+            }
+            private void fallback() {
+                setEnabled(false);
+                try { getOnBackPressedDispatcher().onBackPressed(); } finally { setEnabled(true); }
+            }
+        });
         if (state == null) updates.check(false);
     }
     @Override protected void onNewIntent(Intent intent) {
@@ -61,6 +73,7 @@ public final class MainActivity extends BridgeActivity {
                 if (!entry(Uri.parse(url))) return;
                 web.evaluateJavascript("(()=>{if(window.lycheeShellSettings)return;window.lycheeShellSettings=true;"
                     +"Object.defineProperty(window,'lycheeAndroidShellVersion',{value:"+org.json.JSONObject.quote(updates.version())+"});"
+                    +"window.dispatchEvent(new Event('lychee:android-ready'));"
                     +"function link(id,label){const a=document.createElement('a');a.id=id;a.href='"+UPDATE+"';a.textContent=label;return a}"
                     +"function install(){const v=document.querySelector('.settings-version');if(v&&!document.getElementById('lychee-shell-update')){"
                     +"const a=link('lychee-shell-update','检查安卓更新 · '+ "+org.json.JSONObject.quote(updates.versionLabel())+");a.className='entry';v.before(a)}"
