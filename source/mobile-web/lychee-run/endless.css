@@ -1,0 +1,58 @@
+.endless {
+  --paper: #fff0cf;
+  --ink: #26362c;
+  --green: #3a5b4a;
+  --gold: #ffd982;
+  background: radial-gradient(ellipse at 74% 26%, #50664e, #243a30 57%, #172920 95%);
+}
+.endless .intro { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.endless .personal { display: inline-flex; align-items: center; gap: 11px; margin: 0; font-size: 13px; color: #f2e4bf; }
+.endless .personal b { color: var(--gold); font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.endless .track { border-color: #d4c194a0; background-color: #c9c5a0; }
+.endless .stats { gap: 8px; }
+.endless .meters { padding-left: 7px; border-left: 1px solid #baa66c7d; }
+.endless .hint { background: #193b32f5; }
+.endless .hint[data-kind="train"] { background: #743218f2; color: #fff8de; }
+.endless .chase {
+  position: absolute;
+  z-index: 2;
+  inset: auto 8px 10px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0 auto;
+  padding: 4px 8px;
+  border: 1px solid #ffdd9c71;
+  border-radius: 7px;
+  color: #fff5db;
+  background: #542e21ef;
+  text-align: center;
+  pointer-events: none;
+  font-size: clamp(10px, 3.4cqw, 13px);
+}
+.endless .feedback[data-flash="caught"] {
+  background: linear-gradient(0deg, #43221cd9, transparent 58%);
+  animation: flash .48s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .endless .feedback[data-flash] { animation: none; }
+}
+.endless .overlay[data-phase="ready"] { padding-bottom: 8%; background: linear-gradient(0deg, #10251ee5, #20302972 12%, transparent 31%); }
+.endless .overlay-actions { flex-wrap: wrap; }
+@container (max-width:280px) {
+  .endless .hud { inset: 7px 7px auto; }
+  .endless .stats { gap: 5px; padding: 6px 7px; font-size: 12px; }
+  .endless .stats b { font-size: 12px; }
+  .endless .meters, .endless .coins { padding-left: 5px; }
+  .endless .icon { width: 32px; height: 32px; }
+}
+@container (max-width:235px) {
+  .endless .hud { inset: 5px 5px auto; }
+  .endless .stats { gap: 4px; }
+  .endless .meters { display: none; }
+  .endless .icon { width: 27px; height: 27px; }
+}
+@media (max-width:680px) {
+  .endless .intro { flex-direction: row; align-items: center; gap: 6px; }
+  .endless .personal { white-space: nowrap; gap: 6px; font-size: 11px; }
+  .endless .personal b { font-size: 18px; }
+}

@@ -25,9 +25,18 @@ export function installGameContentTypes(entry) {
   const fallback = "types[extname(file)]||'application/octet-stream'";
   const gameTypes = "{'.wasm':'application/wasm','.zip':'application/zip','.md':'text/plain; charset=utf-8','.py':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8'}";
   const typed = "((url.pathname.includes('/client/gomoku-bot/') && " + gameTypes + "[extname(file)]) || " + fallback + ")";
-  if (entry.includes(typed)) return entry;
-  if (entry.split(fallback).length !== 2) throw Error('Unrecognized outer static file handler.');
-  return entry.replace(fallback, typed);
+  const runnerTypes = "{'.glb':'model/gltf-binary','.mp3':'audio/mpeg'}";
+  const allTypes = "((url.pathname.startsWith('/mobile/lychee-run/') && " + runnerTypes + "[extname(file)]) || " + typed + ")";
+  if (!entry.includes(allTypes)) {
+    const original = entry.includes(typed) ? typed : fallback;
+    if (entry.split(original).length !== 2) throw Error('Unrecognized outer static file handler.');
+    entry = entry.replace(original, allTypes);
+  }
+  const pageMarker = ' const page = ';
+  const runnerDirectory = " if(url.pathname==='/mobile/lychee-run'){res.writeHead(308,{Location:'/mobile/lychee-run/'+url.search}).end();return}\n if(url.pathname==='/mobile/lychee-run/')url.pathname+='index.html';\n";
+  if (entry.includes(runnerDirectory)) return entry;
+  if (entry.split(pageMarker).length !== 2) throw Error('Unrecognized outer static page routing.');
+  return entry.replace(pageMarker, runnerDirectory + pageMarker);
 }
 
 export async function installService(folder) {
@@ -80,6 +89,7 @@ async function installAndroidUpdates(webRoot) {
   await writeFile(join(target,tag,name),apk);
   if (Number(version.split('.')[0])>=8) await writeFile(join(target,tag,'Lychee-Friends-A'+version+'.apk'),apk);
   const archives = [
+    ['8.1.5','3bfb3618883542507b4d4075b5e17ecbdb95e4352548b2a5eaa71379edd916cf',3007817],
     ['8.0.0','3a0b9149e8bf60b8e51acaa6b5274b9feb2d787100fcbb95e23240cb69abaf42'],
     ['8.1.4','409b7df2505a1efa0b355aae58b66121ae5bf4969c6498daa35ab00cab72d58c'],
     ['8.1.3','21c89c05aaa028284b3e079860327d0642415cc80b5d65179869d00390fb6cb1'],
@@ -88,11 +98,11 @@ async function installAndroidUpdates(webRoot) {
     ['8.0.1','a79805c9cf23ec4e9a485aa55e830cd119f966270cc74f52a4539913396e278c'],
   ];
   const versionCode = v => v.split('.').reduce((total,n) => total*100 + Number(n),0);
-  for (const [oldVersion, expected] of archives) {
+  for (const [oldVersion, expected, archiveBytes = 3007817] of archives) {
     if (versionCode(version) <= versionCode(oldVersion)) continue;
     const oldTag = 'android-friends-v'+oldVersion;
     const old = new URL(oldTag+'/Lychee-Friends-V'+oldVersion+'.apk',source);
-    if ((await stat(old)).size !== 3007817) throw Error('Invalid archived APK size: '+oldVersion);
+    if ((await stat(old)).size !== archiveBytes) throw Error('Invalid archived APK size: '+oldVersion);
     const archive = await readFile(old);
     if (createHash('sha256').update(archive).digest('hex') !== expected) throw Error('Archived APK differs: '+oldVersion);
     const oldFolder = join(target,oldTag);

@@ -72,6 +72,8 @@ def build(out):
     chat = out / "mobile/chat.js"
     chat.write_bytes((ROOT / "source/client/chat-inbox.js").read_bytes() + b"\n" + chat.read_bytes())
     prepare_legacy_webview(out / 'mobile')
+    # The reviewed game bundle contains its own engine; keep its exact release bytes.
+    shutil.copytree(HERE / 'lychee-run', out / 'mobile/lychee-run')
     if out.name == "www":
         if os.environ.get("RENDER") == "true":
             prepare_windows_updates(ROOT / "distribution/windows/stable.json", out / "windows-update")
