@@ -276,10 +276,11 @@ internal sealed class GardenWindow : Window {
         var env=web.CoreWebView2.Environment;
         string path=u.AbsolutePath;
         if(!IsSameOrigin(u)){e.Response=env.CreateWebResourceResponse(null,403,"Forbidden","");return;}
-        if(IsApi(path))return;
+        bool readOnly=e.Request.Method=="GET" || e.Request.Method=="HEAD";
+        if(IsApi(path) || readOnly && path.StartsWith("/mobile/lychee-run/",StringComparison.Ordinal))return;
         if(path.EndsWith("/"))path+="index.html";
         ZipArchiveEntry entry;string type;
-        if((e.Request.Method!="GET" && e.Request.Method!="HEAD") || !assets.TryGetValue(path,out entry)) {
+        if(!readOnly || !assets.TryGetValue(path,out entry)) {
             e.Response=env.CreateWebResourceResponse(null,404,"Not found","");return;
         }
         if(!types.TryGetValue(Path.GetExtension(path),out type))type="application/octet-stream";

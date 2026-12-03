@@ -136,6 +136,8 @@ def main():
         os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']=(f'--remote-debugging-port={int(debug)} --no-sandbox --disable-gpu --no-proxy-server --disable-background-networking '
             '--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1" --disable-background-timer-throttling --disable-renderer-backgrounding '
             '--disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion')
+        if os.environ.get('LYCHEE_NATIVE_WEBGL_QA')=='1':
+            os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS']+=' --enable-unsafe-swiftshader --use-angle=swiftshader'
         argv=c.create_unicode_buffer(subprocess.list2cmdline([exe,'--test-local',origin]))
         check(create(exe,argv,None,None,False,0,None,str(Path(exe).parent),c.byref(si),c.byref(pi)))
         emit({'started':pi.pid,'privateDesktop':object_name(d),'inputDesktop':active_name})

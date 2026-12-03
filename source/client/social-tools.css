@@ -132,3 +132,6 @@
 .s8 .s8-direct-tool .s81-atelier textarea{width:100%;min-height:72px;padding:9px 2px;border:0;box-shadow:none;font-size:16px;color:var(--s8-ink);background:transparent}
 .s8 .s8-direct-tool .s81-atelier .a624-switches{display:flex;justify-content:space-between;gap:6px;margin:12px 0}.s8 .s8-direct-tool .s81-atelier .a624-switches button{flex:1;color:var(--s8-ink);background:var(--s8-card);border:1px solid var(--s8-line);border-radius:var(--tool-radius)}
 .s8 .s8-direct-tool .s81-atelier .a62-primary{background:var(--s8-brand);color:white;width:100%}.s8 .s8-direct-tool .s81-atelier .a624-more button,.s8 .s8-direct-tool .s81-atelier .a62-plain{color:var(--s8-brand)}
+/* Keep the host's back button available while the demo uses its whole play area. */
+.s8 .s8-content.s8-runner-stage{padding:0;height:100%;max-width:none;overflow:hidden}
+.s8-runner-frame{display:block;border:0;width:100%;height:100%;background:#174c45}

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
-  const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝跑酷','/client/runner-tile.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
+  const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
     if(className)node.className=className;return node;

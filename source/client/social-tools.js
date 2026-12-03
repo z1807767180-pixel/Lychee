@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const titles={wheel:'交给命运',diet:'照记饮食',tasks:'提醒事项',focus:'番茄钟',ledger:'记账本',
-    quiz:'头脑王者',gomoku:'五子棋',soup:'海龟汤',riddles:'脑筋急转弯',runner:'荔枝跑酷','ai-chat':'AI 助手','ai-image':'AI 生图',
+    quiz:'头脑王者',gomoku:'五子棋',soup:'海龟汤',riddles:'脑筋急转弯',runner:'荔枝酷跑 · Demo 版','ai-chat':'AI 助手','ai-image':'AI 生图',
     circle:'群聊与照片',album:'原圈相册',profile:'个人资料',style:'头像与主题',notifications:'提醒与通知',
     feed:'原圈园中事',question:'原圈问一问',goal:'原圈约定',tree:'原圈荔枝树',garden:'原荔枝园',me:'原圈个人资料',tools:'原圈工具箱',notice:'公告',settings:'设置',scene:'人物场景'};
   const art={quiz:'/client/quiz-card-v7.webp',gomoku:'/mobile/tile-gomoku.webp',soup:'/mobile/tile-soup.webp',riddles:'/mobile/tile-riddles.webp'};
@@ -139,21 +139,25 @@
         }else if(practice)main.append(button('返回游戏大厅',()=>lobby()));
       }catch(error){if(alive(token))fail(error,()=>direct(match,practice,deck));}
     }
-    async function openLocalGame(kind){
+    function openRunner(){
+      clear();
+      const frame=h('iframe',null,'s8-runner-frame');
+      frame.title=titles.runner;
+      frame.src='/mobile/lychee-run/';
+      frame.allowFullscreen=true;
+      main.classList.add('s8-runner-stage');
+      main.append(frame);
+      unmount=()=>{frame.remove();main.classList.remove('s8-runner-stage');};
+    }
+    async function openGomoku(){
       clear();stage='component';const token=generation,box=h('section',null,'s8-local-game');
       box.append(panel('正在打开游戏…','s8-muted'));main.append(box);
       try{
-        if(kind==='runner'){
-          await Promise.all([loadLocalAsset('runner.css'),loadLocalAsset('runner-art.js')]);
-          await loadLocalAsset('social-runner.js');
-        }else{
-          await loadLocalAsset('social-gomoku-bot.js');
-        }
+        await loadLocalAsset('social-gomoku-bot.js');
         if(!alive(token))return;
         box.replaceChildren();
-        const game=kind==='runner'?window.LycheeRunner:window.LycheeGomokuBot;
-        unmount=game.mount({node:box,accountId:me.id,back:kind==='runner'?back:()=>lobby()});
-      }catch(error){if(alive(token))fail(error,()=>openLocalGame(kind));}
+        unmount=window.LycheeGomokuBot.mount({node:box,accountId:me.id,back:()=>lobby()});
+      }catch(error){if(alive(token))fail(error,openGomoku);}
     }
     function monitorRoom(id,token){
       poll=setTimeout(async()=>{
@@ -196,7 +200,7 @@
         invite.append(h('b','邀请好友'),h('small',dest==='soup'?'一起猜汤底':'和好友互相出题'));
         modes.append(solo,invite);
       }else if(dest==='gomoku'){
-        const solo=button('',()=>openLocalGame('gomoku'));
+        const solo=button('',openGomoku);
         solo.append(h('b','自己玩'),h('small','挑战五档电脑'));
         modes.append(solo,button('邀请好友入局',()=>lobby('friends'),true));
       }else modes.append(button(dest==='quiz'?'邀请好友对战':'邀请好友入局',()=>lobby('friends'),true));
@@ -303,7 +307,7 @@
     function enter(id){selected=id;begin('match');}
     ui.header(titles[dest]||'工具箱');
     if(!Object.hasOwn(titles,dest))main.append(panel('没有这个工具'));
-    else if(dest==='runner')openLocalGame('runner');
+    else if(dest==='runner')openRunner();
     else if(!history&&Object.hasOwn(art,dest)){if(selected)enter(selected);else lobby();}
     else direct();
     return ()=>{disposed=true;clear();};
