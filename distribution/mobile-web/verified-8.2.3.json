@@ -1,0 +1,341 @@
+{
+  "version": "8.2.3",
+  "origin": "https://lychee-link-check.onrender.com",
+  "verifiedAt": "2026-12-03T17:00:42.229Z",
+  "deploymentCommit": "5394fb7856a035f8ccfe9208700752ba6d4fe6b4",
+  "renderDeployId": "dep-dc8puupksfps739fb80g",
+  "renderFinishedAt": "2026-12-03T17:00:16.224304Z",
+  "publicFiles": [
+    {
+      "path": "/mobile/",
+      "size": 5228,
+      "sha256": "bb81df0378d69ef3f525df282fd4f9512a335d4bc30a3a76aa445290d1d2d466",
+      "localComparison": "identical UTF-8 text after CRLF to LF"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "size": 6,
+      "sha256": "760a46876b97cf5e46c305d6141f5fbb66ab23a5ad9991aafceaf7d9b3867ed2",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/phone.js",
+      "size": 381532,
+      "sha256": "d789c26804ea38c18bb4580df98b111af91720b9ccad8d3bdcfb9e92fc6873b2",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/social-v8.css",
+      "size": 33254,
+      "sha256": "96afe0131c49129d98f2ec0d4b94657fd1b849915ad3722ea698a581804ee11f",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/social-chat.js",
+      "size": 19898,
+      "sha256": "eae07f39ba460a03c323268f3a8a9e3c7972e6a25f9abb8897ea5228f4e1df99",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/social-v8.js",
+      "size": 35208,
+      "sha256": "1df280213bc9f1ecdd02180ed5fb35334ffb9530185d230dc3b49eb6b16fde79",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/lychee-run/index.html",
+      "size": 7571,
+      "sha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/drawing-party.js",
+      "size": 9504,
+      "sha256": "d468f37b966bead48cdf7ed3633d4857b3621cd72dbeee6026968a7967818b25",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/drawing-party.css",
+      "size": 13191,
+      "sha256": "4f344b21d31c180c6210a3b68e0357f0317b0e0d449bd5cf9e32ab22c81db6b3",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/drawing-board.js",
+      "size": 3769,
+      "sha256": "a8838730fe2dadcf338ad2d1ca278c3d6db03a8aa67d0ccb19af6d1748e1d96b",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/drawing-scenes.js",
+      "size": 14227,
+      "sha256": "c07f81389c4ff97f94f69216453f56b896bc70a1b660a550ec4e58a25a95518e",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/draw-frame-timed.webp",
+      "size": 19102,
+      "sha256": "ce21574add261e84d1c48fd4e2927635881f2b4501ef0ac2701832d80ee41e24",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/draw-frame-relay.webp",
+      "size": 16106,
+      "sha256": "12b5d9fec750181af9b3dda4971a39cfb6b5ea66e946df4eb633b9418990f44a",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/draw-frame-bluff.webp",
+      "size": 16678,
+      "sha256": "cca527521467717bbe5842001fe60ae4eb7095997d3bc1718cd78e8ef3ce46de",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/draw-scene-symbols.webp",
+      "size": 11416,
+      "sha256": "6798c710429ebc803bc39f6ab1bc2e32727254b13794d46b1ccd5a535ac2ebc2",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.3/client/draw-icon.webp",
+      "size": 10120,
+      "sha256": "9b608b6b8344f2ba2c9de68531270414e4ce640ea78c48b90fa2cc75d22904e1",
+      "localComparison": "exact bytes"
+    }
+  ],
+  "nativeUpdateVersions": {
+    "windows": "8.2.3",
+    "android": "8.2.3"
+  },
+  "anonymousSocialStatus": 401,
+  "threeAccountCandidate": {
+    "screens": [
+      "留画-公开提示与猜题",
+      "timed-等待好友",
+      "限时-私有选词",
+      "限时-画手画纸",
+      "限时-猜手看画",
+      "限时-好友猜中仍能输入",
+      "限时-我猜中了",
+      "限时-本轮揭晓",
+      "timed-轮换到下一位画手",
+      "timed-整局结算",
+      "relay-等待好友",
+      "接龙-同时开篇",
+      "接龙-交棒等待",
+      "接龙-接词作画",
+      "接龙-画已交出",
+      "接龙-收到画写词",
+      "接龙-末棒等待",
+      "接龙-翻册开篇",
+      "接龙-翻册看上一棒",
+      "接龙-翻册结尾",
+      "bluff-等待好友",
+      "真假-私有选题",
+      "真假-画手作画",
+      "真假-好友同步看画",
+      "真假-私下提名",
+      "真假-提名已交",
+      "真假-匿名选画名",
+      "真假-已投等待",
+      "真假-画手等待投票",
+      "真假-揭票与得分",
+      "bluff-轮换到下一位画手",
+      "bluff-整局结算"
+    ],
+    "homeRequests": [],
+    "lazyFirstOpen": [
+      "/mobile/assets-8.2.3/client/drawing-party.css",
+      "/mobile/assets-8.2.3/client/drawing-board.js",
+      "/mobile/assets-8.2.3/client/drawing-scenes.js",
+      "/mobile/assets-8.2.3/client/drawing-party.js",
+      "/mobile/assets-8.2.3/client/drawing-scenes.js"
+    ],
+    "oldSession": true,
+    "clock": "只跳过已核过的8秒揭晓等待",
+    "retryRecovered": true,
+    "guessKeptCanvasAndInput": true,
+    "roomReadsAfterExit": 0,
+    "androidLateBridgeDeepLink": true,
+    "oldAndroidNoMenu": true,
+    "passwordLoginAndDeepLink": true,
+    "jsErrors": []
+  },
+  "notices": {
+    "id": "mobile-web-8.2.3",
+    "title": "荔枝 V8.2.3 · 好友画室与留画提示",
+    "freshUnread": true,
+    "readPersistsAcrossLogin": true,
+    "inOwnHistory": true
+  },
+  "viewport": "390×844 Edge touch viewport",
+  "chatChecks": [
+    {
+      "view": "group",
+      "dividers": [
+        {
+          "body": "时间0",
+          "time": "2026年12月3日 23:59"
+        },
+        {
+          "body": "时间1",
+          "time": "2026年12月4日 00:00"
+        },
+        {
+          "body": "时间2",
+          "time": ""
+        },
+        {
+          "body": "时间3",
+          "time": "00:10"
+        }
+      ]
+    },
+    {
+      "view": "dm",
+      "dividers": [
+        {
+          "body": "时间0",
+          "time": "2026年12月3日 23:59"
+        },
+        {
+          "body": "时间1",
+          "time": "2026年12月4日 00:00"
+        },
+        {
+          "body": "时间2",
+          "time": ""
+        },
+        {
+          "body": "时间3",
+          "time": "00:10"
+        }
+      ]
+    },
+    "接收者实际首页和群内标记",
+    "游戏内滑动不退场，普通工具边缘可以返回",
+    "安卓标记下的双边、取消、中间和斜滑、菜单优先、根页回退"
+  ],
+  "liveMenuSurvivedIncoming": true,
+  "entryAndMenuBefore": {
+    "navigationMs": [
+      {
+        "addedNetworkDelayMs": 0,
+        "home": [
+          3,
+          3,
+          17
+        ],
+        "tools": [
+          11,
+          27,
+          25
+        ],
+        "chat": [
+          29,
+          29,
+          32
+        ]
+      },
+      {
+        "addedNetworkDelayMs": 150,
+        "home": [
+          15,
+          17,
+          7
+        ],
+        "tools": [
+          28,
+          14,
+          18
+        ],
+        "chat": [
+          190,
+          197,
+          181
+        ]
+      }
+    ],
+    "menuAndGameMs": [
+      {
+        "context": 584,
+        "menuStayedOpen": false,
+        "gomoku": 32,
+        "drawing": 50
+      },
+      {
+        "context": 587,
+        "menuStayedOpen": false,
+        "gomoku": 32,
+        "drawing": 32
+      },
+      {
+        "context": 581,
+        "menuStayedOpen": false,
+        "gomoku": 31,
+        "drawing": 33
+      }
+    ]
+  },
+  "entryAndMenuAfter": {
+    "navigationMs": [
+      {
+        "addedNetworkDelayMs": 0,
+        "home": [
+          3,
+          17,
+          3
+        ],
+        "tools": [
+          9,
+          23,
+          25
+        ],
+        "chat": [
+          24,
+          36,
+          31
+        ]
+      },
+      {
+        "addedNetworkDelayMs": 150,
+        "home": [
+          15,
+          14,
+          14
+        ],
+        "tools": [
+          26,
+          11,
+          10
+        ],
+        "chat": [
+          188,
+          185,
+          188
+        ]
+      }
+    ],
+    "menuAndGameMs": [
+      {
+        "context": 584,
+        "menuStayedOpen": true,
+        "gomoku": 31,
+        "drawing": 48
+      },
+      {
+        "context": 581,
+        "menuStayedOpen": true,
+        "gomoku": 32,
+        "drawing": 31
+      },
+      {
+        "context": 583,
+        "menuStayedOpen": true,
+        "gomoku": 32,
+        "drawing": 31
+      }
+    ]
+  },
+  "limits": "Three isolated accounts, a Chromium touch browser switching session cookies, and authenticated HTTP peers exercised gameplay; public production checks downloaded anonymous assets/channels only. Timings are 3 runs per action on the local host. Phones and personal networks were not used for these measurements."
+}

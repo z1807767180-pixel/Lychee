@@ -1,0 +1,300 @@
+{
+  "version": "8.2.3",
+  "verifiedAt": "2026-12-03T17:00:42.229Z",
+  "gitHubRelease": {
+    "commit": "a68cba9536fa2a1d79c26bf0addefb31b5480b09",
+    "tag": "windows-v8.2.3",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.3",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 23780352,
+        "sha256": "b34fbc35e2962e39051c1c02a65bc1e3399cbf763c6e530b02d39f523f152d8b",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.3/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 23330816,
+        "sha256": "9070f37cade71e256d93774df9bd7fc2030ffbfc568ea343655dea3c7cda5be5",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.3/Lychee.msi"
+      }
+    ]
+  },
+  "publicChannel": {
+    "feed": {
+      "path": "/windows-update/stable.json",
+      "size": 400,
+      "sha256": "399f6b5946d54d1854296c4c9c8699b2ba0797973d68c0da8fd2abd88e473a26"
+    },
+    "files": [
+      {
+        "path": "/windows-update/windows-v8.2.3/Lychee.exe",
+        "size": 23780352,
+        "sha256": "b34fbc35e2962e39051c1c02a65bc1e3399cbf763c6e530b02d39f523f152d8b"
+      },
+      {
+        "path": "/windows-update/windows-v8.2.3/Lychee.msi",
+        "size": 23330816,
+        "sha256": "9070f37cade71e256d93774df9bd7fc2030ffbfc568ea343655dea3c7cda5be5"
+      }
+    ]
+  },
+  "oldPackagedUpdater": {
+    "utc": "2026-12-03T17:01:45.4402478Z",
+    "clientVersion": "8.2.1.0",
+    "clientSha256": "f40fb192ad59f07c072faea7199c695f193cd6624cc62e16625cad7dc6715bb3",
+    "expectedFeed": "8.2.3",
+    "scenario": "production origin",
+    "packages": [
+      {
+        "kind": "exe",
+        "file": "Lychee.exe",
+        "bytes": 23780352,
+        "sha256": "b34fbc35e2962e39051c1c02a65bc1e3399cbf763c6e530b02d39f523f152d8b",
+        "updaterVerified": true
+      },
+      {
+        "kind": "msi",
+        "file": "Lychee.msi",
+        "bytes": 23330816,
+        "sha256": "9070f37cade71e256d93774df9bd7fc2030ffbfc568ea343655dea3c7cda5be5",
+        "updaterVerified": true
+      }
+    ],
+    "passed": true,
+    "manifestVersion": "8.2.3",
+    "proxyDecisions": [
+      "ALLOW https://lychee-link-check.onrender.com/windows-update/stable.json",
+      "ALLOW https://lychee-link-check.onrender.com/windows-update/windows-v8.2.3/Lychee.exe",
+      "ALLOW https://lychee-link-check.onrender.com/windows-update/windows-v8.2.3/Lychee.msi"
+    ],
+    "blockedConnect": []
+  },
+  "upgrade": {
+    "scope": "Independent QA install identity using production updater with isolated HTTPS feed and non-production user data",
+    "from": "8.2.1",
+    "to": "8.2.3",
+    "scenarios": {
+      "exe": {
+        "passed": true,
+        "afterRelaunch": {
+          "workspaceStatus": 200,
+          "originalAccount": true,
+          "originalGarden": true,
+          "profileMarker": true,
+          "embeddedVersion": "8.2.3"
+        },
+        "accountRetained": true,
+        "userDataRetained": true,
+        "badHashPreservedOld": true,
+        "officialManifestAndFullPackageApplied": true,
+        "latestAfterUpgrade": true
+      },
+      "msi": {
+        "passed": true,
+        "afterRelaunch": {
+          "workspaceStatus": 200,
+          "originalAccount": true,
+          "originalGarden": true,
+          "profileMarker": true,
+          "embeddedVersion": "8.2.3"
+        },
+        "accountRetained": true,
+        "userDataRetained": true,
+        "badHashPreservedOld": true,
+        "officialManifestAndFullPackageApplied": true,
+        "latestAfterUpgrade": true
+      }
+    }
+  },
+  "runtime": {
+    "browser": "Edg/158.0.4370.45",
+    "viewport": [
+      984,
+      744
+    ],
+    "chat": [
+      {
+        "view": "group",
+        "ordered": true,
+        "lostAcknowledgmentRetriedOnce": true,
+        "enter": true,
+        "shiftEnter": true,
+        "compositionEvents": true,
+        "quote": true,
+        "recall": true,
+        "fileSelection": true,
+        "pasteEvent": true,
+        "mention": true
+      },
+      {
+        "view": "dm",
+        "ordered": true,
+        "lostAcknowledgmentRetriedOnce": true,
+        "enter": true,
+        "shiftEnter": true,
+        "compositionEvents": true,
+        "quote": true,
+        "recall": true,
+        "fileSelection": true,
+        "pasteEvent": true,
+        "mention": false
+      }
+    ],
+    "refresh": [
+      {
+        "which": "another chat activity",
+        "log": true,
+        "area": true,
+        "active": true,
+        "draft": "正在写的草稿",
+        "range": [
+          1,
+          3
+        ],
+        "scroll": 180
+      },
+      {
+        "which": "current chat activity",
+        "log": false,
+        "area": true,
+        "active": true,
+        "draft": "正在写的草稿",
+        "range": [
+          1,
+          3
+        ],
+        "scroll": 180
+      }
+    ],
+    "errors": [],
+    "entryAndMenuBefore": {
+      "navigationMs": [
+        {
+          "addedNetworkDelayMs": 0,
+          "home": [
+            32,
+            32,
+            32
+          ],
+          "tools": [
+            30,
+            32,
+            31
+          ],
+          "chat": [
+            47,
+            48,
+            49
+          ]
+        },
+        {
+          "addedNetworkDelayMs": 150,
+          "home": [
+            31,
+            31,
+            32
+          ],
+          "tools": [
+            32,
+            32,
+            31
+          ],
+          "chat": [
+            182,
+            199,
+            200
+          ]
+        }
+      ],
+      "menuAndGameMs": [
+        {
+          "context": 24,
+          "menuStayedOpen": true,
+          "gomoku": 18,
+          "drawing": null
+        },
+        {
+          "context": 34,
+          "menuStayedOpen": true,
+          "gomoku": 28,
+          "drawing": null
+        },
+        {
+          "context": 36,
+          "menuStayedOpen": true,
+          "gomoku": 30,
+          "drawing": null
+        }
+      ]
+    },
+    "entryAndMenuAfter": {
+      "navigationMs": [
+        {
+          "addedNetworkDelayMs": 0,
+          "home": [
+            31,
+            32,
+            31
+          ],
+          "tools": [
+            33,
+            33,
+            33
+          ],
+          "chat": [
+            49,
+            49,
+            48
+          ]
+        },
+        {
+          "addedNetworkDelayMs": 150,
+          "home": [
+            31,
+            34,
+            33
+          ],
+          "tools": [
+            32,
+            31,
+            33
+          ],
+          "chat": [
+            200,
+            199,
+            182
+          ]
+        }
+      ],
+      "menuAndGameMs": [
+        {
+          "context": 32,
+          "menuStayedOpen": true,
+          "gomoku": 32,
+          "drawing": 35
+        },
+        {
+          "context": 35,
+          "menuStayedOpen": true,
+          "gomoku": 32,
+          "drawing": 38
+        },
+        {
+          "context": 34,
+          "menuStayedOpen": true,
+          "gomoku": 33,
+          "drawing": 21
+        }
+      ]
+    }
+  },
+  "notices": {
+    "id": "windows-8.2.3",
+    "title": "荔枝 W8.2.3 · 好友画室",
+    "freshUnread": true,
+    "readPersistsAcrossLogin": true,
+    "inOwnHistory": true
+  },
+  "limits": "Point samples from this WPF host. No general claim of faster chat on all PCs. Windows distribution follows the existing unsigned EXE/MSI channel."
+}

@@ -1,9 +1,5 @@
 # 荔枝当前计划
 
-## 手机网页 · 好友画室体验
-
-待负责人用手机浏览器和真实好友体验 V8.2.2，核对异步留画及三个房间玩法。手机体验后再定其他端。[画里有话](https://lychee-link-check.onrender.com/mobile/?drawing=garden) · [你画我猜](https://lychee-link-check.onrender.com/mobile/?drawing=games)
-
 ## 一起玩 · 人机五子棋平衡
 
 继续收集真人对局，重点看标准档。已有玩家觉得略简单，待结合具体棋局决定是否调高强度。

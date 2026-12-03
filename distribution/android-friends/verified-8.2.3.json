@@ -1,0 +1,121 @@
+{
+  "version": "8.2.3",
+  "versionCode": 80203,
+  "appId": "dev.lychee.friends",
+  "certificateSha256": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+  "signedSha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031",
+  "unsignedSha256": "6a781d374a6510012b36f6c87bbf980393b9d4b72ede55b7bb2d336dc7ba49cb",
+  "signatureSchemes": [
+    "v2",
+    "v3"
+  ],
+  "buildRun": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47153633331",
+  "delivery": {
+    "commit": "cddb79214856c6984f7e894e63fb4fa0c2175e29",
+    "run": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47157561737",
+    "job": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47157561737/job/144435665746",
+    "conclusion": "success",
+    "from": "8.2.1",
+    "to": "8.2.3",
+    "platform": "Android 15 emulator",
+    "steps": [
+      "Reconstruct the locally signed public artifact",
+      "First installation on Android 15",
+      "Publish verified APK, then advance friends update channel",
+      "Check the live update channel from the installed app",
+      "Upgrade the previous public APK through Android's installer"
+    ],
+    "completedAt": "2026-12-03T17:06:04Z",
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.3",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.3/Lychee-Friends-V8.2.3.apk",
+      "size": 3011913,
+      "sha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031"
+    },
+    "githubChannel": {
+      "version": "8.2.3",
+      "note": "好友画室新增三种多人画猜，园内留画可附提示。启动时会等待服务就绪，减少正在唤醒时的连接失败误报。",
+      "sha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031"
+    }
+  },
+  "official": {
+    "feed": {
+      "path": "/android-update/current.json",
+      "size": 263,
+      "sha256": "db05b93a5ef90da441e8f5d59108998159c276c2300de9aa22118bb511e732ee"
+    },
+    "files": [
+      {
+        "path": "/android-update/android-friends-v8.2.3/Lychee-Friends-A8.2.3.apk",
+        "size": 3011913,
+        "sha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031"
+      },
+      {
+        "path": "/android-update/android-friends-v8.2.3/Lychee-Friends-V8.2.3.apk",
+        "size": 3011913,
+        "sha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031"
+      }
+    ]
+  },
+  "wakeSimulation": {
+    "browser": "158.0.8127.91",
+    "fixtures": {
+      "wake200": [
+        200,
+        "waking"
+      ],
+      "wake503": [
+        503,
+        "waking"
+      ],
+      "down502": [
+        502,
+        "other"
+      ],
+      "slow": [
+        200,
+        "app"
+      ],
+      "forbidden": [
+        403,
+        "other"
+      ]
+    },
+    "automatic": [
+      {
+        "scenario": "wake200",
+        "documents": [
+          "wake200",
+          "app"
+        ]
+      },
+      {
+        "scenario": "wake503",
+        "documents": [
+          "wake503",
+          "app"
+        ]
+      },
+      {
+        "scenario": "down502",
+        "documents": [
+          "down502",
+          "app"
+        ]
+      },
+      {
+        "scenario": "wakePending",
+        "documents": [
+          "wakePending",
+          "app"
+        ]
+      }
+    ],
+    "offlineRejected": true,
+    "boundedForegroundRetries": 6,
+    "retainedStorage": true,
+    "nonReloadingWarmResume": true
+  },
+  "offlineStartup": "Android 15 fresh installation followed by airplane mode and manual update check in the first-install CI step",
+  "limits": "Backend wake responses were simulated through real Chromium and the production Java state machine. The four Android WebView instrumentation cases were not run on Android 15. Android 15 system installer, in-app update and cold-open coverage is as recorded in the delivery job; physical handset wake times were not measured."
+}
