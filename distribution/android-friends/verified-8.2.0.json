@@ -1,0 +1,59 @@
+{
+  "version": "8.2.0",
+  "versionCode": 80200,
+  "appId": "dev.lychee.friends",
+  "platform": "Android 15 x86_64 emulator",
+  "firstInstall": true,
+  "coldStartOffline": true,
+  "alreadyLatest": true,
+  "productionDelivery": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47091523547/job/144201451106",
+  "deliveryCommit": "e2338977fba9d078e469c02d2c9c6f9865b7be0b",
+  "buildCommit": "e40ce153b1eb652dab4c74f18c97fca7d2edc95f",
+  "normalUserPath": "我 → 设置 → 检查安卓更新 → 下载更新 → Android 系统更新",
+  "actualManualEntryOnEmulator": "无账号，旧版原生启动页的「检查安卓更新」实际触发，恢复官网后手点进入。设置菜单入口已按客户端事件绑定核对。",
+  "coverageLimit": "Android 15 模拟器，未验实体安卓手机及带登录账户的数据留存。",
+  "upgrades": [
+    {
+      "from": "8.1.5",
+      "to": "8.2.0",
+      "installedSha256": "84e5a6b90811dd4c4d6e2c55c1ea4788305a0038a4284a762e8edd28fc8e391d",
+      "platform": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "appUid": "10210",
+      "manualCheckFromInstalledApp": true,
+      "testedUpdaterDex": {
+        "classes.dex": "2c35726126a20c869f7ecfa56faca587bf0341603a81f51b7da30515f6364f1b"
+      },
+      "directIPv4AndIPv6Rejected": true,
+      "systemConfirmationRequired": true,
+      "reopenFrom": "installer",
+      "officialLoginVisible": true,
+      "officialColdLaunchLoginVisible": true,
+      "offlineOfficialUpdate": {
+        "failureDialog": true,
+        "githubRequests": 0,
+        "originRejectedConnections": 5
+      }
+    },
+    {
+      "from": "8.1.6",
+      "to": "8.2.0",
+      "installedSha256": "84e5a6b90811dd4c4d6e2c55c1ea4788305a0038a4284a762e8edd28fc8e391d",
+      "platform": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "appUid": "10211",
+      "manualCheckFromInstalledApp": true,
+      "testedUpdaterDex": {
+        "classes.dex": "2c35726126a20c869f7ecfa56faca587bf0341603a81f51b7da30515f6364f1b"
+      },
+      "directIPv4AndIPv6Rejected": true,
+      "systemConfirmationRequired": true,
+      "reopenFrom": "installer",
+      "officialLoginVisible": true,
+      "officialColdLaunchLoginVisible": true,
+      "offlineOfficialUpdate": {
+        "failureDialog": true,
+        "githubRequests": 0,
+        "originRejectedConnections": 5
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import urllib.request
 import xml.etree.ElementTree as ET
 
 PACKAGE = "dev.lychee.friends"
@@ -200,10 +201,24 @@ if __name__ == "__main__":
             adb("root")
             adb("wait-for-device")
             signed=Path("out")/f"Lychee-Friends-V{new}.apk"
-            evidence=Path(os.environ.get("RUNNER_TEMP","."))/f"official-origin-upgrade-{old}"
-            subprocess.run([sys.executable,str(Path(__file__).with_name("android-origin-upgrade.py")),
-                            apk,new,str(signed),str(evidence),"--updater-code-apk",apk],
-                           check=True,env={**os.environ,"ANDROID_SERIAL":serial})
+            baselines=[(old,Path(apk))]
+            scratch=Path(os.environ.get("RUNNER_TEMP","."))
+            if old=="8.1.5" and new=="8.2.0":
+                filename="Lychee-Friends-A8.1.6.apk"
+                url="https://lychee-link-check.onrender.com/android-update/android-friends-v8.1.6/"+filename
+                with urllib.request.urlopen(url,timeout=90) as response:
+                    data=response.read(3007818)
+                assert len(data)==3007817 and hashlib.sha256(data).hexdigest()=="f4708d9377c97c6b5d0bec575cf3943c5e5afaa966986ca3f81e8db057e9bae1"
+                interim=scratch/filename
+                interim.write_bytes(data)
+                baselines.append(("8.1.6",interim))
+            for previous,baseline in baselines:
+                if previous!=old:
+                    adb("uninstall",PACKAGE)
+                evidence=scratch/f"official-origin-upgrade-{previous}"
+                subprocess.run([sys.executable,str(Path(__file__).with_name("android-origin-upgrade.py")),
+                                str(baseline),new,str(signed),str(evidence),"--updater-code-apk",str(baseline)],
+                               check=True,env={**os.environ,"ANDROID_SERIAL":serial})
             sys.exit(0)
         adb("install", apk)
         assert "versionName="+old in adb("shell","dumpsys","package",PACKAGE)
