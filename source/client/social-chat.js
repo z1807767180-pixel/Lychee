@@ -48,7 +48,7 @@
     if(group)titleButton.append(h('span','（'+data.members.length+'）','s8-room-count'));
     titleButton.setAttribute('aria-label',group?title+'，'+data.members.length+'位成员，查看群资料':title+'，查看资料');
     titleNode.replaceChildren(titleButton,h('small',group?'群聊':'私聊','s8-room-meta'));
-    const log=h('section',null,'s8-log');log.setAttribute('aria-label','聊天记录');main.append(log);
+    const log=h('section',null,'s8-log');log.setAttribute('aria-label','聊天记录');
     const draft=drafts.get(key)||{text:'',picture:'',quote:null,mentions:[],outbox:[],sending:false};
     drafts.set(key,draft);
     async function scoped(body){const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'操作失败，请重试');}}
@@ -70,13 +70,24 @@
     const outside=group&&data.pin&&!items.some(m=>m.id===data.pin.id);
     if(outside)items.push(data.pin);
     if(outside)items.sort((a,b)=>a.created-b.created||(a.seq||0)-(b.seq||0));
+    const membersById=group?new Map(data.members.map(m=>[m.id,m])):null;
+    const friendsById=group?new Map(home.friends.map(f=>[f.id,f])):null;
     for(const msg of items)messages.set(msg.id,msg);
+    const shell=main.closest('.s8');
+    function menuState(msg){
+      return JSON.stringify([key,msg.id,msg.body,msg.authorId,group&&data.group.role,data.pin?.id===msg.id]);
+    }
+    const activeMenu=shell.querySelector('.s8-menu-scrim');
+    if(activeMenu){
+      const target=messages.get(activeMenu.dataset.message);
+      if(!target||activeMenu.dataset.state!==menuState(target))activeMenu.remove();
+    }
     for(const msg of items){
       const divider=window.LycheeSocialApi.chatDivider(previous,msg.created,300000);previous=msg.created;if(divider)log.append(h('time',divider,'s8-time'));
       const mine=msg.authorId===me,row=h('article',null,'s8-msg'+(mine?' mine':''));
-      row.dataset.message=msg.id;messages.set(msg.id,msg);
-      const member=group&&data.members.find(m=>m.id===msg.authorId);
-      const person=mine?home.me:(group?member||home.friends.find(f=>f.id===msg.authorId):data.friend);
+      row.dataset.message=msg.id;
+      const member=group&&membersById.get(msg.authorId);
+      const person=mine?home.me:(group?member||friendsById.get(msg.authorId):data.friend);
       if(person&&person.id===msg.authorId){
         const chip=btn('',()=>ui.openPerson(person.id,member?id:undefined),'s8-chat-person');
         chip.setAttribute('aria-label','查看'+person.name+'的资料');chip.append(avatar(person));row.append(chip);
@@ -96,6 +107,7 @@
       if(group&&/^【头脑王者】/.test(msg.body||''))row.append(btn('查看对局',()=>ui.legacyGame(id,(msg.body.match(/对局编号：([\da-f-]{36})/i)||[])[1])));
       row.tabIndex=0;log.append(row);
     }
+    main.append(log);
     if(group&&data.pin){
       const pin=btn('',locate,'s8-room-pin'),target=Array.from(log.querySelectorAll('.s8-msg')).find(el=>el.dataset.message===data.pin.id);
       pin.append(icon('pin'),h('b','置顶'),h('span',(data.pin.name?data.pin.name+'：':'')+data.pin.body),h('i','›'));
@@ -105,7 +117,8 @@
     }
     function actions(row,point){
       if(!row)return;const msg=messages.get(row.dataset.message);if(!msg)return;
-      closeMenu();menu=h('div',null,'s8-menu-scrim');
+      closeMenu();shell.querySelector('.s8-menu-scrim')?.remove();
+      menu=h('div',null,'s8-menu-scrim');menu.dataset.message=msg.id;menu.dataset.state=menuState(msg);
       const panel=h('div',null,'s8-message-menu');panel.setAttribute('role','group');panel.setAttribute('aria-label','消息操作');
       menu.append(panel);menu.onclick=e=>{if(e.target===menu)closeMenu();};
       menu.onkeydown=e=>{if(e.key==='Escape'){closeMenu();row.focus();}};
@@ -127,7 +140,7 @@
         }catch(e){notice(e.message);}
       },'s8-destructive');
       if(panel.childElementCount){
-        main.append(menu);
+        shell.append(menu);
         const rect=row.getBoundingClientRect();
         const x=point?point.clientX:rect.left+16,y=point?point.clientY:rect.top;
         panel.style.left=Math.max(6,Math.min(innerWidth-panel.offsetWidth-6,x))+'px';
@@ -137,11 +150,12 @@
     }
     log.oncontextmenu=e=>{e.preventDefault();actions(e.target.closest('.s8-msg'),e);};
     log.onkeydown=e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();actions(e.target.closest('.s8-msg'));}};
-    let press,startX,startY;
+    let press,startX,startY,longPressOpened=false;
     const cancel=()=>clearTimeout(press);
-    log.addEventListener('touchstart',e=>{cancel();if(e.touches.length!==1||e.target.closest('.s8-chat-person'))return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;const row=e.target.closest('.s8-msg');press=setTimeout(()=>{if(row?.isConnected)actions(row,{clientX:startX,clientY:startY});},550);},{passive:true});
+    log.addEventListener('touchstart',e=>{cancel();longPressOpened=false;if(e.touches.length!==1||e.target.closest('.s8-chat-person'))return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;const row=e.target.closest('.s8-msg');press=setTimeout(()=>{if(row?.isConnected){actions(row,{clientX:startX,clientY:startY});longPressOpened=!!menu?.isConnected;}},550);},{passive:true});
     log.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-startX)+Math.abs(e.touches[0].clientY-startY)>10)cancel();},{passive:true});
-    log.addEventListener('touchend',cancel);log.addEventListener('touchcancel',cancel);
+    log.addEventListener('touchend',e=>{cancel();if(longPressOpened&&e.cancelable)e.preventDefault();longPressOpened=false;},{passive:false});
+    log.addEventListener('touchcancel',()=>{cancel();longPressOpened=false;});
     if(!data.messages.length)log.append(h('p','还没有消息。','s8-muted'));
     // A background poll can update the timeline without disturbing IME composition.
     if(keepComposer)return;
@@ -264,7 +278,7 @@
     if(group){
       const at=btn('@',()=>{area.focus();selectSymbol('@');listPeople();},'s8-compose-icon');at.setAttribute('aria-label','提及群成员');bar.append(at);
     }
-    bar.append(area,palette,plus,send);composer.append(pending,context,attachment,picker,bar,tray,file);const shell=main.closest('.s8');shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
+    bar.append(area,palette,plus,send);composer.append(pending,context,attachment,picker,bar,tray,file);shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
   }
   window.LycheeSocialChat={display,compress:jpeg};
 })();

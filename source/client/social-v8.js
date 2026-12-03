@@ -25,9 +25,38 @@
   }
   const timeOf=stamp=>new Date(stamp).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
   function listTime(stamp){if(!stamp)return '';const date=new Date(stamp);return date.toDateString()===new Date().toDateString()?timeOf(stamp):date.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});}
+  // Shared bundles use /client on Windows and versioned mobile assets on the website.
+  const drawingFiles=['/client/drawing-party.css','/client/drawing-board.js','/client/drawing-scenes.js','/client/drawing-party.js'];
+  const loadedDrawingFiles=new Map();
+  function loadDrawingFile(path){
+    if(loadedDrawingFiles.has(path))return loadedDrawingFiles.get(path);
+    const ready=new Promise((resolve,reject)=>{
+      const style=path.endsWith('.css');
+      const node=document.createElement(style?'link':'script');
+      const source=path+'?v='+encodeURIComponent(document.body.dataset.clientBuild||'823');
+      const timer=setTimeout(()=>finish(false),15000);
+      function finish(ok){
+        clearTimeout(timer);node.onload=null;node.onerror=null;
+        if(ok){resolve();return;}
+        node.remove();loadedDrawingFiles.delete(path);reject(new Error('画室资源暂未载入'));
+      }
+      node.onload=()=>finish(true);node.onerror=()=>finish(false);
+      if(style){node.rel='stylesheet';node.href=source;}else node.src=source;
+      document.head.append(node);
+    });
+    loadedDrawingFiles.set(path,ready);return ready;
+  }
   function mount(root,account,access,initialGroup){
-    // The Android friends shell marks the page on commit/finish. Its standard WebView UA is present before that callback.
-    const drawingEnabled=()=>document.body.dataset.drawingParty==='enabled'&&!window.chrome?.webview&&!window.lycheeAndroidShellVersion&&!window.lycheeShellSettings&&window.Capacitor?.getPlatform?.()!=='android'&&!(/Android/i.test(navigator.userAgent)&&/;\s*wv\)/i.test(navigator.userAgent));
+    function drawingEnabled(){
+      if(document.body.dataset.drawingParty!=='enabled'||window.webkit?.messageHandlers?.lycheeAPI)return false;
+      const shellVersion=window.lycheeAndroidShellVersion;
+      if(shellVersion){
+        const m=/^(\d+)\.(\d+)\.(\d+)/.exec(shellVersion);
+        return !!m&&(Number(m[1])>8||Number(m[1])===8&&(Number(m[2])>2||Number(m[2])===2&&Number(m[3])>=3));
+      }
+      // Wait for the native version callback on an embedded Android WebView.
+      return !(window.lycheeShellSettings||window.Capacitor?.getPlatform?.()==='android'||/Android.*;\s*wv\)/i.test(navigator.userAgent));
+    }
     const api=window.LycheeSocialApi.connect(account.id),shell=h('div',null,'s8');
     const appearance=window.LycheeSocialAppearance.make(shell,account.id);
     const clock=window.LycheeSocialPlans.createClock(h);
@@ -47,6 +76,7 @@
       markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
+      shell.querySelector('.s8-menu-scrim')?.remove();
       if(route.view==='style')appearance.refresh(true);
       shell.querySelector('.s8-room-pin')?.remove();
       shell.querySelector('.s8-composer')?.remove();
@@ -145,6 +175,7 @@
         if(!current())return;
         if(error.status===401){location.reload();return;}
         if(force&&!painted||error.status===403){
+          shell.querySelector('.s8-menu-scrim')?.remove();
           snapshot='';
           shell.querySelector('.s8-room-pin')?.remove();
           shell.querySelector('.s8-composer')?.remove();
@@ -375,7 +406,21 @@
       shell.querySelector('.s8-room-pin')?.remove();
       if(!keepComposer)shell.querySelector('.s8-composer')?.remove();
       main.replaceChildren();main.style.height='';shell.dataset.view=view;scroll.classList.remove('s8-has-legacy');if(view==='home')return homeView();
-      if(['drawFeed','drawCompose','drawModes','drawLobby','drawRoom'].includes(view)){if(disposeTool)disposeTool();disposeTool=window.LycheeDrawing.mount(ui,view,params);return;}
+      if(view.startsWith('draw')){
+        let active=true,unmount=null;
+        if(disposeTool)disposeTool();
+        disposeTool=()=>{active=false;if(unmount)unmount();};
+        header('好友画室');
+        const loading=h('p','正在打开画室…','s8-panel');main.append(loading);
+        Promise.all(drawingFiles.map(loadDrawingFile)).then(()=>{
+          if(!active||!shell.isConnected)return;
+          main.replaceChildren();unmount=window.LycheeDrawing.mount(ui,view,params);
+        }).catch(()=>{
+          if(!active||!shell.isConnected)return;
+          main.replaceChildren(h('p','画室资源暂未载入，请重试。','s8-panel'),btn('重新打开画室',()=>go(view,params,true)));
+        });
+        return;
+      }
       if(['goals','goalEdit','goalDetail'].includes(view))return window.LycheeSocialGarden.render(ui,view,home);
       if(view==='joinGroup')return joinGroup();if(['friends','friendRequests','friendAdd'].includes(view))return friends(view);
       if(view==='friendProfile')return window.LycheeSocialPersonal.friend(ui,data);
@@ -428,7 +473,13 @@
       if(window.lycheeAndroidShellVersion)document.documentElement.classList.add('lychee-android-navigation');
     }
     markAndroid();
-    window.addEventListener('lychee:android-ready',()=>{markAndroid();if(route.view.startsWith('draw'))tab(route.view==='drawFeed'||route.view==='drawCompose'?'garden':'tools');else if(['garden','tools','chatGames'].includes(route.view))void refresh(true);},{once:true});
+    let pendingDrawingEntry=false;
+    window.addEventListener('lychee:android-ready',()=>{
+      markAndroid();
+      if(!drawingEnabled()&&route.view.startsWith('draw'))tab(section());
+      else if(pendingDrawingEntry&&route.view==='home'&&drawingEnabled()){pendingDrawingEntry=false;openDrawingLink();void refresh(true);}
+      else if(['garden','tools','chatGames'].includes(route.view))void refresh(true);
+    },{once:true});
     function androidBack(native=false){
       if(native){
         edge=null;
@@ -467,12 +518,14 @@
         if(e.cancelable)e.preventDefault();
       }
     },{passive:false});
-    if(initialGroup)route={view:'group',params:{id:initialGroup}};
-    else if(drawingEnabled()){
+    function openDrawingLink(){
       const query=new URLSearchParams(location.search),drawingLink=query.get('drawing'),mode=query.get('mode'),id=query.get('room');
       if(drawingLink==='garden'||drawingLink==='games'){stack.push({view:drawingLink==='garden'?'garden':'tools',params:{}});route={view:drawingLink==='garden'?'drawFeed':'drawModes',params:{}};}
       if(drawingLink==='room'&&['timed','relay','bluff'].includes(mode)&&/^[0-9a-f-]{36}$/i.test(id||'')){stack.push({view:'tools',params:{}},{view:'drawModes',params:{}},{view:'drawLobby',params:{mode}});route={view:'drawRoom',params:{id,mode}};}
     }
+    if(initialGroup)route={view:'group',params:{id:initialGroup}};
+    else if(drawingEnabled())openDrawingLink();
+    else pendingDrawingEntry=new URLSearchParams(location.search).has('drawing');
     refresh(true);
     return {go,home:()=>tab('home')};
   }

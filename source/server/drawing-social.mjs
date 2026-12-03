@@ -4,6 +4,7 @@ import {advance,makeRoom,normalized,phrase,play,roomView,sketch} from './drawing
 
 export const drawingSchema=[
   'CREATE TABLE IF NOT EXISTS mc_draw_post(id TEXT PRIMARY KEY,owner TEXT NOT NULL,created INTEGER NOT NULL,answer TEXT NOT NULL,board TEXT NOT NULL,request TEXT NOT NULL,UNIQUE(owner,request))',
+  'CREATE TABLE IF NOT EXISTS mc_draw_post_hint(post TEXT PRIMARY KEY,hint TEXT NOT NULL)',
   'CREATE INDEX IF NOT EXISTS mc_draw_post_time ON mc_draw_post(created DESC)',
   'CREATE TABLE IF NOT EXISTS mc_draw_guess(post TEXT NOT NULL,person TEXT NOT NULL,guess TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(post,person))',
   'CREATE TABLE IF NOT EXISTS mc_draw_room(id TEXT PRIMARY KEY,host TEXT NOT NULL,mode TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,request TEXT NOT NULL,UNIQUE(host,request))',
@@ -17,12 +18,23 @@ const visiblePost='(p.owner=(SELECT me FROM actor) OR '+friends('p.owner','(SELE
 const visibleRoom='(EXISTS(SELECT 1 FROM mc_draw_member m WHERE m.room=r.id AND m.person=(SELECT me FROM actor)) OR '+friends('r.host','(SELECT me FROM actor)')+')';
 const requestKey=p=>{if(typeof p.key!=='string'||!/^[a-zA-Z0-9-]{8,72}$/.test(p.key))reject(400,'请求编号无效');return p.key;};
 async function posts(q,me,id,now){
-  const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT p.*,a.username AS name,(SELECT count(*) FROM mc_draw_guess g WHERE g.post=p.id) AS total FROM mc_draw_post p JOIN mc_accounts a ON a.id=p.owner WHERE ${visiblePost} AND (? IS NULL OR p.id=?) ORDER BY p.created DESC LIMIT 32`,me,id||null,id||null);
+  const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT p.*,h.hint,a.username AS name,(SELECT count(*) FROM mc_draw_guess g WHERE g.post=p.id) AS total FROM mc_draw_post p JOIN mc_accounts a ON a.id=p.owner LEFT JOIN mc_draw_post_hint h ON h.post=p.id WHERE ${visiblePost} AND (? IS NULL OR p.id=?) ORDER BY p.created DESC LIMIT 32`,me,id||null,id||null);
+  if(!rows.length)return [];
+  // The first query checked friendship for exactly these posts. Fetch their permitted guesses together.
+  const marks=rows.map(()=>'?').join(',');
+  const answers=await q.all(`SELECT g.post,g.person,g.guess,g.created,a.username AS name FROM mc_draw_guess g
+    JOIN mc_accounts a ON a.id=g.person JOIN mc_draw_post p ON p.id=g.post
+    WHERE g.post IN (${marks}) AND (g.person=? OR p.created<=?) ORDER BY g.created`,...rows.map(row=>row.id),me,now-lifetime);
+  const byPost=new Map();
+  for(const {post,...guess} of answers){
+    if(!byPost.has(post))byPost.set(post,[]);
+    byPost.get(post).push(guess);
+  }
   const result=[];
   for(const row of rows){
     const mine=me===row.owner,revealed=now>=Number(row.created)+lifetime&&row.total>0;
-    const guesses=await q.all('SELECT g.person,g.guess,g.created,a.username AS name FROM mc_draw_guess g JOIN mc_accounts a ON a.id=g.person WHERE g.post=? AND (?=1 OR g.person=?) ORDER BY g.created',row.id,revealed?1:0,me);
-    result.push({id:row.id,owner:row.owner,name:row.name,mine,board:JSON.parse(row.board),created:row.created,deadline:Number(row.created)+lifetime,total:row.total,revealed,answer:mine||revealed?row.answer:undefined,guesses:guesses.map(g=>({...g,correct:revealed?normalized(g.guess)===normalized(row.answer):undefined})),answered:guesses.some(g=>g.person===me)});
+    const guesses=byPost.get(row.id)||[];
+    result.push({id:row.id,owner:row.owner,name:row.name,hint:row.hint||'',mine,board:JSON.parse(row.board),created:row.created,deadline:Number(row.created)+lifetime,total:row.total,revealed,answer:mine||revealed?row.answer:undefined,guesses:guesses.map(g=>({...g,correct:revealed?normalized(g.guess)===normalized(row.answer):undefined})),answered:guesses.some(g=>g.person===me)});
   }
   return result;
 }
@@ -62,7 +74,12 @@ export async function changeDrawing(q,me,p){
     const key=requestKey(p);const prior=await q.first('SELECT id FROM mc_draw_post WHERE owner=? AND request=?',me,key);
     if(prior)return prior;
     const answer=phrase(p.text),board=sketch(p.board);if(!board.length)reject(400,'画上几笔再发表吧');
-    const id=randomUUID();await q.run('INSERT INTO mc_draw_post VALUES(?,?,?,?,?,?)',id,me,now,answer,JSON.stringify(board),key);return {id};
+    const hint=p.hint==null?'':p.hint;
+    if(typeof hint!=='string'||[...hint.trim()].length>40)reject(400,'公开提示最多 40 个字');
+    if(hint.trim()&&normalized(hint)===normalized(answer))reject(400,'提示与谜底相同，请换个说法');
+    const id=randomUUID();await q.run('INSERT INTO mc_draw_post VALUES(?,?,?,?,?,?)',id,me,now,answer,JSON.stringify(board),key);
+    if(hint.trim())await q.run('INSERT INTO mc_draw_post_hint(post,hint) VALUES(?,?)',id,hint.trim());
+    return {id};
   }
   if(p.action==='drawAnswer'){
     const row=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT p.* FROM mc_draw_post p WHERE ${visiblePost} AND p.id=?`,me,p.id||'');
