@@ -200,7 +200,7 @@ if __name__ == "__main__":
             adb("root")
             adb("wait-for-device")
             signed=Path("out")/f"Lychee-Friends-V{new}.apk"
-            evidence=Path(os.environ.get("RUNNER_TEMP","."))/"official-origin-upgrade"
+            evidence=Path(os.environ.get("RUNNER_TEMP","."))/f"official-origin-upgrade-{old}"
             subprocess.run([sys.executable,str(Path(__file__).with_name("android-origin-upgrade.py")),
                             apk,new,str(signed),str(evidence),"--updater-code-apk",apk],
                            check=True,env={**os.environ,"ANDROID_SERIAL":serial})

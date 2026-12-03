@@ -137,7 +137,17 @@ def main():
             denied = adb("shell",command)
             assert "403 Forbidden" in denied and any(r["destination"] == "github.com:443" and not r["allowed"] for r in records), (denied,records[-5:])
             adb("shell","appops","set",device.PACKAGE,"REQUEST_INSTALL_PACKAGES","allow")
+            # Exercise the old installed app's explicit update command. Disable only
+            # the origin during startup so the automatic check cannot offer a release.
+            manual_entry = tuple(map(int,old.split("."))) >= (8,1,2)
+            if manual_entry:
+                server.origin_unavailable=True
             device.launch()
+            if manual_entry:
+                find("检查安卓更新",timeout=100)
+                screenshot(a.evidence/"00-old-app-manual-check.png")
+                server.origin_unavailable=False
+                find("检查安卓更新",click=True)
             prefix = a.prompt_prefix or ("A" if int(a.target_version.split(".")[0]) >= 8 else "V")
             find("可以更新到 "+prefix+a.target_version,timeout=170)
             screenshot(a.evidence/"01-offer.png")
@@ -171,7 +181,7 @@ def main():
             assert sum(r["received"] for r in records if r["allowed"]) >= a.official_apk.stat().st_size
             report={"from":old, "to":a.target_version,"installedSha256":actual,
                     "platform":adb("shell","getprop","ro.build.fingerprint").strip(),
-                    "appUid":uid,"testedUpdaterDex":code,"directIPv4AndIPv6Rejected":True,"systemConfirmationRequired":True,
+                    "appUid":uid,"manualCheckFromInstalledApp":manual_entry,"testedUpdaterDex":code,"directIPv4AndIPv6Rejected":True,"systemConfirmationRequired":True,
                     "reopenFrom":reopen,"officialLoginVisible":True,"officialColdLaunchLoginVisible":True}
             if tuple(map(int,a.target_version.split(".")))>=(8,1,2):
                 # The emulator has no user account. Discard its test WebView cache so the
