@@ -160,3 +160,22 @@ html.lychee-unified-header .s8[data-chat=true] .s8-header{padding-right:106px}
 .s8-profile-feed>span:first-child{display:flex;justify-content:space-between}.s8-feed-preview{display:flex;gap:6px;min-width:0}
 .s8-feed-preview img,.s8-preview-text{width:calc((100% - 18px)/4);max-width:86px;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .s8-preview-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;background:var(--s8-tint);padding:7px;font-size:13px}
+
+.s8 .s8-menu-scrim{position:fixed;inset:0;z-index:55}
+.s8 .s8-menu-scrim .s8-message-menu{position:fixed;inset:auto;display:flex;align-items:center;gap:0;padding:4px;background:#26342f;color:white;border:1px solid #45544d;border-radius:11px;box-shadow:0 4px 16px #15241d38}
+.s8 .s8-menu-scrim .s8-message-menu button{background:transparent;border:0;border-radius:7px;box-shadow:none;color:inherit;min-height:34px;padding:3px 12px;font-size:14px}
+.s8 .s8-menu-scrim .s8-message-menu button:hover,.s8 .s8-menu-scrim .s8-message-menu button:focus-visible{background:#45554d}
+.s8 .s8-menu-scrim .s8-message-menu .s8-destructive{color:#ffb8ad}
+.s8 .s8-quote,.s8 .s8-mention-flag{grid-column:2;max-width:100%;margin:2px 0;font-size:12px;overflow-wrap:anywhere}
+.s8 .s8-quote{border-inline-start:3px solid #769780;padding:3px 8px;color:#405146;background:#f5f6f0ed}
+.s8 .s8-mention-flag{color:#86482f;background:#fff0d8;border-radius:6px;padding:2px 6px;justify-self:start}
+.s8 .s8-compose-context:not(:empty),.s8 .s8-outgoing{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 8px}
+.s8 .s8-compose-context span,.s8 .s8-outgoing span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s8 .s8-outbox,.s8 .s8-mention-picker{max-height:100px;overflow:auto}
+.s8 .s8-mention-picker:not(:empty){display:flex;gap:5px;flex-wrap:wrap;padding:4px 8px}
+.s8 .s8-compose-context button,.s8 .s8-outgoing button,.s8 .s8-mention-picker button{font-size:12px;min-height:28px}
+.s8[data-chat=true] .s8-time{align-self:center;justify-self:center;text-align:center;margin-inline:auto}
+.s8 .s8-inputbar:has([aria-label="提及群成员"]){grid-template-columns:auto minmax(0,1fr) auto auto auto}
+
+html.lychee-android-navigation,html.lychee-android-navigation body{overscroll-behavior-x:none}
+.lychee-android-navigation .s8:not([data-view="tool"]) .s8-scroll{overscroll-behavior-x:contain}

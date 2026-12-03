@@ -21,6 +21,7 @@ export function accountToolsGarden(account){
   return [hex.slice(0,8),hex.slice(8,12),'5'+hex.slice(13,16),'8'+hex.slice(17,20),hex.slice(20,32)].join('-');
 }
 const groupSelect="SELECT g.id,g.name,g.subtitle,g.revision,(SELECT revision FROM mc_v815_group_media x WHERE x.garden=g.id AND x.kind='avatar') AS avatarRevision,(SELECT revision FROM mc_v815_group_media x WHERE x.garden=g.id AND x.kind='hero') AS heroRevision,m.role,m.slot AS selfSlot,(SELECT COUNT(*) FROM mc_members others WHERE others.garden=g.id) AS memberCount,"+
+  "EXISTS(SELECT 1 FROM mc_chat_mentions t JOIN mc_v8_entries e ON e.id=t.entry WHERE t.recipient=m.account AND e.kind='group' AND e.scope=g.id AND e.seq>COALESCE((SELECT through FROM mc_v8_reads WHERE account=m.account AND scope='group:'||g.id),0)) AS mentioned,"+
   "(SELECT COUNT(*) FROM mc_v8_entries e WHERE e.kind='group' AND e.scope=g.id AND e.author<>m.account AND e.seq>COALESCE((SELECT through FROM mc_v8_reads r WHERE r.account=m.account AND r.scope='group:'||g.id),0)) AS unread "+
   'FROM mc_members m JOIN mc_gardens g ON g.id=m.garden WHERE m.account=?';
 const mediaUrl=(accountId,view,id,extra)=>'/api/v8/social?'+new URLSearchParams({accountId,view,id,...extra});
@@ -104,10 +105,11 @@ async function messages(q,kind,scope,before,viewer,peer){
   const params=[kind,scope];
   let filter='';
   if(before){const n=Number(before);if(!Number.isSafeInteger(n)||n<1)reject(400,'无效的翻页位置');filter=' AND seq<?';params.push(n);}
-  const attachment=kind==='dm'?',EXISTS(SELECT 1 FROM mc_v813_dm_photo p WHERE p.entry=e.id) AS hasPhoto':'';
+  const attachment=',e.reply_to AS replyTo,EXISTS(SELECT 1 FROM mc_v813_dm_photo p WHERE p.entry=e.id) AS hasPhoto,EXISTS(SELECT 1 FROM mc_chat_mentions t WHERE t.entry=e.id AND t.recipient=?) AS mentionedMe';
+  params.unshift(viewer);
   const rows=await q.all('SELECT e.seq,e.id,e.author AS authorId,a.username AS name,e.body,e.created'+attachment+' FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE kind=? AND scope=?'+filter+' ORDER BY seq DESC LIMIT 100',...params);
   rows.reverse();
-  return {messages:rows.map(({hasPhoto,...row})=>hasPhoto?{...row,imageUrl:'/api/v8/social?'+new URLSearchParams({view:'dmPhoto',accountId:viewer,id:peer,messageId:row.id})}:row),through:rows.at(-1)?.seq??0,before:rows[0]?.seq??0};
+  return {messages:rows.map(({hasPhoto,...row})=>hasPhoto?{...row,imageUrl:'/api/v8/social?'+new URLSearchParams({view:kind==='dm'?'dmPhoto':'groupPhoto',accountId:viewer,id:kind==='dm'?peer:scope,messageId:row.id})}:row),through:rows.at(-1)?.seq??0,before:rows[0]?.seq??0};
 }
 function legacyCursor(rows){
   const last=rows.at(-1);
@@ -192,7 +194,7 @@ async function get(q,session,params,history){
       unread:{feed,questions,garden:feed+questions,groups:groups.reduce((n,g)=>n+g.unread,0),private:friends.reduce((n,f)=>n+f.unread,0)}};
   }
   if(view==='group'){
-    const g=await group(q,me,id),page=await messages(q,'group',id,params.get('before'));
+    const g=await group(q,me,id),page=await messages(q,'group',id,params.get('before'),me);
     if(!params.has('before')){
       const old=await history.chat(q,id,me);
       page.messages.push(...old.slice(-100));page.legacyThrough=legacyCursor(old);
@@ -270,6 +272,13 @@ async function change(q,session,p,history){
   const me=session.accountId;
   if(['playInvite','playRespond','playMove'].includes(p.action))return changePlay(q,me,p);
   switch(p.action){
+    case 'recallDm': {
+      const peer=await friend(q,me,p.friendId),messageId=assertUuid(p.messageId);
+      const result=await q.run("UPDATE mc_v8_entries SET body='消息已撤回',reply_to=NULL WHERE id=? AND author=? AND kind='dm' AND scope=?",messageId,me,pair(me,peer.id).join(':'));
+      if(!result.rowsAffected)reject(404,'没有可撤回的本人消息');
+      await q.run('DELETE FROM mc_v813_dm_photo WHERE entry=?',messageId);
+      return {};
+    }
     case 'myStatus': {
       if(!['去采风','看书中','喝茶中','忙一会','听音乐','休息','喝咖啡','挥手','犯困','疲惫',''].includes(p.status))reject(400,'请选择趣味状态');
       await q.run('INSERT INTO mc_v81_my_status VALUES(?,?) ON CONFLICT(account) DO UPDATE SET status=excluded.status',me,p.status);
@@ -389,17 +398,29 @@ async function change(q,session,p,history){
         if(!scope)reject(400,'请选择聊天对象');
         const picture=p.picture;
         if(picture!==undefined){
-          if(kind!=='dm')reject(400,'群聊图片请使用群聊图片入口');
           if(typeof picture!=='string'||picture.length>384000||picture.length%4!==0||!/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(picture))reject(400,'请选择有效的 JPEG 图片');
           const bytes=Buffer.from(picture,'base64');
           if(bytes.length<4||bytes.readUInt16BE(bytes.length-2)!==0xffd9||bytes.toString('base64')!==picture)reject(400,'图片数据不完整');
         }
-        if(kind==='dm'){
+        {
           const prior=await q.first('SELECT p.jpeg FROM mc_v8_entries e LEFT JOIN mc_v813_dm_photo p ON p.entry=e.id WHERE e.author=? AND e.client_id=?',me,assertUuid(p.clientId));
           if(prior&&(prior.jpeg??undefined)!==picture)reject(409,'此操作标识已使用');
         }
         const body=text(p.body??'',4000,picture!==undefined)||'[图片]';
-        const item=await append(q,me,p,kind,scope,'',body);
+        const replyTo=p.replyTo==null?null:text(p.replyTo,160);
+        if(replyTo){
+          const target=kind==='group'?await pinMessage(q,history,me,scope,replyTo):await q.first("SELECT id FROM mc_v8_entries WHERE kind='dm' AND scope=? AND id=? AND body<>'消息已撤回'",scope,replyTo);
+          if(!target)reject(409,'引用的消息已撤回或不可用');
+        }
+        const mentions=p.mentions??[];
+        if(!Array.isArray(mentions)||mentions.length>32||(kind!=='group'&&mentions.length))reject(400,'请选择本群成员');
+        const recipients=[...new Set(mentions.map(assertUuid))].sort();
+        if(recipients.length){
+          const members=await q.all('SELECT account FROM mc_members WHERE garden=? AND account<>? AND account IN ('+recipients.map(()=>'?').join(',')+')',scope,me,...recipients);
+          if(members.length!==recipients.length)reject(400,'被提及的成员已不在群内');
+        }
+        const item=await append(q,me,p,kind,scope,recipients.join(','),body,replyTo);
+        for(const recipient of recipients)await q.run('INSERT OR IGNORE INTO mc_chat_mentions VALUES(?,?)',item.id,recipient);
         if(picture!==undefined)await q.run('INSERT INTO mc_v813_dm_photo(entry,jpeg) VALUES(?,?) ON CONFLICT(entry) DO NOTHING',item.id,picture);
         if(kind==='group')await q.run('INSERT OR IGNORE INTO mc_v8_legacy_delivery(entry) VALUES(?)',item.id);
         return item;
@@ -517,9 +538,13 @@ export async function createSocial(options){
         if(request.headers.get('if-none-match')===headers.etag)return new Response(null,{status:304,headers});
         return new Response(Buffer.from(picture.jpeg,'base64'),{headers});
       }
-      if(request.method==='GET'&&(view==='postPhoto'||view==='dmPhoto')){
+      if(request.method==='GET'&&(view==='postPhoto'||view==='dmPhoto'||view==='groupPhoto')){
         const id=params.get('id'),me=session.accountId;
         const picture=await store.transaction(false,async q=>{
+          if(view==='groupPhoto'){
+            await group(q,me,id);
+            return q.first("SELECT p.jpeg FROM mc_v813_dm_photo p JOIN mc_v8_entries e ON e.id=p.entry WHERE e.kind='group' AND e.scope=? AND e.id=?",id,assertUuid(params.get('messageId')));
+          }
           if(view==='dmPhoto'){
             await friend(q,me,id);
             return q.first("SELECT p.jpeg FROM mc_v813_dm_photo p JOIN mc_v8_entries e ON e.id=p.entry WHERE e.kind='dm' AND e.scope=? AND e.id=?",pair(me,id).join(':'),assertUuid(params.get('messageId')));
@@ -537,7 +562,7 @@ export async function createSocial(options){
       if(!p||typeof p!=='object'||Array.isArray(p))reject(400,'请求内容无效');
       const result=await store.transaction(true,q=>change(q,session,p,history));
       if(p.action==='message' && p.groupId && options.publish){
-        const row=await store.transaction(false,q=>q.first("SELECT e.id,e.body,e.created,m.slot FROM mc_v8_entries e JOIN mc_v8_legacy_delivery d ON e.id=d.entry AND d.delivered=0 AND d.recalled=0 JOIN mc_members m ON m.garden=e.scope AND m.account=e.author WHERE e.id=? AND e.author=? AND e.scope=?",result.id,session.accountId,p.groupId));
+        const row=await store.transaction(false,q=>q.first("SELECT e.id,e.body,e.created,m.slot,(SELECT jpeg FROM mc_v813_dm_photo WHERE entry=e.id) AS picture FROM mc_v8_entries e JOIN mc_v8_legacy_delivery d ON e.id=d.entry AND d.delivered=0 AND d.recalled=0 JOIN mc_members m ON m.garden=e.scope AND m.account=e.author WHERE e.id=? AND e.author=? AND e.scope=?",result.id,session.accountId,p.groupId));
         if(row&&day()===new Date(row.created+28800000).toISOString().slice(0,10)){
           await options.publish(request,session,p.groupId,row);
           await store.transaction(true,q=>q.run('UPDATE mc_v8_legacy_delivery SET delivered=1 WHERE entry=?',row.id));
@@ -554,6 +579,7 @@ export async function createSocial(options){
     if(parts.length!==3||parts[1]!==String(member.slot)||!uuid.test(parts[2]))return;
     await store.transaction(true,async q=>{
       await q.run("UPDATE mc_v8_entries SET body='消息已撤回' WHERE id=? AND kind='group' AND author=? AND scope=?",parts[2],member.accountId,member.gardenId);
+      for(const table of ['mc_chat_mentions','mc_v813_dm_photo'])await q.run("DELETE FROM "+table+" WHERE entry IN(SELECT id FROM mc_v8_entries WHERE id=? AND kind='group' AND author=? AND scope=?)",parts[2],member.accountId,member.gardenId);
       await q.run("UPDATE mc_v8_legacy_delivery SET recalled=1 WHERE entry IN(SELECT id FROM mc_v8_entries WHERE id=? AND author=? AND scope=?)",parts[2],member.accountId,member.gardenId);
     });
   }};
