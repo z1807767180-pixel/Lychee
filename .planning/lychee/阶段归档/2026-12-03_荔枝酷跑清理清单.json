@@ -1,0 +1,332 @@
+[
+ {
+  "path": ".local\\lychee-demo18\\demo18.tar.gz",
+  "files": 1,
+  "bytes": 53352557
+ },
+ {
+  "path": ".local\\lychee-demo18\\dist",
+  "files": 70,
+  "bytes": 60264439
+ },
+ {
+  "path": ".local\\lychee-five-art",
+  "files": 222,
+  "bytes": 67550754
+ },
+ {
+  "path": ".local\\lychee-five-course",
+  "files": 20,
+  "bytes": 2917560
+ },
+ {
+  "path": ".local\\lychee-five-finalqa",
+  "files": 36,
+  "bytes": 12843904
+ },
+ {
+  "path": ".local\\lychee-five-router\\candidate",
+  "files": 70,
+  "bytes": 60243945
+ },
+ {
+  "path": ".local\\lychee-full-orchard",
+  "files": 67,
+  "bytes": 20939425
+ },
+ {
+  "path": ".local\\lychee-full-router",
+  "files": 80,
+  "bytes": 97549152
+ },
+ {
+  "path": ".local\\lychee-gear-warm",
+  "files": 8,
+  "bytes": 1738618
+ },
+ {
+  "path": ".local\\lychee-rail-review",
+  "files": 21,
+  "bytes": 176760
+ },
+ {
+  "path": ".local\\lychee-start-finish",
+  "files": 10,
+  "bytes": 2687168
+ },
+ {
+  "path": ".local\\lychee-station-a-router",
+  "files": 71,
+  "bytes": 95492365
+ },
+ {
+  "path": ".local\\lychee-v10-course",
+  "files": 7,
+  "bytes": 269686
+ },
+ {
+  "path": ".local\\lychee-v10-router",
+  "files": 110,
+  "bytes": 28687264
+ },
+ {
+  "path": ".local\\lychee-v10-scene",
+  "files": 213,
+  "bytes": 48914907
+ },
+ {
+  "path": ".local\\lychee-v10-worker",
+  "files": 99,
+  "bytes": 62314366
+ },
+ {
+  "path": ".local\\lychee-v11-scene",
+  "files": 159,
+  "bytes": 33938124
+ },
+ {
+  "path": ".local\\lychee-v11-worker",
+  "files": 101,
+  "bytes": 41410760
+ },
+ {
+  "path": ".local\\lychee-v12-course",
+  "files": 5,
+  "bytes": 257430
+ },
+ {
+  "path": ".local\\lychee-v12-router",
+  "files": 28,
+  "bytes": 6030368
+ },
+ {
+  "path": ".local\\lychee-v12-worker",
+  "files": 80,
+  "bytes": 37760162
+ },
+ {
+  "path": ".local\\lychee-v13-router\\candidate",
+  "files": 53,
+  "bytes": 47518911
+ },
+ {
+  "path": ".local\\lychee-v13-router\\fruit-station-v13-final.tar.gz",
+  "files": 1,
+  "bytes": 41021982
+ },
+ {
+  "path": ".local\\lychee-v13-worker",
+  "files": 37,
+  "bytes": 9095501
+ },
+ {
+  "path": ".local\\lychee-v14-course",
+  "files": 8,
+  "bytes": 233056
+ },
+ {
+  "path": ".local\\lychee-v14-router",
+  "files": 116,
+  "bytes": 106059245
+ },
+ {
+  "path": ".local\\lychee-v14-worker",
+  "files": 33,
+  "bytes": 8433204
+ },
+ {
+  "path": ".local\\lychee-v15-course",
+  "files": 11,
+  "bytes": 401639
+ },
+ {
+  "path": ".local\\lychee-v15-router",
+  "files": 95,
+  "bytes": 100885022
+ },
+ {
+  "path": ".local\\lychee-v15-worker",
+  "files": 49,
+  "bytes": 13826257
+ },
+ {
+  "path": ".local\\lychee-v16-router\\candidate",
+  "files": 53,
+  "bytes": 47558035
+ },
+ {
+  "path": ".local\\lychee-v16-router\\fruit-station-v16.tar.gz",
+  "files": 1,
+  "bytes": 41033199
+ },
+ {
+  "path": ".local\\lychee-v16-worker",
+  "files": 9,
+  "bytes": 2889121
+ },
+ {
+  "path": ".local\\lychee-v17-audio",
+  "files": 4,
+  "bytes": 46728
+ },
+ {
+  "path": ".local\\lychee-v17-course",
+  "files": 9,
+  "bytes": 370484
+ },
+ {
+  "path": ".local\\lychee-v17-g-router",
+  "files": 68,
+  "bytes": 119949899
+ },
+ {
+  "path": ".local\\lychee-v17-obstacle-art",
+  "files": 38,
+  "bytes": 10372902
+ },
+ {
+  "path": ".local\\lychee-v17-router",
+  "files": 95,
+  "bytes": 100719980
+ },
+ {
+  "path": ".local\\lychee-v8-course",
+  "files": 6,
+  "bytes": 128595
+ },
+ {
+  "path": ".local\\lychee-v8-router",
+  "files": 71,
+  "bytes": 25639919
+ },
+ {
+  "path": ".local\\lychee-v8-scene",
+  "files": 163,
+  "bytes": 61142484
+ },
+ {
+  "path": ".local\\lychee-v8-worker",
+  "files": 120,
+  "bytes": 61647382
+ },
+ {
+  "path": ".local\\lychee-v9-course",
+  "files": 7,
+  "bytes": 369246
+ },
+ {
+  "path": ".local\\lychee-v9-router",
+  "files": 102,
+  "bytes": 28506105
+ },
+ {
+  "path": ".local\\lychee-v9-scene",
+  "files": 403,
+  "bytes": 133075255
+ },
+ {
+  "path": ".local\\lychee-v9-worker",
+  "files": 91,
+  "bytes": 50081801
+ },
+ {
+  "path": ".local\\market-five-course",
+  "files": 53,
+  "bytes": 6015585
+ },
+ {
+  "path": ".local\\market-five-review",
+  "files": 30,
+  "bytes": 62536024
+ },
+ {
+  "path": ".local\\market-v24-course",
+  "files": 7,
+  "bytes": 52338
+ },
+ {
+  "path": ".local\\runner23-fairness",
+  "files": 14,
+  "bytes": 1628832
+ },
+ {
+  "path": ".local\\runner24-browser",
+  "files": 41,
+  "bytes": 81282000
+ },
+ {
+  "path": ".local\\runner24-fairness",
+  "files": 14,
+  "bytes": 2889220
+ },
+ {
+  "path": ".local\\station19",
+  "files": 79,
+  "bytes": 125428534
+ },
+ {
+  "path": ".local\\station20\\dist",
+  "files": 70,
+  "bytes": 60288124
+ },
+ {
+  "path": ".local\\station20-actor",
+  "files": 96,
+  "bytes": 18780572
+ },
+ {
+  "path": ".local\\station20-art",
+  "files": 56,
+  "bytes": 10634531
+ },
+ {
+  "path": ".local\\station20-course",
+  "files": 4,
+  "bytes": 30488
+ },
+ {
+  "path": ".local\\station20-sound",
+  "files": 2,
+  "bytes": 9785
+ },
+ {
+  "path": ".local\\station21",
+  "files": 136,
+  "bytes": 134677391
+ },
+ {
+  "path": ".local\\station21-market-polished",
+  "files": 29,
+  "bytes": 6415794
+ },
+ {
+  "path": ".local\\station21-market-worker",
+  "files": 29,
+  "bytes": 6202917
+ },
+ {
+  "path": ".local\\station21-tram",
+  "files": 38,
+  "bytes": 67557511
+ },
+ {
+  "path": ".local\\station21-tram-color",
+  "files": 28,
+  "bytes": 6509318
+ },
+ {
+  "path": ".local\\station21-tram-palettes",
+  "files": 28,
+  "bytes": 5892017
+ },
+ {
+  "path": ".local\\station21-tram-worker",
+  "files": 44,
+  "bytes": 8351838
+ },
+ {
+  "path": ".local\\station21-tuning",
+  "files": 56,
+  "bytes": 3471236
+ }
+]
