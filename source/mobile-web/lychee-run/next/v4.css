@@ -1,0 +1,58 @@
+.runner-v4 .powers {
+  position: absolute;
+  z-index: 2;
+  right: 9px;
+  bottom: 9px;
+  left: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 5px;
+  pointer-events: none;
+}
+.runner-v4 .power-state { display: grid; gap: 4px; }
+.runner-v4 .power-state p {
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 7px;
+  border: 1px solid #e8d9a56b;
+  border-radius: 6px;
+  background: #233f34ed;
+  color: #fff2ce;
+  font-size: clamp(10px, 3.5cqw, 13px);
+}
+.runner-v4 #run-notice { background: #584127ed; }
+.runner-v4 #protector {
+  flex: none;
+  min-width: 66px;
+  min-height: 44px;
+  display: grid;
+  place-content: center;
+  padding: 3px 8px;
+  border: 1px solid #ffdf9c;
+  border-radius: 9px;
+  background: #ffd982;
+  color: #26362c;
+  box-shadow: 0 2px 8px #16261980;
+  pointer-events: auto;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.runner-v4 #protector span { font-size: 10px; }
+.runner-v4 #protector[data-active="true"] {
+  background: #2c6550;
+  color: #fff5d9;
+  border-color: #f4e4b394;
+  cursor: default;
+}
+.runner-v4 .chase { top: auto; bottom: 56px; }
+.runner-v4 .run-score { color: #fff1c8; font-size: 12px; }
+.runner-v4 .feedback[data-flash="magnet"],
+.runner-v4 .feedback[data-flash="protectorOn"] {
+  background: radial-gradient(ellipse at center, transparent 56%, #8bd9a4aa);
+  animation: flash .42s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .runner-v4 .feedback[data-flash] { animation: none; }
+}

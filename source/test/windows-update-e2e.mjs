@@ -166,7 +166,7 @@ async function testWindow(kind, exe, other) {
   const fixture = await localServer(kind), port = await freePort();
   const privateTmp = join(root, 'profile-' + kind);
   await mkdir(privateTmp);
-  let launcher = startHost(exe, fixture.origin, port, privateTmp), browser;
+  let launcher = startHost(exe, fixture.origin, port, privateTmp), browser, replacement;
   const outcome = {nativeShell: false, sourceExe: exe};
   report.scenarios[kind] = outcome;
   try {
@@ -233,6 +233,13 @@ async function testWindow(kind, exe, other) {
       assert.equal(await hashFile(exe), oldHash); outcome.badHashPreservedOld = true;
       fixture.mode = 'good'; await click(browser,'重试');
       await panel(browser,'立即更新'); await click(browser,'立即更新');
+      if(kind==='msi'){
+        // Observe the restarted application before opening the installed file.
+        // Repeated hash reads during InstallFiles can block Windows Installer's write.
+        replacement=(await connect(port,fixture.origin,initial.id)).browser;
+        const reopenedBuild=await deadline(()=>replacement.js("document.body?.dataset.clientBuild"),'reopened MSI client version');
+        assert.equal(reopenedBuild,nextInfo.version,'MSI relaunched the previous build');
+      }
       await deadline(async () => await hashFile(exe) === newHash, 'running path updated', 90000);
       if(officialOnly){
         const asset='/windows-update/windows-v'+nextInfo.version+'/Lychee.'+kind;
@@ -241,7 +248,7 @@ async function testWindow(kind, exe, other) {
         outcome.officialManifestAndFullPackageApplied=true;
       }
     }
-    browser.socket.close(); browser = (await connect(port, fixture.origin, initial.id)).browser;
+    browser.socket.close(); browser = replacement || (await connect(port, fixture.origin, initial.id)).browser;
     if (control) {
       await panel(browser, '立即更新');
       assert.ok(fixture.requests.some(r => r.path.endsWith('/stable.json') && r.mode === 'good'));
@@ -297,6 +304,7 @@ async function testWindow(kind, exe, other) {
     outcome.error = error.message;
     if (browser?.socket?.readyState === 1) outcome.ui = await browser.js('document.body.innerText.slice(-700)').catch(()=>undefined);
   } finally {
+    if (replacement && replacement!==browser) replacement.socket.close();
     if (browser?.socket?.readyState === 1) {
       await browser.js("document.querySelector('.lychee-window-controls [data-command=close]')?.click();true").catch(()=>{});
       browser.socket.close();

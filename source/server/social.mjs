@@ -26,9 +26,9 @@ const groupSelect="SELECT g.id,g.name,g.subtitle,g.revision,(SELECT revision FRO
 const mediaUrl=(accountId,view,id,extra)=>'/api/v8/social?'+new URLSearchParams({accountId,view,id,...extra});
 function groupFields({avatarRevision,heroRevision,...g},me){
   const avatarUrl=avatarRevision?mediaUrl(me,'groupMedia',g.id,{kind:'avatar',rev:avatarRevision}):cover(g.id);
-  const heroes=['/mobile/orchard-courtyard.jpg','/mobile/hd-wall-1.webp','/mobile/hd-wall-2.webp','/mobile/hd-wall-3.webp'];
+  const heroes=['/mobile/orchard-courtyard.jpg','/mobile/hd-theme-1.webp','/mobile/hd-theme-2.webp','/mobile/hd-theme-3.webp'];
   const heroUrl=heroRevision?mediaUrl(me,'groupMedia',g.id,{kind:'hero',rev:heroRevision}):heroes[createHash('sha256').update(g.id).digest()[1]%heroes.length];
-  return {...g,cover:avatarUrl,avatarUrl,heroUrl};
+  return {...g,cover:avatarUrl,avatarUrl,heroUrl,hasCustomHero:!!heroRevision};
 }
 async function group(q,me,id){
   if(typeof id!=='string')reject(400,'请选择群聊');
@@ -77,7 +77,11 @@ async function stylePeople(q,history,me,rows,garden=null,eager=false){
     const preset=portrait?.selected??(portrait?.day?portrait.avatar:null);
     person.avatarUrl=portrait?.revision?mediaUrl(me,'memberAvatar',person.id,{rev:portrait.revision,...(portrait===prior?{groupId:garden}:{})}):'/mobile/face-'+(Number.isInteger(preset)&&preset>=0&&preset<=15?preset:createHash('sha256').update(person.id).digest()[0]%16)+'.webp';
     if(!personal[i]&&!person.direction)person.avatarUrl=mediaUrl(me,'memberFace',person.id,garden?{groupId:garden}:{});
-    person.mood=mine?.mood||prior?.mood||'';
+    // A saved personal profile (including a deliberately blank signature) wins.
+    // A fresh camp profile has an empty day and is only a placeholder.
+    const publicText=mine&&(mine.day||mine.mood)?mine:prior;
+    person.mood=publicText?.mood||'';
+    if(Object.hasOwn(person,'status')&&person.status==null&&publicText?.day&&publicText.action!=='休息')person.status=publicText.action||null;
   }
 }
 async function authorPosts(q,me,author,limit,before=null){

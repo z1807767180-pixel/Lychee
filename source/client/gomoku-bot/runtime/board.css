@@ -1,0 +1,119 @@
+.s8 .s8-direct-tool[data-dest='gomoku'] .bot-game .gomoku-board {
+  display: grid;
+  grid-template: repeat(15, minmax(0, 1fr)) / repeat(15, minmax(0, 1fr));
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+  width: min(100%, 540px);
+  margin: auto;
+  background-color: #e9bf84;
+  border: 5px solid #bd874e;
+  border-radius: 9px;
+}
+.s8 .bot-game {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.s8 .bot-game h2,
+.s8 .bot-game p {
+  margin: 0;
+}
+.s8 .bot-tools,
+.s8 .bot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.s8 .bot-game label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--s8-ink);
+}
+.s8 .bot-game select,
+.s8 .bot-actions button {
+  min-height: 38px;
+  font: inherit;
+  color: var(--s8-ink);
+}
+.s8 .bot-game .bot-status {
+  font-weight: 700;
+}
+.s8 .bot-game .bot-status:focus {
+  outline: none;
+}
+.s8 .bot-game .bot-note,
+.s8 .bot-game a {
+  font-size: 0.84rem;
+  color: var(--s8-muted);
+}
+.s8 .bot-game .gomoku-board button:focus-visible {
+  outline: 2px solid #7f2014;
+  outline-offset: -2px;
+}
+.s8 .bot-game .gomoku-board .bot-win {
+  background-color: #ffe79b;
+}
+.s8 .bot-game .gomoku-board i[data-last]:after {
+  content: '';
+  width: 27%;
+  height: 27%;
+  border-radius: 50%;
+  background: #d95839;
+}
+.s8 .bot-game .bot-confirm {
+  padding: 10px;
+  border: 1px solid var(--s8-line);
+  border-radius: 12px;
+  display: grid;
+  gap: 7px;
+}
+.s8 .bot-game .gomoku-board:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(100% / 30);
+  border-right: 1px solid #755734;
+  border-bottom: 1px solid #755734;
+  background-image:
+    linear-gradient(#755734 1px, transparent 1px),
+    linear-gradient(to right, #755734 1px, transparent 1px);
+  background-size: calc(100% / 14) calc(100% / 14);
+  pointer-events: none;
+}
+.s8 .s8-direct-tool[data-dest='gomoku'] .bot-game .gomoku-board button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+.s8 .bot-game .gomoku-board button:disabled {
+  cursor: default;
+}
+.s8 .bot-game .gomoku-board i {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #49342088;
+}
+.s8 .bot-game .gomoku-board .black {
+  background: radial-gradient(at 35% 25%, #606365, #15171a 65%);
+}
+.s8 .bot-game .gomoku-board .white {
+  background: radial-gradient(at 35% 25%, #fff, #e8e4d7 70%);
+}
+.s8 .s8-direct-tool[data-dest='gomoku'] .bot-game .gomoku-board button.bot-win {
+  box-shadow: inset 0 0 0 2px #bc6c18;
+}

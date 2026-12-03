@@ -12,7 +12,7 @@ const shims = esbuild.buildSync({
 }).outputFiles[0].text;
 
 for (const entry of fs.readdirSync(mobile, {recursive: true})) {
-  if (!entry.endsWith('.js')) continue;
+  if (!entry.endsWith('.js') || entry.split(path.sep).includes('gomoku-bot')) continue;
   const filename = path.join(mobile, entry);
   const source = fs.readFileSync(filename, 'utf8');
   const output = esbuild.transformSync(source, {

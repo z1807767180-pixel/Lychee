@@ -150,7 +150,8 @@ html.lychee-unified-header .s8[data-chat=true] .s8-header{padding-right:106px}
 .s8[data-chat=true] .s8-msg.mine .s8-chat-person{left:auto;right:0}
 .s8[data-chat=true] .s8-msg .s8-chat-person .s8-person{position:static;display:block}
 .s8-group-overview{border:1px solid var(--s8-line);overflow:hidden;border-radius:var(--s8-radius);background:var(--s8-card);margin-bottom:12px}
-.s8-group-hero{display:block;width:100%;height:clamp(120px,23vh,215px);object-fit:cover}
+.s8-group-hero{display:block;width:100%;height:clamp(120px,23vh,215px);object-fit:contain;background:var(--s8-tint)}
+@media(max-width:700px){.s8-group-hero-default{object-fit:cover}}
 .s8-group-info{display:flex;align-items:center;gap:12px;padding:12px 14px;overflow-wrap:anywhere}
 .s8-group-info .s8-photo{width:55px;height:55px;object-fit:cover}.s8-member-strip{display:flex;align-items:flex-start;flex-wrap:wrap;gap:6px;background:var(--s8-card);padding:10px;border-radius:var(--s8-radius)}
 .s8 .s8-member-chip{width:64px;display:grid;justify-items:center;gap:4px;border:0;background:transparent;padding:3px}

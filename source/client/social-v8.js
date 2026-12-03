@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
-  const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
+  const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
     if(className)node.className=className;return node;
@@ -219,9 +219,10 @@
     }
     function members(id,data){
       const g=data.group;
-      header('群资料',btn('邀请好友',()=>go('inviteGroup',{id})));
+      header('群资料');
       const section=h('section',null,'s8-group-overview'),backdrop=h('img',null,'s8-group-hero');
-      backdrop.src=g.heroUrl||g.cover;backdrop.alt='';
+      backdrop.src=g.heroUrl||'/mobile/orchard-courtyard.jpg';backdrop.alt='';
+      if(g.hasCustomHero===false||!g.heroUrl)backdrop.classList.add('s8-group-hero-default');
       const info=h('div',null,'s8-group-info'),labels=h('div');
       labels.append(h('h2',g.name),h('small',g.subtitle||''));
       info.append(photo(g.avatarUrl||g.cover,g.name+'群头像'),labels);
@@ -230,7 +231,8 @@
       people.setAttribute('aria-label','群成员');
       const heads=h('div',null,'s8-member-strip');
       for(const m of data.members.slice(0,6))heads.append(memberChip(m,id));
-      main.append(people,heads,row('群设置','群名、简介和邀请码',()=>go('groupEdit',{id}),'/mobile/nav-me-on.webp'),
+      main.append(people,heads,row('邀请好友','选择要邀请的好友',()=>go('inviteGroup',{id})),
+        row('群设置','群名、简介和邀请码',()=>go('groupEdit',{id}),'/mobile/nav-me-on.webp'),
         row('群头像与主图','选择照片或使用 AI 生图',()=>go('groupArt',{id,kind:'avatar'}),g.avatarUrl||g.cover));
       if(data.pin)main.append(row('置顶消息',data.pin.body,()=>go('group',{id,locate:true})));
       main.append(row('聊天图片','最近聊天中的图片',()=>go('groupPhotos',{id}),'/mobile/garden-feed.webp'),
@@ -291,7 +293,7 @@
     }
     function tools(){
       const playing=route.view==='chatGames';header(playing?'一起玩':'工具箱');
-      const sections=[['日常工具',['wheel','diet','tasks','focus','ledger']],['一起玩',['quiz','gomoku','soup','riddles']],['AI 工具',['ai-chat','ai-image']]];
+      const sections=[['日常工具',['wheel','diet','tasks','focus','ledger']],['一起玩',['quiz','gomoku','soup','riddles','runner']],['AI 工具',['ai-chat','ai-image']]];
       for(const [label,destinations] of sections){
         if(playing&&label!=='一起玩')continue;
         const grid=h('div',null,'s8-grid');main.append(heading(label),grid);

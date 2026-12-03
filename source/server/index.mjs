@@ -16,7 +16,7 @@ import {createSocial,accountToolsGarden} from './social.mjs';
 const project=dirname(dirname(fileURLToPath(import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon',
-  '.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
+  '.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wasm':'application/wasm','.zip':'application/zip','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
   '.release':'application/octet-stream','.exe':'application/octet-stream'};
 const deny=(status,error)=>Response.json({error},{status,headers:{'cache-control':'private, no-store'}});
 const business=new Set(['/api/camp','/api/phone','/api/phone/circles']);
@@ -79,7 +79,10 @@ async function staticFile(root,path,method){
   let name;
   try{name=decodeURIComponent(path);}catch{return null;}
   if(name.includes('\\')||name.includes('\0')||name.split('/').some(s=>s.startsWith('.')))return null;
-  const type=mime[extname(name).toLowerCase()];if(!type)return null;
+  const extension=extname(name).toLowerCase();
+  const bundledEngine=name.includes('/client/gomoku-bot/');
+  const type=mime[extension]||(bundledEngine&&({'.data':'application/octet-stream','.md':'text/plain; charset=utf-8','.py':'text/plain; charset=utf-8','.sh':'text/plain; charset=utf-8'})[extension]);
+  if(!type)return null;
   let file,info;
   try{file=await realpath(resolve(root,'.'+name));info=await stat(file);}catch{return null;}
   if(!file.startsWith(root+sep)||!info.isFile())return null;
@@ -222,7 +225,8 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
       return new Response(response.body,{status:response.status,headers:safe});
     }
     if(path.startsWith('/api/')||path.startsWith('/g/')||request.method==='POST')return deny(404,'没有找到此入口');
-    const entry=path==='/'||path==='/mobile'||path==='/mobile/'?'/mobile/index.html':path;
+    if(path==='/mobile/lychee-run')return new Response(null,{status:308,headers:{location:'/mobile/lychee-run/'+url.search}});
+    const entry=path==='/mobile/lychee-run/'?'/mobile/lychee-run/index.html':path==='/'||path==='/mobile'||path==='/mobile/'?'/mobile/index.html':path;
     if(path==='/app-version.json'&&oldManifest)
       return new Response(request.method==='HEAD'?null:oldManifest,{headers:{'content-type':'application/json','cache-control':'no-store'}});
     const fixedOld=['/card','/card/','/app-version.json','/windows.release','/lychee-countdown.exe'];

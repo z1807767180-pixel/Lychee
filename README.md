@@ -4,11 +4,13 @@
 
 ## 使用荔枝
 
+在「工具箱 → 一起玩」选择 **荔枝酷跑 · Demo 版**。[直接开跑](https://lychee-link-check.onrender.com/mobile/lychee-run/)
+
 | 设备 | 使用入口 | 开发入口 |
 | --- | --- | --- |
-| Windows 电脑 | [官网下载 W8.1.5 的 EXE 或 MSI](https://lychee-link-check.onrender.com/windows-update/download.html)。双击 EXE 可直接使用，MSI 可安装到开始菜单。需要 Windows x64 和 WebView2。 | [Windows 桌面工程](source/desktop/) · [W7.0.3 历史候选](archive/windows/7.0.3-RC/README.md) |
-| 安卓手机 | [从荔枝官网下载朋友版 A8.1.5 APK](https://lychee-link-check.onrender.com/android-update/download.html)。首次安装后用原账号登录，安卓更新在「我 → 设置」查看。支持 Android 7.0 及以上的兼容设备。 | [朋友版安装与维护](source/android/FRIENDS.md) · [旧试用版 6.4.7](https://github.com/z1807767180-pixel/Lychee/releases/tag/android-v6.4.7) |
-| 手机及 iPhone 主屏幕网页版 V8.1.5 | [打开荔枝园](https://lychee-link-check.onrender.com/mobile/)，在 Safari 点「分享」→「添加到主屏幕」。更新公告在「我 → 设置 → 账号公告」。 | [手机网页发布说明](source/mobile-web/README.md) |
+| Windows 电脑 | 已安装荔枝可在「我 → 设置 → 检查更新」升到 W8.2.0。[首次安装](https://lychee-link-check.onrender.com/windows-update/download.html) | [Windows 工程](source/desktop/) |
+| 安卓手机 | 打开「我 → 设置 → 检查安卓更新」升到 A8.2.0，按系统提示确认。[首次安装](https://lychee-link-check.onrender.com/android-update/download.html) | [安卓说明](source/android/FRIENDS.md) |
+| 手机及 iPhone 主屏幕网页版 V8.2.0 | [打开原手机网页](https://lychee-link-check.onrender.com/mobile/)，重新打开或刷新即可。 | [网页发布说明](source/mobile-web/README.md) |
 | iOS 原生试验版 | 当前源码 7.0.0，历史 6.4.7 有未签名构建。7.0.0 待 Mac 编译和 Apple 真机签名。当前供朋友使用的入口是上一行的网页版。 | [iOS 原生工程](source/ios/) |
 
 ## 从 main 接手

@@ -102,7 +102,9 @@ internal sealed class GardenWindow : Window {
         {".html","text/html; charset=utf-8"},{".css","text/css; charset=utf-8"},{".js","text/javascript; charset=utf-8"},
         {".mjs","text/javascript; charset=utf-8"},{".json","application/json"},{".webmanifest","application/manifest+json"},
         {".svg","image/svg+xml"},{".jpg","image/jpeg"},{".jpeg","image/jpeg"},{".png","image/png"},{".webp","image/webp"},
-        {".ico","image/x-icon"},{".woff","font/woff"},{".woff2","font/woff2"}
+        {".ico","image/x-icon"},{".woff","font/woff"},{".woff2","font/woff2"},
+        {".wasm","application/wasm"},{".data","application/octet-stream"},{".zip","application/zip"},
+        {".txt","text/plain; charset=utf-8"},{".md","text/plain; charset=utf-8"},{".py","text/plain; charset=utf-8"}
     };
     public GardenWindow(Uri server,bool local) {
         origin=server;
@@ -230,7 +232,11 @@ internal sealed class GardenWindow : Window {
         installing=true;var release=offered;
         UpdateStatus("downloading","正在下载并校验更新包…");
         try {
-            string exe=Process.GetCurrentProcess().MainModule.FileName;
+            string exe;
+            using(var current=Process.GetCurrentProcess()) {
+                exe=current.MainModule.FileName;
+                WindowsUpdateApply.ExclusiveInstance(exe,current.Id);
+            }
             string kind=WindowsUpdateApply.DetectKind(exe);
             var progress=new Progress<string>(text=>{if(installing&&!closing)UpdateStatus("downloading",text);});
             var package=await WindowsUpdateFeed.DownloadWithProgress(release,kind,testFeed,progress);
@@ -248,7 +254,8 @@ internal sealed class GardenWindow : Window {
         } catch(Exception err) {
             if(testFeed!=null)Console.Error.WriteLine(err);
             if(!closing)UpdateStatus("error","当前 W"+WindowsInstallationIdentity.Version+"。"+
-                (err is InvalidDataException?"更新包未通过校验，请重试。":
+                (err is WindowsUpdateApply.OtherInstanceOpenException?err.Message:
+                err is InvalidDataException?"更新包未通过校验，请重试。":
                 err is System.Net.Http.HttpRequestException||err is OperationCanceledException||err is IOException?
                 WindowsUpdateFeed.CheckErrorMessage(err):"无法完成安装。你可以继续使用当前版本，或重试。"));
         } finally {installing=false;}
@@ -269,16 +276,56 @@ internal sealed class GardenWindow : Window {
         var env=web.CoreWebView2.Environment;
         string path=u.AbsolutePath;
         if(!IsSameOrigin(u)){e.Response=env.CreateWebResourceResponse(null,403,"Forbidden","");return;}
-        if(IsApi(path))return;
+        bool readOnly=e.Request.Method=="GET" || e.Request.Method=="HEAD";
+        if(IsApi(path) || readOnly && path.StartsWith("/mobile/lychee-run/",StringComparison.Ordinal))return;
         if(path.EndsWith("/"))path+="index.html";
         ZipArchiveEntry entry;string type;
-        if((e.Request.Method!="GET" && e.Request.Method!="HEAD") || !assets.TryGetValue(path,out entry)) {
+        if(!readOnly || !assets.TryGetValue(path,out entry)) {
             e.Response=env.CreateWebResourceResponse(null,404,"Not found","");return;
         }
         if(!types.TryGetValue(Path.GetExtension(path),out type))type="application/octet-stream";
         var bytes=new MemoryStream();
         if(e.Request.Method=="GET"){using(var content=entry.Open())content.CopyTo(bytes);bytes.Position=0;}
         e.Response=env.CreateWebResourceResponse(bytes,200,"OK","Content-Type: "+type+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff");
+    }
+    static void FilterEmbedded(CoreWebView2 core) {
+        try {
+            core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All,CoreWebView2WebResourceRequestSourceKinds.All);
+        } catch(NotImplementedException) {
+            // The older document filter includes this app's dedicated Rapfi worker.
+            core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+        }
+    }
+    bool IsEngineDocument(Uri u) {
+        return IsSameOrigin(u) && assets.ContainsKey(u.AbsolutePath) &&
+            (u.AbsolutePath.StartsWith("/client/gomoku-bot/source/",StringComparison.Ordinal) ||
+             u.AbsolutePath=="/client/gomoku-bot/runtime/engine-worker.js");
+    }
+    async void OpenEngineDocuments(Uri uri) {
+        var view=new WebView2();
+        var dialog=new Window{Owner=this,Title="荔枝 · 引擎与源码",Width=640,Height=560,
+            WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=view};
+        bool closed=false;
+        dialog.Closed+=delegate {closed=true;view.Dispose();};
+        dialog.Show();
+        try {
+            await view.EnsureCoreWebView2Async(web.CoreWebView2.Environment);
+            if(closed)return;
+            var core=view.CoreWebView2;core.Settings.IsScriptEnabled=false;
+            FilterEmbedded(core);
+            core.WebResourceRequested+=delegate(object s,CoreWebView2WebResourceRequestedEventArgs e){
+                Uri file;
+                if(Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out file)&&IsEngineDocument(file))LocalAsset(s,e);
+                else e.Response=core.Environment.CreateWebResourceResponse(null,403,"Forbidden","");
+            };
+            core.NavigationStarting+=delegate(object s,CoreWebView2NavigationStartingEventArgs e){
+                Uri file;e.Cancel=!Uri.TryCreate(e.Uri,UriKind.Absolute,out file)||!IsEngineDocument(file);
+            };
+            core.NewWindowRequested+=delegate(object s,CoreWebView2NewWindowRequestedEventArgs e){e.Handled=true;};
+            core.Navigate(uri.AbsoluteUri);
+        } catch(Exception) {
+            if(!closed){view.Dispose();dialog.Content=new TextBlock{Text="暂时无法打开引擎资料，请关闭后重试。",Margin=new Thickness(18)};}
+        }
     }
     async Task Open() {
         retry.Visibility=Visibility.Collapsed;message.Text="正在打开荔枝…";
@@ -315,13 +362,18 @@ internal sealed class GardenWindow : Window {
                         case "\"window:close\"":Close();break;
                     }
                 };
-                core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+                FilterEmbedded(core);
                 core.WebResourceRequested+=LocalAsset;
                 core.NavigationStarting+=delegate(object s,CoreWebView2NavigationStartingEventArgs n){
                     Uri u;if(!Uri.TryCreate(n.Uri,UriKind.Absolute,out u) || !IsSameOrigin(u) || IsApi(u.AbsolutePath))n.Cancel=true;else SetIntegrated(false);
                     if(!n.Cancel)ClearTaskbarAttention();
                 };
-                core.NewWindowRequested+=delegate(object s,CoreWebView2NewWindowRequestedEventArgs n){n.Handled=true;};
+                core.NewWindowRequested+=delegate(object s,CoreWebView2NewWindowRequestedEventArgs n){
+                    n.Handled=true;Uri file;
+                    if(n.IsUserInitiated && Uri.TryCreate(n.Uri,UriKind.Absolute,out file) &&
+                       IsEngineDocument(file) && file.AbsolutePath=="/client/gomoku-bot/source/index.html")
+                        OpenEngineDocuments(file);
+                };
                 core.NavigationCompleted+=async delegate(object s,CoreWebView2NavigationCompletedEventArgs n){
                     if(closing)return;
                     if(!n.IsSuccess){ShowError("页面未能打开，可以重试。");return;}

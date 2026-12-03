@@ -1,0 +1,32 @@
+.lr-game{position:relative;isolation:isolate;container-type:inline-size;width:min(100%,420px,calc((100vh - 96px)*.6));width:min(100%,420px,calc((100svh - 96px)*.6));min-width:min(205px,100%);aspect-ratio:3/5;margin:0 auto;overflow:hidden;border:1px solid #768967;border-radius:20px;background:#b7c999;color:#294332;font-family:LycheeSocial,"Microsoft YaHei",sans-serif;box-shadow:0 6px 22px #28463229;user-select:none;-webkit-user-select:none;outline-offset:3px}
+.lr-game *{box-sizing:border-box}
+.s8 .lr-game{box-sizing:border-box;min-width:0;width:min(100%,420px,var(--lr-fit,360px))}
+.lr-game .lr-canvas{display:block;width:100%;height:100%;touch-action:none}
+.lr-game .lr-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2}
+.lr-game .lr-stats,.lr-game .lr-controls{display:flex;align-items:center;gap:5px}
+.lr-game .lr-stats{padding:7px 10px;border:1px solid #f6eccb;background:#fff7dedf;border-radius:14px;box-shadow:0 2px 5px #4562471c}
+.lr-game .lr-metric{display:inline-flex;align-items:center;gap:4px;color:#304936;font:700 clamp(13px,4cqw,17px)/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lr-game .lr-metric small{font:500 11px/1 LycheeSocial,sans-serif}
+.lr-game .lr-metric+.lr-metric{margin-left:4px;border-left:1px solid #cfcba4;padding-left:8px}
+.lr-game .lr-icon{position:relative;width:13px;height:15px;display:inline-block}
+.lr-game .lr-icon-flag:before{content:"";position:absolute;left:2px;top:1px;bottom:0;border-left:2px solid #637654}
+.lr-game .lr-icon-flag:after{content:"";position:absolute;left:4px;top:2px;border:4px solid transparent;border-left:7px solid #738d57}
+.lr-game .lr-icon-fruit:before{content:"";position:absolute;left:1px;bottom:0;background:#c66052;border:1px solid #a15141;border-radius:49% 47% 52% 50%;width:10px;height:10px}
+.lr-game .lr-icon-fruit:after{content:"";position:absolute;top:0;left:7px;width:6px;height:4px;border-radius:0 90%;background:#658b55}
+.lr-game .lr-round{pointer-events:auto;display:grid;place-items:center;min-width:32px;width:32px;height:32px;min-height:0;padding:0;margin:0;background:#fff7e3e8;color:#36543f;border:1px solid #fcf1d4;border-radius:50%;font:700 16px/1 system-ui,sans-serif;box-shadow:0 1px 4px #39544229;cursor:pointer}
+.lr-game .lr-round[aria-pressed=false]{opacity:.8}
+.lr-game .lr-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#243b2a30}
+.lr-game .lr-panel[hidden],.lr-game .lr-round[hidden]{display:none}
+.lr-game[data-phase=ready] .lr-panel{align-items:flex-start;padding-top:15%;background:linear-gradient(#f6e8bb30,transparent 63%)}
+.lr-game .lr-sheet{width:85%;max-width:310px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:16px 12px 12px;color:#344c38;background:#fff7ddf0;border:1px solid #fdf8e0;border-radius:16px 20px 18px 21px;box-shadow:0 5px 0 #576d4329,0 9px 24px #3b4e3321}
+.lr-game .lr-title,.lr-game .lr-summary{margin:0;padding:0;color:inherit}
+.lr-game .lr-title{font:800 clamp(21px,7cqw,32px)/1.16 LycheeSocial,"Microsoft YaHei",sans-serif;color:#2e513e;letter-spacing:.03em}
+.lr-game .lr-summary{max-width:20em;font:500 clamp(11px,3.6cqw,14px)/1.45 LycheeSocial,sans-serif}
+.lr-game .lr-guide{display:flex;gap:9px;justify-content:center;font:500 clamp(10px,3.5cqw,13px)/1.4 LycheeSocial,sans-serif}
+.lr-game .lr-guide span{white-space:nowrap}
+.lr-game .lr-guide b{margin-right:2px;color:#627f4e}
+.lr-game .lr-primary,.lr-game .lr-link{display:block;min-height:36px;padding:7px 20px;border-radius:20px;background:#416c4c;color:#fff7dd;border:1px solid #385e42;font:700 15px/1.25 LycheeSocial,sans-serif;cursor:pointer}
+.lr-game .lr-link{min-height:0;padding:3px 12px;background:transparent;border:0;color:#385e42;font-size:13px}
+.lr-game .lr-record{font:500 11px/1.3 LycheeSocial,sans-serif;color:#667454}
+.lr-game .lr-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:580px){.lr-game{border-radius:13px}.lr-game .lr-sheet{gap:5px;padding:10px 8px}.lr-game .lr-hud{top:6px;left:6px;right:6px}.lr-game .lr-guide{gap:5px}}

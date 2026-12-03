@@ -1,0 +1,200 @@
+{
+  "webVersion": "8.1.11",
+  "deployment": "dep-dc8kdelg1s2s73a8vcgg",
+  "sha": "eda1dba613d8b7e03c2351f07c38b8312faacfa2",
+  "origin": "https://lychee-link-check.onrender.com",
+  "at": "2026-12-03T10:41:45.642Z",
+  "static": {
+    "/mobile/": {
+      "http": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 5287,
+      "sha256": "2aba10b5d1dd079124f9f9c75f123865717ce606c439f13bba5808fcae00ea4f"
+    },
+    "/mobile/version.txt": {
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytes": 7,
+      "sha256": "a66fac69b16b0e061f6628edde1864917489a70dc4518e337a4fa49ca988cd03"
+    },
+    "/mobile/lychee-run/": {
+      "http": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 7571,
+      "sha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/icon.webp": {
+      "http": 200,
+      "mime": "image/webp",
+      "bytes": 82168,
+      "sha256": "4b75e9f071c092980506b4f5925a2e88f0baf94fe41c06cc9cbbff86f0bcd8d1",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/market-layout-25.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytes": 3980,
+      "sha256": "77e580d02431a78f4af7f49a2ae329670b825b4b5b3878d8ec66d50fb8650cb7",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/endless-course.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytes": 88698,
+      "sha256": "622d7c82c2a150d75890cd79c90fe848d671f86a6a45d231462129155dfceae0",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/trial.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytes": 29056,
+      "sha256": "8a05a259fb9a623f9846fce78962be9ae340fc3f235d17e7091b963423187cf3",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/renderer-3d.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytes": 293141,
+      "sha256": "1c03a12e4f2403dc57ce8720476b50855b529ec442dd831422bc723baa4957e5",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/assets/orchard-human-courier-hands-v2.glb": {
+      "http": 200,
+      "mime": "model/gltf-binary",
+      "bytes": 3112316,
+      "sha256": "a02053acbc29acc5d8332421740f636ee7db4bea6bae958ac050157fefa8efd1",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/assets/orchard-lychee.glb": {
+      "http": 200,
+      "mime": "model/gltf-binary",
+      "bytes": 17268,
+      "sha256": "37b9f6bd6d8533bd64a3af4ab7b7de24d21f44859721ec6c195ca9ed85bc29d8",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/assets/market-sfx.mp3": {
+      "http": 200,
+      "mime": "audio/mpeg",
+      "bytes": 54587,
+      "sha256": "4b62c9ac44ce1ee2b4d5317501a334d2183d0c9adbb8ba34628fddd045277bcc",
+      "matchesRelease": true
+    },
+    "/mobile/lychee-run/escape/assets/market-chase.mp3": {
+      "http": 200,
+      "mime": "audio/mpeg",
+      "bytes": 410554,
+      "sha256": "d03934c92be25815847ef58489e8090206707729c662dea76acb1fb213980a04",
+      "matchesRelease": true
+    },
+    "/mobile/assets-8.1.11/client/social-v8.js": {
+      "http": 200,
+      "bytes": 28419,
+      "sha256": "539fb3a69455b8ddfa94afdd9314ace8bc6c0220c9073a7a44ede36b1d5a5969",
+      "officialGamePath": true
+    },
+    "/mobile/assets-8.1.11/client/social-tools.js": {
+      "http": 200,
+      "bytes": 17162,
+      "sha256": "885a182800acfc3d65b03a7a2c25552ce173194a00af8203e06f18b9dc9c8db8",
+      "officialGamePath": true
+    }
+  },
+  "browser": {
+    "page": "https://lychee-link-check.onrender.com/mobile/lychee-run/",
+    "title": "荔枝酷跑 · Demo 版",
+    "viewport": [
+      390,
+      844
+    ],
+    "game": "25",
+    "course": "market-thirty",
+    "score": 69,
+    "distance": "4 米",
+    "rendererPixels": [
+      390,
+      844
+    ],
+    "audio": {
+      "activeBuffers": 15,
+      "peakObservedRms": 0.059736409093250814,
+      "contexts": [
+        "running"
+      ]
+    },
+    "input": "触屏点击出发，向右滑动",
+    "engine": "Windows Edge headless，390×844 手机触屏模拟",
+    "models": 19,
+    "requests": 49,
+    "missing": [],
+    "errors": [],
+    "methods": [
+      "GET"
+    ]
+  },
+  "verificationScope": "官网游戏目录直接开跑，未登录、未创建线上账号。声输出为浏览器音频信号采样。工具箱点入及返回在本地正式构建和隔离账号中验证，iPhone 真机及扬声器听感待体验。",
+  "localAppEntry": [
+    {
+      "w": 390,
+      "h": 844,
+      "client": {
+        "w": 390,
+        "h": 719,
+        "url": "/mobile/lychee-run/",
+        "edition": {
+          "initialView": "3d-endless",
+          "stationArt": "true",
+          "gearKit": "tripo",
+          "runnerEdition": "14",
+          "runnerPresentation": "17",
+          "runnerRelease": "25",
+          "courseMode": "market-thirty",
+          "runSequences": "true",
+          "courseTuning": "five-course"
+        }
+      },
+      "rect": {
+        "x": 0,
+        "y": 65,
+        "width": 390,
+        "height": 719
+      },
+      "back": true,
+      "gameRequests": 48,
+      "models": 19,
+      "errors": [],
+      "missing": []
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "client": {
+        "w": 320,
+        "h": 443,
+        "url": "/mobile/lychee-run/",
+        "edition": {
+          "initialView": "3d-endless",
+          "stationArt": "true",
+          "gearKit": "tripo",
+          "runnerEdition": "14",
+          "runnerPresentation": "17",
+          "runnerRelease": "25",
+          "courseMode": "market-thirty",
+          "runSequences": "true",
+          "courseTuning": "five-course"
+        }
+      },
+      "rect": {
+        "x": 0,
+        "y": 65,
+        "width": 320,
+        "height": 443
+      },
+      "back": true,
+      "gameRequests": 48,
+      "models": 19,
+      "errors": [],
+      "missing": []
+    }
+  ]
+}

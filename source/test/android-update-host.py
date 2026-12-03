@@ -33,9 +33,14 @@ class AndroidReleaseFiles(unittest.TestCase):
         shutil.copyfile(release,self.release)
         for name in [self.name, "signature.json"]:
             shutil.copyfile(root/"distribution/android-friends"/name, self.packages/name)
-        self.archive = tuple(map(int, version.split('.'))) > (8,0,0)
-        if self.archive:
-            shutil.copyfile(root/"distribution/android-friends/Lychee-Friends-V8.0.0.apk",self.packages/"Lychee-Friends-V8.0.0.apk")
+        self.archived = {}
+        for receipt in (root/"distribution/android-friends").glob("signature-*.json"):
+            old = receipt.stem.removeprefix("signature-")
+            if not (8,0,0) <= tuple(map(int,old.split("."))) < tuple(map(int,version.split("."))):
+                continue
+            name = f"Lychee-Friends-V{old}.apk"
+            shutil.copyfile(receipt.parent/name, self.packages/name)
+            self.archived[old] = json.loads(receipt.read_bytes())["signedSha256"]
 
     def prepare(self):
         host.prepare(self.release,self.packages,self.output)
@@ -44,12 +49,11 @@ class AndroidReleaseFiles(unittest.TestCase):
         self.prepare()
         files = {f.relative_to(self.output).as_posix() for f in self.output.rglob("*") if f.is_file()}
         expected_files={"current.json","download.html",self.relative,self.visible}
-        if self.archive:
+        for version, digest in self.archived.items():
             for prefix in ("A","V"):
-                old=f"android-friends-v8.0.0/Lychee-Friends-{prefix}8.0.0.apk"
+                old = f"android-friends-v{version}/Lychee-Friends-{prefix}{version}.apk"
                 expected_files.add(old)
-                self.assertEqual(hashlib.sha256((self.output/old).read_bytes()).hexdigest(),
-                    "3a0b9149e8bf60b8e51acaa6b5274b9feb2d787100fcbb95e23240cb69abaf42")
+                self.assertEqual(hashlib.sha256((self.output/old).read_bytes()).hexdigest(),digest)
         self.assertEqual(files, expected_files)
         actual = (self.output/self.relative).read_bytes()
         self.assertEqual(actual,(self.packages/self.name).read_bytes())
@@ -126,7 +130,7 @@ class AndroidReleaseFiles(unittest.TestCase):
         self.assertFalse((target/"android-update/internal.json").exists())
         self.assertEqual((target/"windows-update/stable.json").read_bytes(),b"existing Windows route")
         self.assertEqual((target/"mobile/index.html").read_bytes(),(mobile/"index.html").read_bytes())
-        if self.archive:
+        if "8.0.0" in self.archived:
             for prefix in ("A","V"):
                 old=f"android-friends-v8.0.0/Lychee-Friends-{prefix}8.0.0.apk"
                 self.assertEqual((target/"android-update"/old).read_bytes(),(self.output/old).read_bytes())

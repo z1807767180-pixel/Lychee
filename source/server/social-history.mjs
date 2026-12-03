@@ -34,8 +34,23 @@ export function socialHistory(dataDir){
     async people(q,garden){
       const hit=cached(garden);if(hit)return hit;
       const rows=await withTables(q,garden,async(all,t)=>{
-        if(!t.binding||!t.profile)return [];
-        return all('SELECT b.account,p.name,p.mood,p.avatar,p.day,'+(t.style?'s.avatar':'NULL')+' AS selected,'+(t.portrait?'u.revision':'NULL')+' AS revision FROM '+t.binding+' b JOIN '+(t.merged||t.profile)+' p ON p.id=CAST(b.slot AS TEXT)'+(t.style?' LEFT JOIN '+t.style+' s ON s.member=p.id':'')+(t.portrait?' LEFT JOIN '+t.portrait+' u ON u.member=p.id':''));
+        if(!t.profile)return [];
+        const profiles=t.merged||t.profile;
+        const linked=t.binding?await all('SELECT b.account,b.slot,p.name,p.mood,p.action,p.avatar,p.day,'+(t.style?'s.avatar':'NULL')+' AS selected,'+(t.portrait?'u.revision':'NULL')+' AS revision FROM '+t.binding+' b JOIN '+profiles+' p ON p.id=CAST(b.slot AS TEXT)'+(t.style?' LEFT JOIN '+t.style+' s ON s.member=p.id':'')+(t.portrait?' LEFT JOIN '+t.portrait+' u ON u.member=p.id':'')):[];
+        if(garden!=='legacy')return linked;
+        // Imported accounts can open a social card before revisiting the old garden.
+        // Its public text belongs to a slot only when both ownership records agree.
+        const imported=await q.all("SELECT l.slot,l.account,EXISTS(SELECT 1 FROM mc_members m WHERE m.garden='legacy' AND m.slot=l.slot AND m.account=l.account) AS current FROM mc_legacy_slots l");
+        if(!imported.length)return linked;
+        const bindings=t.binding?await all('SELECT slot,account FROM '+t.binding):[];
+        const matches=(a,b)=>Number(a.slot)===Number(b.slot)&&a.account===b.account;
+        const overlaps=(a,b)=>Number(a.slot)===Number(b.slot)||a.account===b.account;
+        const safe=linked.filter(b=>!imported.some(i=>overlaps(b,i)&&(!matches(b,i)||!Number(i.current))));
+        const missing=imported.filter(i=>Number(i.current)&&!bindings.some(b=>overlaps(b,i)));
+        if(!missing.length)return safe;
+        const text=await all('SELECT id,mood,action,day FROM '+profiles+' WHERE id IN ('+missing.map(()=>'?').join(',')+')',...missing.map(i=>String(i.slot)));
+        for(const p of text)safe.push({...p,account:missing.find(i=>String(i.slot)===String(p.id)).account});
+        return safe;
       });
       if(cachedPeople.size>=1000)cachedPeople.delete(cachedPeople.keys().next().value);
       cachedPeople.set(garden,{rows,until:Date.now()+30000});

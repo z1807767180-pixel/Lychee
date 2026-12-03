@@ -58,9 +58,10 @@ def build(out):
         if name == "client/notify-v7.js":
             # Preserve native notification delivery. On the mobile site foreground chat uses the badge.
             data = notifications(data.decode()).encode()
-        if Path(name).suffix in {".html", ".css", ".js"}:
+        vendor = name.startswith("client/gomoku-bot/")
+        if not vendor and Path(name).suffix in {".html", ".css", ".js"}:
             data = SHARED.sub(lambda m: prefix.encode() + m[1], data)
-        if name.endswith(".js") and name != "launch/start.js":
+        if not vendor and name.endswith(".js") and name != "launch/start.js":
             data = data.replace(b"AbortSignal.timeout(", b"window.lycheeTimeoutSignal(")
         target = out / (name if name.startswith("mobile/") else prefix.lstrip("/") + name)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -71,6 +72,8 @@ def build(out):
     chat = out / "mobile/chat.js"
     chat.write_bytes((ROOT / "source/client/chat-inbox.js").read_bytes() + b"\n" + chat.read_bytes())
     prepare_legacy_webview(out / 'mobile')
+    # The reviewed game bundle contains its own engine; keep its exact release bytes.
+    shutil.copytree(HERE / 'lychee-run', out / 'mobile/lychee-run')
     if out.name == "www":
         if os.environ.get("RENDER") == "true":
             prepare_windows_updates(ROOT / "distribution/windows/stable.json", out / "windows-update")

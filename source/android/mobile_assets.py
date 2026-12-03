@@ -19,7 +19,9 @@ EXTENSIONS = {'.html', '.js', '.css', '.jpg', '.png', '.webp', '.svg', '.woff2',
 
 def allowed(name):
     return bool(re.fullmatch(r'(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(?:[.][A-Za-z0-9_-]+)+', name)
-                and Path(name).suffix in EXTENSIONS
+                and (Path(name).suffix in EXTENSIONS or
+                     name.startswith("client/gomoku-bot/runtime/") and Path(name).suffix in {".wasm", ".data"} or
+                     name.startswith("client/gomoku-bot/source/") and Path(name).suffix in {".zip", ".md", ".py", ".sh"})
                 and (name in ROOT_FILES or name.startswith(('mobile/', 'client/', 'scenes/', 'launch/'))))
 
 

@@ -1,0 +1,100 @@
+{
+  "windows": "8.2.0",
+  "windowsCommit": "ef77827a8744cc1253f76bcbe172ff647d04bc17",
+  "webDeploymentCommit": "40017acfb403724c3f5aca00f4f2487660e93a6a",
+  "deployment": "dep-dc8kidq9lscs738hr7u0",
+  "checkedAt": "2026-12-03T10:52:47.129Z",
+  "official": {
+    "windows-update/stable.json": {
+      "http": 200,
+      "bytes": 400,
+      "sha256": "a005fb3a5691b96826b6e79c760adf8ff67488d750f7be8bc4ea2780be2bd365",
+      "mime": "application/octet-stream"
+    },
+    "windows-update/download.html": {
+      "http": 200,
+      "bytes": 1156,
+      "sha256": "e8485157a4d8c0da5818137a23a7cb9a72f03000ed3a8dbc3195b2c886360337",
+      "mime": "text/html; charset=utf-8"
+    },
+    "windows-update/windows-v8.2.0/Lychee.msi": {
+      "http": 200,
+      "bytes": 22863872,
+      "sha256": "7cc3947426387813eff1d15e678db259596ff38685082459e4bcb494998f8f9c",
+      "mime": "application/octet-stream"
+    },
+    "windows-update/windows-v8.2.0/Lychee.exe": {
+      "http": 200,
+      "bytes": 23313408,
+      "sha256": "7f2fd13d32c60698d566bb51771778333548eeefa50baed44541afa0734cd15e",
+      "mime": "application/octet-stream"
+    },
+    "mobile/lychee-run/": {
+      "http": 200,
+      "bytes": 7571,
+      "sha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+      "mime": "text/html; charset=utf-8"
+    },
+    "mobile/lychee-run/icon.webp": {
+      "http": 200,
+      "bytes": 82168,
+      "sha256": "4b75e9f071c092980506b4f5925a2e88f0baf94fe41c06cc9cbbff86f0bcd8d1",
+      "mime": "image/webp"
+    }
+  },
+  "package": [
+    {
+      "kind": "exe",
+      "name": "Lychee.exe",
+      "length": 23313408,
+      "sha256": "7f2fd13d32c60698d566bb51771778333548eeefa50baed44541afa0734cd15e"
+    },
+    {
+      "kind": "msi",
+      "name": "Lychee.msi",
+      "length": 22863872,
+      "sha256": "7cc3947426387813eff1d15e678db259596ff38685082459e4bcb494998f8f9c"
+    }
+  ],
+  "authenticode": {
+    "exe": "NotSigned",
+    "msi": "NotSigned"
+  },
+  "publicTag": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.0",
+  "prepublicationUpgrade": {
+    "from": "8.1.10",
+    "to": "8.2.0",
+    "usingIsolatedProduct": true,
+    "officialPathFixture": true,
+    "portable": {
+      "passed": true,
+      "relaunchedVersion": "8.2.0",
+      "keptOldPackageOnChecksumMismatch": true,
+      "accountRetained": true,
+      "userDataRetained": true,
+      "originalAccount": true,
+      "originalGarden": true
+    },
+    "msi": {
+      "passed": true,
+      "relaunchedVersion": "8.2.0",
+      "keptOldPackageOnChecksumMismatch": true,
+      "accountRetained": true,
+      "userDataRetained": true,
+      "originalAccount": true,
+      "originalGarden": true
+    }
+  },
+  "localWpf": {
+    "sourceSha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+    "exeSha256": "7f2fd13d32c60698d566bb51771778333548eeefa50baed44541afa0734cd15e",
+    "version": "8.2.0",
+    "demoRelease": "25",
+    "courseMode": "market-thirty",
+    "path": "/mobile/lychee-run/",
+    "outerPath": "/windows/workspace.html",
+    "observedRunningDistance": "2 米",
+    "usesPrivateDesktop": true
+  },
+  "userDeviceVerified": false
+}

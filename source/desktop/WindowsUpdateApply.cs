@@ -74,7 +74,10 @@ internal static class WindowsUpdateApply {
             Installer.CheckPackage(package, version, oldProduct);
         } else CheckExe(package, target, wanted);
     }
-    static void ExclusiveInstance(string target, int allowedPid) {
+    internal sealed class OtherInstanceOpenException : InvalidOperationException {
+        internal OtherInstanceOpenException() : base("请保留当前窗口，关闭其他从同一位置打开的荔枝，再点「重试」。") {}
+    }
+    internal static void ExclusiveInstance(string target, int allowedPid) {
         foreach (var proc in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(target))) {
             using (proc) {
                 if (proc.Id == allowedPid) continue;
@@ -82,7 +85,7 @@ internal static class WindowsUpdateApply {
                 try { path = proc.MainModule.FileName; }
                 catch (InvalidOperationException) { continue; }
                 catch (System.ComponentModel.Win32Exception) { continue; }
-                Require(!Same(path, target), "请先关闭这份荔枝的其他窗口，再重新更新。");
+                if (Same(path, target)) throw new OtherInstanceOpenException();
             }
         }
     }

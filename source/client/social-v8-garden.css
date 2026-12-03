@@ -78,13 +78,14 @@
 @keyframes s8-fruit-pick{to{opacity:0;transform:translateY(36px) scale(.8)}}
 .s8 .is-watering .s8-yard-water img{animation:s8-water-tilt .55s ease}.s8 .is-watering .s8-yard-drops{animation:s8-water-fall .5s ease-in}.s8 .is-picking .s8-yard-fruit img{animation:s8-fruit-pick .36s ease-in both}
 @media(min-width:700px){.s8 .s8-yard-scene{max-width:570px;margin:0 auto 20px}.s8 .s8-yard-landscape{object-position:center 54%}}
+@media(max-width:350px){.s8 .s8-yard-scene{margin-inline:-11px}}
 @media(prefers-reduced-motion:reduce){.s8 .is-watering .s8-yard-water img,.s8 .is-watering .s8-yard-drops,.s8 .is-picking .s8-yard-fruit img{animation:none}}
 /* Measurements follow the 390px garden review screens; all controls remain live. */
 .s8:is([data-view=feed],[data-view=post],[data-view=feedCompose],[data-view=garden]) .s8-content{max-width:650px;margin:0 auto;padding:8px clamp(14px,4.6vw,24px) 26px}
 .s8 .g81-title{display:flex;justify-content:space-between;align-items:center;min-height:72px;padding:4px 0 10px;margin:0 0 16px;border-bottom:1px solid var(--s8-line,#dedbc8)}
 .s8 .g81-title h1{font-size:32px;letter-spacing:-1px;margin:0}.s8 .g81-title img{width:64px;height:47px;object-fit:contain;border-radius:8px}
 .s8 .g81-subhead{display:flex;align-items:center;gap:14px;font-size:20px;margin:24px 0 18px}.g81-subhead:after{content:'';height:1px;flex:1;background:var(--s8-line,#dedbc8)}
-.s8 .g81-prompt{border-radius:13px;padding:19px 16px 15px;min-height:180px;aspect-ratio:354/190;max-height:230px;background:#f5e6cc right center/cover no-repeat;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.s8 .g81-prompt{width:100%;border-radius:13px;padding:19px 16px 15px;min-height:180px;aspect-ratio:354/190;max-height:230px;background:#f5e6cc right center/cover no-repeat;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
 .s8 .g81-prompt h2{font-size:clamp(22px,6.6vw,29px);max-width:63%;line-height:1.2;margin:2px 0 12px;color:#253e33;text-shadow:0 1px 3px #fff9}
 .s8 .g81-prompt .s8-primary{border-radius:24px;padding:7px 21px}.s8 .g81-link{color:var(--s8-brand,#2e6951);border:0;background:transparent;padding:5px 0;font-weight:650;font-size:13px;text-align:left}
 .s8 .g81-question,.s8 .g81-detail{border:1px solid var(--s8-line,#dedbc8);border-radius:12px;padding:14px;background:var(--s8-card,#fffcf4);margin:0 0 13px}

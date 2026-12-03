@@ -2,6 +2,7 @@
 
 from chat_inbox_build import inbox_phone, inbox_journal
 import tool_views
+from game_cards import game_cards, SOLO_SOUP_PAGE
 
 
 def replace(text, old, new):
@@ -56,7 +57,7 @@ def notifications(text):
 def direct_runtime(files, *, windows=False):
     """Expose existing feature components without mounting the original application."""
     platform_phone = files["windows/phone.js"].decode() if windows else phone(files["mobile/phone.js"].decode())
-    source = tool_views.clock_ledger(platform_phone)
+    source = game_cards(tool_views.clock_ledger(platform_phone), replace)
     source = replace(source, 'function hc({compact:e=!1,phoneShell:a}){let[t,l]=(0,Y.useState)(null)',
                      'function hc({compact:e=!1,phoneShell:a}){let[t,l]=(0,Y.useState)(ctx.camp)')
     source = replace(source, '[L,y]=(0,Ee.useState)(""),[v,i]', '[L,y]=(0,Ee.useState)(ctx.dest),[v,i]')
@@ -89,7 +90,7 @@ def direct_runtime(files, *, windows=False):
         initialRatio:ctx.imageRatio||(ctx.wallpaperMode?"9:16":undefined),context:!!ctx.imageRatio,onApply:picture=>ctx.wallpaper(picture)});
       else if(dest==="quiz")page=h(window.LycheeQuizV7,{React:Ee,initialId:ctx.match.id,friendPlay:ctx.friendPlay,avatarFor:id=>ctx.avatar(players.find(p=>p.id===String(id)))});
       else if(dest==="gomoku")page=h(vn,{...common,backLabel:"工具箱"});
-      else if(dest==="soup")page=h(bn,common);
+      else if(dest==="soup")'''+SOLO_SOUP_PAGE+'''
       else if(dest==="riddles")page=h(In,common);
       else throw Error("没有这个工具");
       host.render(page);unmount=()=>host.unmount();''')
