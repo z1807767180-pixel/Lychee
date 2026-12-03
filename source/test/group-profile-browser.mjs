@@ -51,6 +51,16 @@ try{
   await tap('button','果园小组');await view('group');await tap('.s8-room-title','果园小组，3位成员，查看群资料');await view('members');
   await tap('button','群成员');await view('groupMembers');await tap('button',author.name);await view('friendProfile');
   assert.equal(await b.js('!!document.querySelector(".s8-profile-feed")'),false);
+  await wait('document.querySelector(".s8-public-signature")?.innerText==="未填写个性签名"','空签名');
+  await enter(author);await tap('.s8-nav button','我');await tap('button.s8-profile');await view('profile');
+  await wait(`!!document.querySelector('input[maxlength="36"]')`,'编辑资料');
+  await b.js('document.querySelector(\'input[maxlength="36"]\').value="下班去果园"');
+  await tap('button','保存资料');await wait('document.querySelector(".s8-alert")?.innerText.includes("个人资料已保存")','保存签名');
+  await tap('.s8-content form button[type=button]');await view('funStatus');await tap('button','喝茶中');await tap('button','保存状态');await view('profile');
+  await enter(viewer);await tap('button','果园小组');await view('group');await tap('.s8-room-details');await view('members');
+  await tap('button','群成员');await view('groupMembers');await tap('button',author.name);await view('friendProfile');
+  await wait('document.querySelector(".s8-public-signature")?.innerText==="个性签名 · 下班去果园"&&document.querySelector(".s8-identity i")?.innerText==="喝茶中"','其他群成员可读真实已保存的签名与状态');
+  checks.push('未填写签名显示空态；本人从资料保存签名和状态后，同群非好友能从成员名片读到');
   await tap('button','加好友');await wait('document.querySelector(".s8-identity").innerText.includes("已申请")','已申请');
   checks.push('群标题显示三人，可打开名单与非好友名片，未呈现动态，申请状态正确');
   await social(author,{action:'friendAccept',accountId:viewer.id});await back('groupMembers');await tap('button',author.name);await view('friendProfile');
