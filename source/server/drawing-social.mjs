@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {reject} from './accounts.mjs';
-import {advance,makeRoom,normalized,phrase,play,roomView,sketch} from './drawing-game.mjs';
+import {advance,makeRoom,modes,normalized,phrase,play,roomView,sketch} from './drawing-game.mjs';
 
 export const drawingSchema=[
   'CREATE TABLE IF NOT EXISTS mc_draw_post(id TEXT PRIMARY KEY,owner TEXT NOT NULL,created INTEGER NOT NULL,answer TEXT NOT NULL,board TEXT NOT NULL,request TEXT NOT NULL,UNIQUE(owner,request))',
@@ -9,6 +9,7 @@ export const drawingSchema=[
   'CREATE TABLE IF NOT EXISTS mc_draw_guess(post TEXT NOT NULL,person TEXT NOT NULL,guess TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(post,person))',
   'CREATE TABLE IF NOT EXISTS mc_draw_room(id TEXT PRIMARY KEY,host TEXT NOT NULL,mode TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,request TEXT NOT NULL,UNIQUE(host,request))',
   'CREATE TABLE IF NOT EXISTS mc_draw_pulse(room TEXT PRIMARY KEY,version TEXT NOT NULL,deadline INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS mc_draw_invite(room TEXT NOT NULL,guest TEXT NOT NULL,sender TEXT NOT NULL,entry TEXT NOT NULL,PRIMARY KEY(room,guest,sender))',
   'CREATE TABLE IF NOT EXISTS mc_draw_member(room TEXT NOT NULL,person TEXT NOT NULL,PRIMARY KEY(room,person))',
   'CREATE INDEX IF NOT EXISTS mc_draw_member_person ON mc_draw_member(person,room)'
 ];
@@ -16,6 +17,12 @@ const lifetime=12*60*60*1000;
 const friends=(a,b)=>`EXISTS(SELECT 1 FROM mc_v8_friends f WHERE f.accepted=1 AND ((f.lo=${a} AND f.hi=${b}) OR (f.lo=${b} AND f.hi=${a})))`;
 const visiblePost='(p.owner=(SELECT me FROM actor) OR '+friends('p.owner','(SELECT me FROM actor)')+')';
 const visibleRoom='(EXISTS(SELECT 1 FROM mc_draw_member m WHERE m.room=r.id AND m.person=(SELECT me FROM actor)) OR '+friends('r.host','(SELECT me FROM actor)')+')';
+// A forwarded link or a copied chat message cannot grant access. The recorded invitation,
+// original message, seated sender and current friendship must all still exist.
+const invitedRoom=`EXISTS(SELECT 1 FROM mc_draw_invite i JOIN mc_draw_member m ON m.room=i.room AND m.person=i.sender
+  JOIN mc_v8_entries e ON e.id=i.entry AND e.body<>'消息已撤回'
+  WHERE i.room=r.id AND i.guest=(SELECT me FROM actor) AND ${friends('i.sender','i.guest')} AND json_extract(r.state,'$.phase')='waiting')`;
+const accessibleRoom='('+visibleRoom+' OR '+invitedRoom+')';
 const requestKey=p=>{if(typeof p.key!=='string'||!/^[a-zA-Z0-9-]{8,72}$/.test(p.key))reject(400,'请求编号无效');return p.key;};
 async function posts(q,me,id,now){
   const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT p.*,h.hint,a.username AS name,(SELECT count(*) FROM mc_draw_guess g WHERE g.post=p.id) AS total FROM mc_draw_post p JOIN mc_accounts a ON a.id=p.owner LEFT JOIN mc_draw_post_hint h ON h.post=p.id WHERE ${visiblePost} AND (? IS NULL OR p.id=?) ORDER BY p.created DESC LIMIT 32`,me,id||null,id||null);
@@ -39,7 +46,7 @@ async function posts(q,me,id,now){
   return result;
 }
 async function readRoom(q,me,id){
-  const row=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT r.state FROM mc_draw_room r WHERE ${visibleRoom} AND r.id=?`,me,id||'');
+  const row=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT r.state FROM mc_draw_room r WHERE ${accessibleRoom} AND r.id=?`,me,id||'');
   if(!row)reject(404,'房间不存在或不可见');return JSON.parse(row.state);
 }
 async function bump(q,s){const version=randomUUID();await q.run('INSERT INTO mc_draw_pulse(room,version,deadline) VALUES(?,?,?) ON CONFLICT(room) DO UPDATE SET version=excluded.version,deadline=excluded.deadline',s.id,version,s.deadline);return version;}
@@ -48,7 +55,7 @@ async function save(q,s){await q.run('UPDATE mc_draw_room SET state=? WHERE id=?
 export async function readDrawingRoom(store,me,params){
   const id=params.get('id');
   async function check(q,mayWrite){
-    const now=Date.now(),pulse=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT p.version,p.deadline FROM mc_draw_room r LEFT JOIN mc_draw_pulse p ON p.room=r.id WHERE ${visibleRoom} AND r.id=?`,me,id||'');
+    const now=Date.now(),pulse=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT p.version,p.deadline FROM mc_draw_room r LEFT JOIN mc_draw_pulse p ON p.room=r.id WHERE ${accessibleRoom} AND r.id=?`,me,id||'');
     if(!pulse)reject(404,'房间不存在或不可见');
     const due=pulse.deadline&&pulse.deadline<=now;
     if((!pulse.version||due)&&!mayWrite)return null;
@@ -62,6 +69,12 @@ const player=(q,id)=>q.first('SELECT id,username AS name FROM mc_accounts WHERE 
 export async function getDrawing(q,me,view,params){
   const now=Date.now();
   if(view==='drawFeed')return {now,posts:await posts(q,me,params.get('id'),now)};
+  if(view==='drawInviteStatus'){
+    const id=params.get('id'),room=await readRoom(q,me,id);
+    if(!room.players.some(p=>p.id===me))reject(403,'请先入席');
+    const rows=await q.all("SELECT i.guest FROM mc_draw_invite i JOIN mc_v8_entries e ON e.id=i.entry WHERE i.room=? AND i.sender=? AND e.body<>'消息已撤回'",id,me);
+    return {sent:rows.map(r=>r.guest),members:room.players.map(p=>p.id),available:room.phase==='waiting'&&room.players.length<6};
+  }
   if(view==='drawLobby'){
     const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT r.id,r.host,json_extract(r.state,'$.phase') AS phase,json_extract(r.state,'$.players') AS roster FROM mc_draw_room r WHERE ${visibleRoom} AND r.mode=? ORDER BY r.created DESC LIMIT 36`,me,params.get('mode')||'timed');
     return {rooms:rows.map(row=>({...row,players:JSON.parse(row.roster)})).filter(s=>s.phase==='waiting'||s.players.some(p=>p.id===me)).map(s=>({id:s.id,phase:s.phase,players:s.players,host:s.host,member:s.players.some(p=>p.id===me)}))};
@@ -97,6 +110,25 @@ export async function changeDrawing(q,me,p){
   }
   const s=await readRoom(q,me,p.id);
   advance(s,now);
+  if(p.action==='drawInvite'){
+    const guest=p.friendId;
+    if(!s.players.some(u=>u.id===me))reject(403,'请先入席');
+    if(s.phase!=='waiting'||s.players.length>=6)reject(409,'房间已开局或已满');
+    if(typeof guest!=='string'||guest===me)reject(400,'请选择自己的好友');
+    const pair=[me,guest].sort();
+    const allowed=await q.first(`SELECT 1 AS ok WHERE ${friends('?','?')} `,me,guest,guest,me);
+    if(!allowed)reject(403,'这位好友暂时无法受邀进入本房间');
+    if(s.players.some(u=>u.id===guest))reject(409,'好友已经入席');
+    const key='draw-invite:'+s.id+':'+guest;
+    const existing=await q.first('SELECT e.id,e.body,i.entry FROM mc_v8_entries e LEFT JOIN mc_draw_invite i ON i.entry=e.id AND i.room=? AND i.sender=? AND i.guest=? WHERE e.author=? AND e.client_id=?',s.id,me,guest,me,key);
+    if(existing?.entry&&existing.body!=='消息已撤回')return {id:s.id,entry:existing.id,already:true};
+    // A recalled invitation remains in chat history; release its deduplication key for a new invitation.
+    if(existing)await q.run('UPDATE mc_v8_entries SET client_id=id WHERE id=?',existing.id);
+    const entry=randomUUID(),body='【一起玩】'+modes[s.mode]+'\n好友画室：'+s.id;
+    await q.run("INSERT INTO mc_v8_entries(id,author,client_id,kind,scope,title,body,created) VALUES(?,?,?,'dm',?,'',?,?)",entry,me,key,pair.join(':'),body,now);
+    await q.run('INSERT INTO mc_draw_invite(room,guest,sender,entry) VALUES(?,?,?,?) ON CONFLICT(room,guest,sender) DO UPDATE SET entry=excluded.entry',s.id,guest,me,entry);
+    return {id:s.id,entry,already:false};
+  }
   if(p.action==='drawJoin'){
     if(!s.players.some(p=>p.id===me)){
       if(s.phase!=='waiting'||s.players.length>=6)reject(409,'已经开局或房间已满');
@@ -105,6 +137,7 @@ export async function changeDrawing(q,me,p){
   }else if(p.action==='drawLeave'){
     if(!s.players.some(player=>player.id===me))reject(403,'你尚未加入这个房间');
     if(s.phase!=='waiting')reject(409,'开局后可以离开页面，稍后回来');
+    await q.run('DELETE FROM mc_draw_invite WHERE room=? AND (guest=? OR sender=?)',s.id,me,me);
     s.players=s.players.filter(p=>p.id!==me);await q.run('DELETE FROM mc_draw_member WHERE room=? AND person=?',s.id,me);
     if(!s.players.length){await q.run('DELETE FROM mc_draw_pulse WHERE room=?',s.id);await q.run('DELETE FROM mc_draw_room WHERE id=?',s.id);return {ok:true};}
     if(s.host===me){s.host=s.players[0].id;await q.run('UPDATE mc_draw_room SET host=? WHERE id=?',s.host,s.id);}

@@ -41,6 +41,59 @@
     const dest=m&&Object.keys(art).find(key=>titles[key]===m[1]);
     return dest?{dest,match:m[2]}:null;
   }
+  const drawingModes={'限时猜画':'timed','传画接龙':'relay','真假画名':'bluff'};
+  function drawingInvitation(body){
+    if(typeof body!=='string')return null;
+    const match=/^【一起玩】(限时猜画|传画接龙|真假画名)\n好友画室：([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i.exec(body);
+    return match?{mode:drawingModes[match[1]],id:match[2]}:null;
+  }
+  // A native dialog keeps keyboard focus and the Android back/cancel action inside the picker.
+  function friendPicker(ui,{game,load,invite,openSent}){
+    const {h,btn}=ui,dialog=h('dialog',null,'pg-invite-picker');
+    const title=h('h2','邀请好友'),close=btn('关闭',()=>dialog.close(),'pg-invite-close');
+    const header=h('header',null,'pg-invite-head');header.append(title,close);
+    const search=h('input',null,'pg-invite-search');search.type='search';search.placeholder='搜索我的好友';search.setAttribute('aria-label','搜索我的好友');search.autocomplete='off';
+    const list=h('div',null,'pg-invite-list'),status=h('p','正在查看好友…','pg-invite-feedback');
+    status.setAttribute('role','status');dialog.setAttribute('aria-label',game+' · 邀请好友');dialog.append(header,h('p',game,'pg-invite-game'),search,list,status);
+    let people=[],states=new Map(),available=false,sending=false;
+    function closePicker(){if(dialog.open)dialog.close();dialog.remove();}
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    function render(){
+      const needle=search.value.trim().normalize('NFKC').toLowerCase(),visible=people.filter(f=>f.name.normalize('NFKC').toLowerCase().includes(needle));
+      list.replaceChildren();
+      if(!visible.length){list.append(h('p',people.length?'没有找到这位好友':'还没有好友可邀请','pg-invite-empty'));return;}
+      for(const f of visible){
+        const state=states.get(f.id),btnText=state?.label||'邀请';
+        const row=btn('',async()=>{
+          if(sending)return;
+          if(state?.match&&openSent){closePicker();openSent(state.match);return;}
+          sending=true;row.disabled=true;status.textContent='正在发送…';
+          try{
+            const result=await invite(f.id);
+            states.set(f.id,{label:'已邀请',match:result?.match});
+            status.textContent='已发给'+f.name+'，对方可以在私聊中查看。';
+            render();
+          }catch(error){row.disabled=false;status.textContent=error.message||'邀请未发出，请重试。';}
+          finally{sending=false;}
+        },'pg-invite-friend');
+        row.disabled=!available||!!state&&!state.match;
+        row.setAttribute('aria-label',f.name+' · '+btnText);
+        row.append(ui.avatar(f),h('b',f.name),h('span',btnText,'pg-invite-state'));list.append(row);
+      }
+    }
+    async function reload(){
+      try{
+        const data=await load();if(!dialog.isConnected)return;
+        people=ui.home.friends.slice();states=data.states||new Map();available=data.available;
+        status.textContent=available?'':'房间暂时无法邀请好友';render();
+      }catch(error){
+        if(!dialog.isConnected)return;
+        status.textContent=error.message||'好友未能载入';list.replaceChildren(btn('重试',reload));
+      }
+    }
+    search.oninput=render;ui.main.closest('.s8').append(dialog);
+    dialog.showModal();close.focus();void reload();return closePicker;
+  }
   function scopedWindow(scope){
     const values={LycheeAccess:{...window.LycheeAccess,scope},lycheeToolEntry:null};
     return new Proxy(values,{get(target,key){
@@ -52,13 +105,13 @@
   function mount(ui,params){
     const {dest}=params,{h,btn,main,api}=ui,me=ui.home.me,history=!!params.history;
     let disposed=false,generation=0,unmount,poll,ticking=false,selected=params.match||'',stage='loading',writing=false;
-    let lastView='',inviteDraft;
+    let lastView='',inviteDraft,closePicker;
     const panel=(text,cls='s8-panel')=>h('p',text,cls);
     const section=()=>h('section',null,'s8-panel s8-play-panel');
     const button=(label,fn,primary=false)=>btn(label,fn,primary?'s8-primary':'s8-quiet');
     const alive=token=>!disposed&&token===generation;
     function clear(){
-      generation++;clearTimeout(poll);poll=null;
+      generation++;clearTimeout(poll);poll=null;if(closePicker){closePicker();closePicker=null;}
       if(unmount){unmount();unmount=null;}
       main.replaceChildren();lastView='';
     }
@@ -195,15 +248,16 @@
     function lobbyActions(){
       const modes=h('div',null,'s81-game-actions');
       if(previews[dest]){
-        const solo=button('',()=>direct(null,true)),invite=button('',()=>lobby('friends'),true);
+        const solo=button('',()=>direct(null,true)),invite=button('',openFriends,true);
         solo.append(h('b','自己玩'),h('small',dest==='soup'?'独自问主持':'答题库里的题'));
         invite.append(h('b','邀请好友'),h('small',dest==='soup'?'一起猜汤底':'和好友互相出题'));
         modes.append(solo,invite);
       }else if(dest==='gomoku'){
         const solo=button('',openGomoku);
         solo.append(h('b','自己玩'),h('small','挑战五档电脑'));
-        modes.append(solo,button('邀请好友入局',()=>lobby('friends'),true));
-      }else modes.append(button(dest==='quiz'?'邀请好友对战':'邀请好友入局',()=>lobby('friends'),true));
+        modes.append(solo,button('邀请好友入局',openFriends,true));
+      }else modes.append(button(dest==='quiz'?'邀请好友对战':'邀请好友入局',openFriends,true));
+      const inviteButton=modes.lastElementChild;if(inviteButton)inviteButton.classList.add('pg-open-invite');
       return modes;
     }
     function showRanks(ranking){
@@ -217,12 +271,7 @@
       const sig=JSON.stringify([mode,data,ui.home.friends]);
       if(sig===lastView)return;lastView=sig;
       if(mode==='ranks'){main.replaceChildren(showRanks(data.ranking),button('返回游戏大厅',()=>lobby()));return;}
-      const box=section();box.append(h('h3',mode==='friends'?'选择好友':'好友对局'));
-      if(mode==='friends'){
-        for(const f of ui.home.friends){const b=button('',()=>sendInvite(f.id));b.className='s8-play-person';b.append(ui.avatar(f),h('b',f.name),h('span','邀请'));box.append(b);}
-        if(!ui.home.friends.length)box.append(panel('暂无可邀请好友','s8-muted'));
-        box.append(button('返回大厅',()=>lobby()));main.replaceChildren(hero(),box);return;
-      }
+      const box=section();box.append(h('h3','好友对局'));
       const layout=h('section',null,'s81-game-lobby');layout.dataset.game=dest;layout.append(hero());
       if(dest==='quiz'){
         const rules=h('div',null,'s81-game-rules');
@@ -252,6 +301,23 @@
         layout.append(h('h3','练习题库'),decks);
       }
       main.replaceChildren(layout);
+    }
+    function openFriends(){
+      closePicker=friendPicker(ui,{
+        game:titles[dest],openSent:enter,
+        load:async()=>{
+          const data=await api.read('playLobby',{game:dest}),states=new Map();
+          for(const row of data.matches){
+            const other=row.host===me.id?row.guest:row.host;
+            if(!states.has(other))states.set(other,{label:row.status==='active'?'回到对局':row.side?'查看邀请':'已邀请',match:row.id});
+          }
+          return {available:true,states};
+        },
+        invite:async friendId=>{
+          if(!inviteDraft||inviteDraft.friendId!==friendId)inviteDraft={id:window.LycheeSocialApi.requestId(),friendId,game:dest};
+          const row=await api.write('playInvite',inviteDraft);inviteDraft=null;enter(row.id);return {match:row.id};
+        }
+      });
     }
     async function sendInvite(friendId){
       if(writing)return;writing=true;const token=generation;
@@ -312,5 +378,5 @@
     else direct();
     return ()=>{disposed=true;clear();};
   }
-  window.LycheeSocialTools={mount,invitation,loadRuntime,scopedWindow,title:dest=>titles[dest]};
+  window.LycheeSocialTools={mount,invitation,drawingInvitation,friendPicker,loadRuntime,scopedWindow,title:dest=>titles[dest]};
 })();

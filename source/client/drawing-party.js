@@ -7,7 +7,7 @@
   function mount(ui,route,params={}){
     const {h}=ui,root=h('section',null,'dp-screen'),content=h('div',null,'dp-content'),status=h('p','','dp-status');status.setAttribute('role','status');
     ui.main.append(root);root.append(content,status);
-    let live=true,busy=false,refreshing=false,room=null,signature='',watch=null,watchRev=-1,clock=null,offset=0,inkTimer=0,revision=0,board=null,sendInk=null;
+    let live=true,busy=false,refreshing=false,roomUnavailable=false,room=null,signature='',watch=null,watchRev=-1,clock=null,offset=0,inkTimer=0,revision=0,board=null,sendInk=null;
     let selected=null,posts=[],now=0,lastLoad=0,feedStamp='';
     const mode=params.mode;
     const key=()=>window.LycheeSocialApi.requestId();
@@ -82,12 +82,20 @@
       signature=mark;scenes.lobby(content,mode,rows);
     }
     async function refresh(force=false){
-      if(!live||refreshing&&!force)return;const serial=++lastLoad;refreshing=true;
+      if(!live||roomUnavailable||refreshing&&!force)return;const serial=++lastLoad;refreshing=true;
       try{
         if(route==='drawFeed'){const d=await ui.api.read('drawFeed');if(live&&serial===lastLoad){const stamp=JSON.stringify(d.posts.map(p=>[p.id,p.total,p.revealed,p.answered,p.hint]));if(force||stamp!==feedStamp&&!content.querySelector('.dp-form')){feedStamp=stamp;paintFeed(d);}}}
         if(route==='drawLobby'){const d=await ui.api.read('drawLobby',{mode});if(live&&serial===lastLoad)paintLobby(d.rooms);}
         if(route==='drawRoom'){const d=await ui.api.read('drawRoom',{id:params.id,...(room?.version?{version:room.version}:{})});if(live&&serial===lastLoad){if(d.unchanged){offset=d.now-Date.now();tick();}else paintRoom(d);}}
-      }catch(e){if(live&&serial===lastLoad)status.textContent=e.message;}finally{if(serial===lastLoad)refreshing=false;}
+      }catch(e){
+        if(live&&serial===lastLoad){
+          status.textContent=e.message;
+          if(route==='drawRoom'&&(e.status===403||e.status===404)){
+            roomUnavailable=true;scenes.dispose();clearTimeout(poll);
+            content.replaceChildren(label('这份房间邀请已不可用。'),action('回到大厅',()=>nav('drawLobby',{mode})));
+          }
+        }
+      }finally{if(serial===lastLoad)refreshing=false;}
     }
     if(route==='drawModes'){
       heading('一起玩');title('modes');for(const k of Object.keys(names)){const b=action('',()=>nav('drawLobby',{mode:k}),'dp-poster');b.setAttribute('aria-label',names[k]+'，'+hints[k]);b.append(art('draw-'+k,names[k]+' · '+hints[k]));content.append(b);}
@@ -110,7 +118,7 @@
     async function schedule(){
       if(!live)return;
       if(!document.hidden)await refresh();
-      if(!live)return;
+      if(!live||roomUnavailable)return;
       const delay=route==='drawFeed'?12000:route==='drawLobby'?4500:room?.phase==='waiting'?2800:
         ['finished','album'].includes(room?.phase)?5500:1150;
       poll=setTimeout(schedule,delay);
@@ -119,7 +127,7 @@
     const wake=()=>{if(!document.hidden&&live&&['drawRoom','drawLobby','drawFeed'].includes(route))void refresh();};
     document.addEventListener('visibilitychange',wake);
     const seconds=route==='drawRoom'?setInterval(()=>{if(!document.hidden)tick();},500):0;
-    return ()=>{if(sendInk)void sendInk();live=false;clearTimeout(poll);clearInterval(seconds);clearTimeout(inkTimer);document.removeEventListener('visibilitychange',wake);};
+    return ()=>{scenes.dispose();if(sendInk)void sendInk();live=false;clearTimeout(poll);clearInterval(seconds);clearTimeout(inkTimer);document.removeEventListener('visibilitychange',wake);};
   }
   window.LycheeDrawing={mount};
 })();

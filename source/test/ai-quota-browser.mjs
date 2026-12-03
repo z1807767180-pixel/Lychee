@@ -165,7 +165,7 @@ test('真实双端跨园额度、重试、头像封面和主持',async t=>{
     stage='主持未配置';offline=await listen(opts);
     const [oldName,oldValue]=cookies[0].split('=');
     await win.call('Network.setCookie',{name:oldName,value:oldValue,url:offline.url+'/',path:'/',secure:true,httpOnly:true});
-    await openPage(win,desktop,offline.url,gardens[0],'海龟汤');await has(win,'主持还没读到密钥，可以先看题。');
+    await openPage(win,desktop,offline.url,gardens[0],'海龟汤');await has(win,'主持暂时无法回答，你可以先抽题、看汤面。');
     assert.equal(await get(win,()=>document.body.innerText.includes('额度已用完')),false);
     report.unconfiguredHost=true;
     assert.deepEqual(b.flatMap(x=>x.errors),[]);

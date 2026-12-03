@@ -97,6 +97,7 @@ def ai_tool_bundle(text):
 
 
 def soup_controls(text):
+    text = once(text, '\\u4E3B\\u6301\\u8FD8\\u6CA1\\u8BFB\\u5230\\u5BC6\\u94A5\\uFF0C\\u53EF\\u4EE5\\u5148\\u770B\\u9898\\u3002', '\\u4E3B\\u6301\\u6682\\u65F6\\u65E0\\u6CD5\\u56DE\\u7B54\\uFF0C\\u4F60\\u53EF\\u4EE5\\u5148\\u62BD\\u9898\\u3001\\u770B\\u6C64\\u9762\\u3002')
     start = '(0,H.jsx)("select",{value:s,"aria-label":'
     end = ',(0,H.jsx)("a",{href:"https://github.com/spoonnotfound/soupbase'
     if text.count(start) != 1 or text.count(end) != 1:

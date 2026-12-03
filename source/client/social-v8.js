@@ -357,7 +357,7 @@
       const sections=[['日常工具',['wheel','diet','tasks','focus','ledger']],['一起玩',['drawing','quiz','gomoku','soup','riddles','runner']],['AI 工具',['ai-chat','ai-image']]];
       for(const [label,destinations] of sections){
         if(playing&&label!=='一起玩')continue;
-        const grid=h('div',null,'s8-grid');main.append(heading(label),grid);
+        const grid=h('div',null,label==='一起玩'?'s8-grid s8-grid-play':'s8-grid');main.append(heading(label),grid);
         for(const dest of destinations){if(dest==='drawing'&&!drawingEnabled())continue;const [,title,art]=toolLinks.find(x=>x[0]===dest);const button=btn('',()=>openTool(dest),'s8-tool');button.append(photo(art),h('b',title));grid.append(button);}
       }
     }
@@ -405,6 +405,7 @@
       clock.stop();
       shell.querySelector('.s8-room-pin')?.remove();
       if(!keepComposer)shell.querySelector('.s8-composer')?.remove();
+      shell.dataset.playScene=String(view==='chatGames'||['drawModes','drawLobby','drawRoom'].includes(view)||view==='tool'&&['soup','riddles','quiz','gomoku'].includes(params.dest));
       main.replaceChildren();main.style.height='';shell.dataset.view=view;scroll.classList.remove('s8-has-legacy');if(view==='home')return homeView();
       if(view.startsWith('draw')){
         let active=true,unmount=null;
@@ -486,6 +487,7 @@
         if(performance.now()-lastEdgeBack<250){lastEdgeBack=-Infinity;return true;}
       }
       if(!androidShell()||!shell.isConnected)return false;
+      const picker=shell.querySelector('dialog.pg-invite-picker[open]');if(picker){picker.close();return true;}
       const overlay=shell.querySelector('.s8-image-preview');
       if(overlay){overlay.remove();return true;}
       const menu=shell.querySelector('.s8-menu-scrim');

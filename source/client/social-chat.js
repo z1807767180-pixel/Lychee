@@ -101,9 +101,12 @@
       if(safePhoto(msg)){
         const button=btn('',()=>showImage(msg.imageUrl),'s8-photo-button');const im=h('img');im.src=msg.imageUrl;im.alt='聊天图片';im.loading='lazy';button.append(im);row.append(button);
       }
-      if(msg.body&&(!msg.imageUrl||msg.body!=='[图片]'))row.append(h('p',msg.body));
       const invite=!group&&window.LycheeSocialTools?.invitation(msg.body);
-      if(invite)row.append(btn('查看游戏邀请',()=>ui.go('tool',invite)));
+      const drawing=!group&&ui.drawingEnabled&&window.LycheeSocialTools?.drawingInvitation(msg.body);
+      if(invite||drawing){
+        row.append(h('p',msg.body.split('\n')[0]));
+        row.append(btn(drawing?'查看画室邀请':'查看游戏邀请',()=>drawing?ui.go('drawRoom',drawing):ui.go('tool',invite),'pg-invite-message'));
+      }else if(msg.body&&(!msg.imageUrl||msg.body!=='[图片]'))row.append(h('p',msg.body));
       if(group&&/^【头脑王者】/.test(msg.body||''))row.append(btn('查看对局',()=>ui.legacyGame(id,(msg.body.match(/对局编号：([\da-f-]{36})/i)||[])[1])));
       row.tabIndex=0;log.append(row);
     }

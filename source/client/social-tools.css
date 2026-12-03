@@ -135,3 +135,79 @@
 /* Keep the host's back button available while the demo uses its whole play area. */
 .s8 .s8-content.s8-runner-stage{padding:0;height:100%;max-width:none;overflow:hidden}
 .s8-runner-frame{display:block;border:0;width:100%;height:100%;background:#174c45}
+
+/* Game rooms use the current social wallpaper; reading and input surfaces stay local to each activity. */
+.s8[data-play-scene=true]{
+  --page-wash:linear-gradient(180deg,rgba(var(--scene-veil),.61),rgba(var(--scene-veil),.32) 65%,rgba(var(--scene-veil),.10));
+}
+.s8 .s81-game-lobby{max-width:650px;margin:auto;gap:14px}
+.s8 .s81-game-lobby .s81-hero-soup{height:clamp(166px,51vw,225px);border:1px solid #81664177;border-radius:17px 17px 8px 8px;background:#e9d7ab;box-shadow:0 3px 8px #5038191c}
+.s8 .s81-hero-soup>img{width:100%;mask-image:none;object-position:50% 44%}
+.s8 .s81-hero-soup .s81-game-caption{bottom:11px;left:12px;max-width:85%;background:#fff3ddec;padding:8px 13px 7px;border-left:3px solid #8f6538;border-radius:2px 7px 7px 2px;color:#40301f}
+.s8 .s81-hero-soup .s81-game-caption small{background:none;color:#765333;padding:0;font-size:11px}
+.s8 .s81-hero-soup .s81-game-caption h2{font:700 clamp(18px,5.4vw,24px)/1.2 var(--serif,Georgia,serif);margin:3px 0 0}
+.s8 .s81-game-actions{gap:9px}.s8 .s81-game-actions button{min-height:56px}
+.s8 .s81-game-actions .s8-primary small{color:#fff;opacity:.91}
+.s8 [data-game=soup] .s81-game-paper{align-self:start;padding:17px 18px 15px;border:0;border-inline-start:3px solid #947046;border-radius:2px 10px 10px 2px;background:linear-gradient(103deg,#fff6dfef,#fffaf0e6);color:#3f3528;box-shadow:0 3px 7px #4531191c}
+.s8 [data-game=soup] .s81-game-paper small{color:#765333}
+.s8 [data-game=soup] .s81-game-note{margin:0;padding-inline:2px;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=soup] .team-room.soup-room,
+.s8 .s8-direct-tool[data-dest=riddles] .team-room.riddle-room{border:0;background:transparent;box-shadow:none;max-width:650px;margin-inline:auto}
+.s8 .s8-direct-tool[data-dest=soup] .soup-room{height:auto;min-height:0;max-height:none;overflow:visible}
+.s8 .s8-direct-tool[data-dest=soup] .room-nav,.s8 .s8-direct-tool[data-dest=riddles] .room-nav{border:0;background:transparent;padding:3px 0 8px;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=soup] .soup-room>p{align-self:start;background:rgba(var(--scene-veil),.86);border-radius:5px;padding:4px 9px;margin:3px 0 8px;font-size:12px;color:var(--s8-muted)}
+.s8 .soup-room .soup-scroll.case-sheet{flex:none;padding:0;overflow:visible;background:none;max-height:none}
+.s8 .soup-room .case-sheet:before{content:"";display:block;width:100%;height:clamp(120px,40vw,200px);border-radius:12px 12px 2px 2px;background:url('/mobile/case-night.webp') center 45%/cover no-repeat}
+.s8 .soup-room .case-sheet>p{margin:0;padding:15px 16px;border-left:3px solid #a87d42;background:rgba(var(--scene-veil),.93);font-size:15px;line-height:1.65}
+.s8 .soup-room .soup-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 13px 12px;align-items:end;background:rgba(var(--scene-veil),.88);border:1px solid var(--s8-line);border-radius:10px;margin:12px 0 8px;box-sizing:border-box}
+.s8 .soup-controls label{min-width:0;display:grid;gap:4px;font-size:13px;font-weight:bold;color:var(--s8-ink)}
+.s8 .soup-controls select{width:100%;min-height:42px;font-size:15px}.s8 .soup-controls>small{align-self:center}
+.s8 .soup-controls>button{background:var(--s8-brand);border-radius:9px;border:0;color:white;font-size:16px;min-height:44px;font-weight:700}
+.s8 .soup-controls>a{grid-column:1/-1;justify-self:end;color:var(--s8-muted);font-size:12px}
+.s8 .soup-room .case-workspace{display:flex;flex-direction:column;flex:none;height:calc(100vh - 246px);height:calc(100dvh - 246px);min-height:230px;max-height:670px;overflow:hidden;padding:0;background:transparent;border:0;gap:8px}
+.s8 .soup-room .case-workspace>.night-art{display:block;flex:none;height:clamp(68px,20vw,120px);min-height:0;border-radius:12px 12px 2px 2px;background:url('/mobile/case-night.webp') center 51%/cover no-repeat}
+.s8 .soup-room .case-surface{max-height:39%;overflow:auto;margin:0;background:rgba(var(--scene-veil),.94);border-left:3px solid #9b693f;border-radius:2px 8px 8px 2px;padding:12px 14px}
+.s8 .soup-room .case-surface h2{font-size:clamp(17px,5.1vw,23px);line-height:1.3}
+.s8 .soup-room .case-surface p{font-size:15px;line-height:1.58}
+.s8 .soup-room .case-workspace>.investigation{height:auto;min-height:5.6rem;max-height:30vh;flex:0 1 auto;margin:0;padding:8px 12px;border:1px solid var(--s8-line);border-radius:8px;background:rgba(var(--scene-veil),.85);box-shadow:none}
+.s8 .soup-room .case-modes,.s8 .soup-room .soup-compose{margin:0;padding:2px 0;background:transparent}
+.s8 .soup-room .case-workspace[data-compact=yes]>.night-art{display:none}
+.s8 .soup-room .soup-compose input{min-width:0;background:#fffdf4}
+.s8 dialog.pg-invite-picker{box-sizing:border-box;width:min(calc(100% - 26px),400px);max-height:78vh;max-height:min(78dvh,585px);overflow:auto;padding:20px;border:1px solid var(--s8-line);border-radius:20px;background:var(--s8-card);color:var(--s8-ink);box-shadow:0 15px 60px #25241f45}
+.s8 dialog.pg-invite-picker::backdrop{background:#17271f66}
+.pg-invite-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pg-invite-head h2{margin:0;font-size:23px}.s8 .pg-invite-close{border:0;background:transparent;color:var(--s8-muted);padding:8px}
+.pg-invite-game{margin:3px 0 14px;font-size:14px;color:var(--s8-muted)}
+.s8 .pg-invite-search{width:100%;min-height:44px;background:#fffcf7;border-radius:9px}
+.pg-invite-list{display:grid;gap:0;margin-top:9px}.s8 .pg-invite-friend{display:flex;align-items:center;gap:10px;min-height:55px;border:0;border-bottom:1px solid var(--s8-line);border-radius:0;background:transparent;text-align:left;padding:7px 1px;box-shadow:none}
+.pg-invite-friend .s8-photo{width:38px;height:38px;border-radius:50%}.pg-invite-friend b{flex:1;min-width:0;overflow-wrap:anywhere}
+.pg-invite-state{color:var(--s8-brand);font-size:13px;font-weight:bold}.pg-invite-feedback:empty{display:none}.pg-invite-feedback{font-size:14px;color:var(--s8-ink)}
+
+
+.s8 .pg-open-invite:before{content:"＋";display:inline-grid;place-items:center;width:23px;height:23px;margin-inline-end:6px;border:1px solid currentColor;border-radius:50%;line-height:1}
+.s8 [data-game=riddles] .pg-open-invite:before,.s8 [data-game=soup] .pg-open-invite:before{float:left;margin:6px 0 0 5px}
+/* Only the six games get illustrated entry tiles. Other toolbox groups keep their normal controls. */
+.s8 .s8-grid.s8-grid-play{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.s8 .s8-grid-play .s8-tool{justify-content:flex-start;text-align:left;padding:4px 8px 4px 4px;min-height:65px;line-height:1.35;background:rgba(var(--scene-veil),.86);border:1px solid var(--s8-line)}
+.s8 .s8-grid-play .s8-tool img{width:46px;height:53px;border-radius:8px;flex:none}
+.s8 [data-game=quiz] .s81-hero-quiz{height:158px;background:#f4ddaa}
+.s8 [data-game=quiz] .s81-game-caption{color:#412e1d}
+.s8 [data-game=quiz] .s81-game-rules{padding:11px 5px;border-block:1px solid var(--s8-line);background:rgba(var(--scene-veil),.86);border-radius:5px}
+.s8 [data-game=quiz] .s8-play-panel{padding:10px 12px;background:rgba(var(--scene-veil),.84);border-radius:12px}
+.s8 [data-game=riddles] .s81-game-paper,.s8 .riddle-room .slip-paper{border:1px solid #cbbb92;border-left:4px solid #829157;border-radius:3px 12px 12px 3px;background:repeating-linear-gradient(0deg,transparent 0 27px,#9a94631b 28px),#fff9e9;color:#3e392b;box-shadow:2px 4px 0 #78683820}
+.s8 [data-game=riddles] .s81-game-decks button{border-radius:4px 10px 10px 4px;min-height:58px;border-left:3px solid var(--s8-brand);background:rgba(var(--scene-veil),.90)}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-scroll{background:transparent}
+.s8 .riddle-room .slip-paper{padding:15px;min-width:0}
+.s8 .riddle-room .riddle-tabs,.s8 .riddle-room .riddle-decks{background:rgba(var(--scene-veil),.87);border-radius:10px;margin:3px 0}
+.s8 .riddle-room .riddle-tabs button,.s8 .riddle-room .riddle-decks button{min-height:39px}
+.s8 .s8-direct-tool.garden-app[data-dest=soup],.s8 .s8-direct-tool.garden-app[data-dest=riddles]{height:auto;min-height:0;overflow:visible;display:block}
+.s8 .s8-direct-tool[data-dest=soup]+button,.s8 .s8-direct-tool[data-dest=riddles]+button{display:block;position:static;margin:12px 0;min-height:42px}
+.s8 .soup-room .case-fold{box-sizing:border-box;width:100%;margin:0;padding:7px 9px;min-height:40px;background:rgba(var(--scene-veil),.94);border:1px solid var(--s8-line);border-radius:7px}
+@media(min-width:760px){.s8 .s8-grid.s8-grid-play{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.s8 .s8-grid-play .s8-tool{font-size:13px;gap:4px}.s8 .s8-grid-play .s8-tool img{width:36px;height:46px}}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-room>.room-nav{display:none}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-scroll{overflow:visible}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip{display:block;margin:4px 0 8px;background:transparent;box-shadow:none}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{height:107px;max-height:15vh;min-height:62px;background-position:50% 53%;border-radius:10px 10px 0 0}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:21px;line-height:1.4;margin:7px 0 10px}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper textarea{min-height:48px}
+@media(max-height:680px){.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{height:64px}.s8 .s8-direct-tool[data-dest=riddles] .slip-paper{padding:10px 12px}.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:18px}}

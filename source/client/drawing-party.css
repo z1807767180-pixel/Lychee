@@ -87,3 +87,30 @@
 .s8 .dp-pens select{width:auto;min-width:56px;flex:0 0 auto;font-size:14px}
 .s8 .dp-pens .dp-more{border:0;padding:2px;background:none;min-width:25px}
 @media(max-width:365px){.s8 .dp-pens .dp-swatch{width:26px}.dp-colors{gap:2px}}
+
+/* Keep the room's original paper illustration inside the player's chosen full-screen scene. */
+.s8[data-view=drawLobby] .s8-header,.s8[data-view=drawLobby] .s8-content,.s8[data-view=drawLobby] .s8-scroll,.s8[data-view=drawLobby] .dp-screen,.s8[data-view=drawLobby] .dp-content,.s8[data-view=drawRoom] .s8-header,.s8[data-view=drawRoom] .s8-content,.s8[data-view=drawRoom] .s8-scroll,.s8[data-view=drawRoom] .dp-screen,.s8[data-view=drawRoom] .dp-content,.s8[data-view=drawModes] .s8-header,.s8[data-view=drawModes] .s8-content,.s8[data-view=drawModes] .s8-scroll,.s8[data-view=drawModes] .dp-screen,.s8[data-view=drawModes] .dp-content{background-color:transparent}
+.s8[data-view=drawLobby] .dp-screen,.s8[data-view=drawLobby] .s8-content,.s8[data-view=drawLobby] .s8-scroll,.s8[data-view=drawRoom] .dp-screen,.s8[data-view=drawRoom] .s8-content,.s8[data-view=drawRoom] .s8-scroll{background:none}
+.s8[data-view=drawLobby] .dp-content,.s8[data-view=drawRoom] .dp-content{width:calc(100% - 28px);max-width:640px;margin:0 auto;padding:0 0 18px}
+.s8[data-view=drawLobby] .s8-header,.s8[data-view=drawRoom] .s8-header{max-width:640px;width:100%;padding:12px 16px;box-sizing:border-box;margin:0 auto}
+.s8 .dg-stage,.s8 .dg-lobby{min-height:0;background:none;border:0;padding:0}
+.s8 .dg-lobby .dg-banner,.s8 .dg-stage[data-phase=waiting] .dg-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:117px;min-height:clamp(117px,37vw,170px);box-sizing:border-box;margin:5px 0 15px;padding:13px 12px 13px 16px;border:1px solid #b3a084;border:1px solid color-mix(in srgb,var(--dg-accent) 34%,transparent);border-radius:15px 15px 5px 5px;background:linear-gradient(105deg,rgba(var(--scene-veil),.94),rgba(var(--scene-veil),.76) 60%,rgba(var(--scene-veil),.26));box-shadow:0 3px 8px #40311b13}
+.s8 .dg-lobby .dg-banner .dg-art,.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-art{order:2;width:104px;width:clamp(85px,30vw,142px);height:auto;aspect-ratio:1;align-self:center;margin-left:auto;mask-image:radial-gradient(ellipse,#000 56%,transparent 76%)}
+.s8 .dg-banner-copy{min-width:0;flex:1}.s8 .dg-banner .dg-title{font-size:clamp(23px,6.3vw,32px);line-height:1.2;margin:6px 0;color:#354435}
+.s8 .dg-banner .dg-kicker{color:var(--dg-accent);font-size:12px}
+.s8 .dg-banner .dg-note{font-size:14px;line-height:1.5;color:#4e5148}
+.s8 .dg-stage[data-phase=waiting] .dg-table{padding:0 2px}
+.s8 .dg-table .dg-section-title{margin:0;padding:0 0 5px;font-size:19px;color:var(--s8-ink)}
+.s8 .dg-table .dg-seats{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;margin:4px 0 9px;padding:0;border:0}
+.s8 .dg-seats .dg-player{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:96px;padding:8px 3px;border:1px solid var(--s8-line);border-radius:12px;box-sizing:border-box;background:rgba(var(--scene-veil),.85);text-align:center}
+.s8 .dg-seats .dg-avatar{width:38px;height:38px;line-height:36px}
+.s8 .dg-seats .dg-player-meta{display:block;font-size:12px;color:var(--s8-muted)}
+.s8 .dg-seats .pg-empty-seat{border:1px dashed var(--dg-accent);color:var(--dg-accent);background:rgba(var(--scene-veil),.73);box-shadow:none}
+.s8 .dg-seats .pg-empty-seat .dg-avatar{display:grid;place-items:center;border-radius:50%;background:var(--dg-tint);font:500 22px/1 system-ui}
+.s8 .dg-table>.dg-note{display:table;margin:6px 0 14px;padding:4px 8px;border-radius:4px;background:rgba(var(--scene-veil),.87);color:var(--s8-ink)}
+.s8 .dg-table>.dg-primary,.s8 .dg-table>.dg-secondary{min-height:44px;border-radius:10px}.s8 .dg-table>.dg-primary{min-width:32%}
+.s8 .dg-table>.dg-quiet{min-height:40px;color:var(--s8-ink);background:rgba(var(--scene-veil),.72)}
+.s8 .dg-lobby .dg-empty,.s8 .dg-room-row{background:rgba(var(--scene-veil),.87);border-radius:10px;padding:10px}
+.s8 .dg-lobby button:focus-visible,.s8 .pg-invite-picker button:focus-visible,.s8 .dg-stage[data-phase=waiting] button:focus-visible,.s8 .pg-invite-picker button:focus-visible{outline:2px solid var(--s8-brand);outline-offset:2px}
+@media(max-width:350px){.s8 .dg-table .dg-seats{gap:5px}.s8 .dg-seats .dg-player{min-height:80px}.s8 .dg-table>.dg-quiet{padding-inline:5px}}
+.s8[data-view=drawModes] .dp-screen,.s8[data-view=drawModes] .s8-content,.s8[data-view=drawModes] .s8-scroll{background:none}

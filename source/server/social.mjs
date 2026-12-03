@@ -159,7 +159,7 @@ async function enrichGarden(q,me,kind,items){
 }
 async function get(q,session,params,history){
   const me=session.accountId,id=params.get('id'),view=params.get('view')||'home';
-  if(['drawFeed','drawLobby'].includes(view))return getDrawing(q,me,view,params);
+  if(['drawFeed','drawLobby','drawInviteStatus'].includes(view))return getDrawing(q,me,view,params);
   if(view==='playLobby'||view==='playMatch')return getPlay(q,me,view,params);
   if(view==='friendLookup'){
     const name=text(params.get('name'),14);
