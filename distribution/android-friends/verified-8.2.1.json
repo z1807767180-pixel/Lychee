@@ -1,0 +1,61 @@
+{
+  "version": "8.2.1",
+  "versionCode": 80201,
+  "appId": "dev.lychee.friends",
+  "certificateSha256": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+  "signedSha256": "e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8",
+  "signatureSchemes": [
+    "v2",
+    "v3"
+  ],
+  "buildRun": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47118891334",
+  "delivery": {
+    "commit": "630e6cc9030ee048886ea6d32b6bcb064620b373",
+    "run": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47125611490",
+    "job": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47125611490/job/144321037247",
+    "conclusion": "success",
+    "from": "8.2.0",
+    "to": "8.2.1",
+    "platform": "Android 15 emulator",
+    "steps": [
+      "Reconstruct the locally signed public artifact",
+      "First installation on Android 15",
+      "Publish verified APK, then advance friends update channel",
+      "Check the live update channel from the installed app",
+      "Upgrade the previous public APK through Android's installer"
+    ],
+    "completedAt": "2026-12-03T14:25:04Z",
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.1",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.1/Lychee-Friends-V8.2.1.apk",
+      "size": 3007817,
+      "sha256": "e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8"
+    },
+    "githubChannel": {
+      "version": "8.2.1",
+      "note": "屏幕左右边缘向内滑可逐层返回。聊天支持群成员提及、引用与撤回，长会话打开更快。",
+      "sha256": "e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8"
+    }
+  },
+  "official": {
+    "feed": {
+      "path": "/android-update/current.json",
+      "size": 236,
+      "sha256": "c2e2b2a512ed98888b9698d096c30e4378f8432bb9cf599b8ad1648c6b5d4486"
+    },
+    "files": [
+      {
+        "path": "/android-update/android-friends-v8.2.1/Lychee-Friends-A8.2.1.apk",
+        "size": 3007817,
+        "sha256": "e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8"
+      },
+      {
+        "path": "/android-update/android-friends-v8.2.1/Lychee-Friends-V8.2.1.apk",
+        "size": 3007817,
+        "sha256": "e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8"
+      }
+    ]
+  },
+  "shellValidation": "左右边缘、单层去重、菜单与游戏防误退由带壳标记的 Edge 触控测试覆盖。",
+  "physicalDevice": "未验实体手机的系统手势或账号留存。"
+}

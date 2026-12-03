@@ -1,0 +1,227 @@
+{
+  "webVersion": "8.2.1",
+  "origin": "https://lychee-link-check.onrender.com",
+  "verifiedAt": "2026-12-03T14:22:10.590Z",
+  "render": {
+    "service": "srv-dc1pkcafngtc738a6leg",
+    "id": "dep-dc8njtdg1s2s73aht460",
+    "commit": "04466780f1f086d1b3654ca492f3793db56c4631",
+    "status": "live",
+    "startedAt": "2026-12-03T14:17:25.743019Z",
+    "finishedAt": "2026-12-03T14:20:02.323312Z"
+  },
+  "publicFiles": [
+    {
+      "path": "/mobile/",
+      "size": 5199,
+      "sha256": "bffbb7ed6eba174b34adefb3620786fec8b240daa1dcff4bbc6297dfdeef393e",
+      "localComparison": "identical UTF-8 text after CRLF to LF"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "size": 6,
+      "sha256": "4fa9948d0ae7007cbd1cc05768bc3e7cc6ec46ad0ea84c87df79e7a0c48d76b4",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/phone.js",
+      "size": 380769,
+      "sha256": "40546fd3fe67a5ec795ba71ed36024d841dc896f260568b1b1cdd7db461213d7",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.1/client/social-v8.css",
+      "size": 33254,
+      "sha256": "4424d94a0606b0fb6b6ab03c4137aa5bb0372a517dab0762c7bbdb8ef85db2ef",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.1/client/social-chat.js",
+      "size": 19089,
+      "sha256": "10b675ef578280906457a2efdccc51a5b16e8cbb12c2c526d41f17c818237be3",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.1/client/social-v8.js",
+      "size": 31435,
+      "sha256": "dda0a8967d3e7d751ee282325c7b4c5316a4cf27f5840026e190973c94545bb0",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/lychee-run/index.html",
+      "size": 7571,
+      "sha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+      "localComparison": "exact bytes"
+    }
+  ],
+  "unauthenticatedSocialStatus": 401,
+  "touchTestEnvironment": "390×844 Edge touch viewport",
+  "localIsolation": "以本轮正式代码在本机测试库验证群聊与私聊；线上只读取公开内容与匿名接口。",
+  "timeAndGestures": [
+    {
+      "view": "group",
+      "dividers": [
+        {
+          "body": "时间0",
+          "time": "2026年12月2日 23:59"
+        },
+        {
+          "body": "时间1",
+          "time": "2026年12月3日 00:00"
+        },
+        {
+          "body": "时间2",
+          "time": ""
+        },
+        {
+          "body": "时间3",
+          "time": "00:10"
+        }
+      ]
+    },
+    {
+      "view": "dm",
+      "dividers": [
+        {
+          "body": "时间0",
+          "time": "2026年12月2日 23:59"
+        },
+        {
+          "body": "时间1",
+          "time": "2026年12月3日 00:00"
+        },
+        {
+          "body": "时间2",
+          "time": ""
+        },
+        {
+          "body": "时间3",
+          "time": "00:10"
+        }
+      ]
+    },
+    "接收者实际首页和群内标记",
+    "游戏内滑动不退场，普通工具边缘可以返回",
+    "安卓标记下的双边、取消、中间和斜滑、菜单优先、根页回退"
+  ],
+  "targetedMentions": {
+    "fixture": "three independent local SQLite accounts",
+    "recipientInboxMarker": true,
+    "recipientMessageMarker": true,
+    "thirdMemberHasNoMarker": true,
+    "readClearsInboxMarker": true,
+    "pass": true
+  },
+  "notice": {
+    "id": "mobile-web-8.2.1",
+    "title": "荔枝 V8.2.1 · 聊天与返回",
+    "freshUnread": true,
+    "readPersistsAcrossLogin": true,
+    "inOwnHistory": true
+  },
+  "navigationMs": [
+    {
+      "addedDelayMsPerSocialRequest": 0,
+      "unit": "ms",
+      "n": 3,
+      "before": {
+        "tools": [
+          38,
+          32,
+          36
+        ],
+        "home": [
+          34,
+          26,
+          33
+        ],
+        "chat": [
+          46,
+          55,
+          40
+        ]
+      },
+      "after": {
+        "tools": [
+          12,
+          25,
+          24
+        ],
+        "home": [
+          16,
+          18,
+          16
+        ],
+        "chat": [
+          31,
+          28,
+          23
+        ]
+      },
+      "medianBefore": {
+        "tools": 36,
+        "home": 33,
+        "chat": 46
+      },
+      "medianAfter": {
+        "tools": 24,
+        "home": 16,
+        "chat": 28
+      }
+    },
+    {
+      "addedDelayMsPerSocialRequest": 150,
+      "unit": "ms",
+      "n": 3,
+      "before": {
+        "tools": [
+          190,
+          193,
+          195
+        ],
+        "home": [
+          179,
+          194,
+          193
+        ],
+        "chat": [
+          505,
+          512,
+          508
+        ]
+      },
+      "after": {
+        "tools": [
+          20,
+          17,
+          11
+        ],
+        "home": [
+          8,
+          7,
+          16
+        ],
+        "chat": [
+          179,
+          187,
+          187
+        ]
+      },
+      "medianBefore": {
+        "tools": 193,
+        "home": 193,
+        "chat": 508
+      },
+      "medianAfter": {
+        "tools": 17,
+        "home": 8,
+        "chat": 187
+      }
+    }
+  ],
+  "serviceRegression": [
+    "SQLite",
+    "本地 Turso HTTP"
+  ],
+  "comparison": "8.2.0 和 8.2.1 同机各三次，长群聊天 100 条；平台弱网组为每个社交请求附加 150 毫秒。"
+}

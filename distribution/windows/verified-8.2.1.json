@@ -1,0 +1,204 @@
+{
+  "version": "8.2.1",
+  "verifiedAt": "2026-12-03T14:22:10.590Z",
+  "gitHubRelease": {
+    "commit": "d8d065cde5b925300d8de90219f4af8888abd58a",
+    "tag": "windows-v8.2.1",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.1",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 23316480,
+        "sha256": "f40fb192ad59f07c072faea7199c695f193cd6624cc62e16625cad7dc6715bb3",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.1/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 22867968,
+        "sha256": "80b10dff53fa9861d6b690f1411e21f1c89c1df303043663c6c72580f1214300",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.1/Lychee.msi"
+      }
+    ]
+  },
+  "official": {
+    "feed": {
+      "path": "/windows-update/stable.json",
+      "size": 400,
+      "sha256": "f54959e6705159ec104c2bf98f4c0c950692f976307b3cc8ab928b8aff20811e"
+    },
+    "files": [
+      {
+        "path": "/windows-update/windows-v8.2.1/Lychee.exe",
+        "size": 23316480,
+        "sha256": "f40fb192ad59f07c072faea7199c695f193cd6624cc62e16625cad7dc6715bb3"
+      },
+      {
+        "path": "/windows-update/windows-v8.2.1/Lychee.msi",
+        "size": 22867968,
+        "sha256": "80b10dff53fa9861d6b690f1411e21f1c89c1df303043663c6c72580f1214300"
+      }
+    ]
+  },
+  "host": "真实 Windows WPF/WebView2，独立测试桌面和账号",
+  "isolatedInAppUpdate": {
+    "from": "8.2.0",
+    "to": "8.2.1",
+    "source": "独立产品和本机更新源，使用官网路径形状与两版对应源码",
+    "scenarios": {
+      "exe": {
+        "officialManifestAndFullPackageApplied": true,
+        "accountRetained": true,
+        "userDataRetained": true,
+        "latestAfterUpgrade": true,
+        "relaunchedVersion": "8.2.1",
+        "passed": true
+      },
+      "msi": {
+        "officialManifestAndFullPackageApplied": true,
+        "accountRetained": true,
+        "userDataRetained": true,
+        "latestAfterUpgrade": true,
+        "relaunchedVersion": "8.2.1",
+        "passed": true
+      }
+    }
+  },
+  "chat": [
+    {
+      "view": "group",
+      "ordered": true,
+      "lostAcknowledgmentRetriedOnce": true,
+      "enter": true,
+      "shiftEnter": true,
+      "compositionEvents": true,
+      "quote": true,
+      "recall": true,
+      "fileSelection": true,
+      "pasteEvent": true,
+      "mention": true
+    },
+    {
+      "view": "dm",
+      "ordered": true,
+      "lostAcknowledgmentRetriedOnce": true,
+      "enter": true,
+      "shiftEnter": true,
+      "compositionEvents": true,
+      "quote": true,
+      "recall": true,
+      "fileSelection": true,
+      "pasteEvent": true,
+      "mention": false
+    }
+  ],
+  "notice": {
+    "id": "windows-8.2.1",
+    "title": "荔枝 W8.2.1 · 聊天与切页",
+    "freshUnread": true,
+    "readPersistsAcrossLogin": true,
+    "inOwnHistory": true
+  },
+  "otherChatPreservesCurrentTimeline": true,
+  "lateConversationIgnored": true,
+  "openChatAndNavigation": [
+    {
+      "addedDelayMsPerSocialRequest": 0,
+      "unit": "ms",
+      "n": 3,
+      "before": {
+        "tools": [
+          48,
+          48,
+          49
+        ],
+        "home": [
+          48,
+          50,
+          49
+        ],
+        "chat": [
+          66,
+          82,
+          66
+        ]
+      },
+      "after": {
+        "tools": [
+          31,
+          32,
+          31
+        ],
+        "home": [
+          32,
+          32,
+          30
+        ],
+        "chat": [
+          48,
+          50,
+          49
+        ]
+      },
+      "medianBefore": {
+        "tools": 48,
+        "home": 49,
+        "chat": 66
+      },
+      "medianAfter": {
+        "tools": 31,
+        "home": 32,
+        "chat": 49
+      }
+    },
+    {
+      "addedDelayMsPerSocialRequest": 150,
+      "unit": "ms",
+      "n": 3,
+      "before": {
+        "tools": [
+          198,
+          181,
+          182
+        ],
+        "home": [
+          199,
+          183,
+          199
+        ],
+        "chat": [
+          533,
+          533,
+          531
+        ]
+      },
+      "after": {
+        "tools": [
+          31,
+          33,
+          32
+        ],
+        "home": [
+          32,
+          31,
+          31
+        ],
+        "chat": [
+          198,
+          181,
+          182
+        ]
+      },
+      "medianBefore": {
+        "tools": 182,
+        "home": 199,
+        "chat": 533
+      },
+      "medianAfter": {
+        "tools": 32,
+        "home": 31,
+        "chat": 182
+      }
+    }
+  ],
+  "boundary": "IME 组合与图片粘贴事件已验证；实际中文输入法选词及系统剪贴板留待本人试用。"
+}
