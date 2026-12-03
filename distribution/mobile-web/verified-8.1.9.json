@@ -1,0 +1,42 @@
+{
+  "webVersion": "8.1.9",
+  "native": {
+    "windows": "8.1.5",
+    "android": "8.1.5"
+  },
+  "deployment": "dep-dc6bs98u01pc73bsjli0",
+  "sha": "e6f89d59bdffa3f75dfd4d2924af238fcf45cf85",
+  "at": "2026-11-30T00:09:31.656148+00:00",
+  "static": {
+    "mobile/": {
+      "http": 200,
+      "bytes": 5199,
+      "sha256": "0d06702c01e32cff47f1645cd0f27db25ffaf627898758f7ad204a73adb9cc7e"
+    },
+    "mobile/version.txt": {
+      "http": 200,
+      "bytes": 6,
+      "sha256": "8aee8c43674181a06f337e00b88c0ff959e487f9f5faafad21b8515d2c288f06"
+    },
+    "mobile/assets-8.1.9/client/social-tools.js?v=8.1.9": {
+      "http": 200,
+      "bytes": 15222,
+      "sha256": "bee6612119c640b2c1ce62c7b9933bc38417cfb5df7d844a815686bb5ed71d42"
+    },
+    "mobile/assets-8.1.9/client/social-v8-garden.css?v=8.1.9": {
+      "http": 200,
+      "bytes": 16748,
+      "sha256": "a8cdceeb2e7009f4aeba071b3464bba347689af2a86898536b7b2bce91d95661"
+    },
+    "windows-update/stable.json": {
+      "http": 200,
+      "bytes": 400,
+      "sha256": "72de322f3ec740d0affc10efb3f9406010637655096339597ea6c3a164f9d224"
+    },
+    "android-update/current.json": {
+      "http": 200,
+      "bytes": 242,
+      "sha256": "df4410b82ad734f7f28a3e0655c5a7fe9cdc0e22150ed207e4dbaf0b23aa4b3c"
+    }
+  }
+}

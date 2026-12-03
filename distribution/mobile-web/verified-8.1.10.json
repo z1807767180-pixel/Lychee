@@ -1,0 +1,167 @@
+{
+  "webVersion": "8.1.10",
+  "native": {
+    "windows": "8.1.5",
+    "android": "8.1.5"
+  },
+  "deployment": "dep-dc6ci5p5efls73b90c6g",
+  "sha": "a2f40634f0a9d8e0b4631c2183fe7aeccc148045",
+  "at": "2026-11-30T00:55:50.909579+00:00",
+  "static": {
+    "mobile/": {
+      "http": 200,
+      "mime": "text/html",
+      "bytesRead": 5287,
+      "sha256Read": "cb881b23c446edad2741892b3aa8d731605e93db73bcdf5422b743ac57b87849"
+    },
+    "mobile/version.txt": {
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytesRead": 7,
+      "sha256Read": "033795d1c138bc887cf1d1780526a5e328aabaf730fbc562f33e3bc3fa01e034"
+    },
+    "mobile/phone.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 379786,
+      "sha256Read": "af4fc3e1f20d67921ce491fc401f0d396038060525e53e75c6358f72ee66e925"
+    },
+    "windows-update/stable.json": {
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytesRead": 400,
+      "sha256Read": "72de322f3ec740d0affc10efb3f9406010637655096339597ea6c3a164f9d224"
+    },
+    "android-update/current.json": {
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytesRead": 242,
+      "sha256Read": "df4410b82ad734f7f28a3e0655c5a7fe9cdc0e22150ed207e4dbaf0b23aa4b3c"
+    },
+    "mobile/assets-8.1.10/client/social-v8.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 28424,
+      "sha256Read": "27ae94d0d001cf642d7d4a2c6bbe11a35ea06f65a285b45445adbcdb549f6d45"
+    },
+    "mobile/assets-8.1.10/client/social-tools.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 17130,
+      "sha256Read": "9a2fc54392be4b18244253087d12c52f4aa5ab82473fc95b886a4ea3604e858c"
+    },
+    "mobile/assets-8.1.10/client/social-gomoku-bot.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 8920,
+      "sha256Read": "d3c137969b0d5f9cb5a4ab8680a40bac3c82a4c6590e5dd4d9d9163cbed908d7"
+    },
+    "mobile/assets-8.1.10/client/social-runner.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 11202,
+      "sha256Read": "e6652b9451111c87158220948432e6a7c470eaabfaee3a1387fdc794a3255174"
+    },
+    "mobile/assets-8.1.10/client/runner-art.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 8442,
+      "sha256Read": "4f44ca792372b65cc7ed2badd15348fcc894d457531f2d94a7c5a62eacf7f375"
+    },
+    "mobile/assets-8.1.10/client/runner.css": {
+      "http": 200,
+      "mime": "text/css",
+      "bytesRead": 4221,
+      "sha256Read": "42e443dfc16e4e6f8bcbd32db1938ff068315b108efb34ddf09ead2e5708319e"
+    },
+    "mobile/assets-8.1.10/client/runner-tile.webp": {
+      "http": 200,
+      "mime": "image/webp",
+      "bytesRead": 6644,
+      "sha256Read": "6847a642550857980c58bd49f31e47d777f47245baea45d7286ed8cf42bc6507"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/runtime/board.css": {
+      "http": 200,
+      "mime": "text/css",
+      "bytesRead": 2680,
+      "sha256Read": "9eeb09a6dc74752554f4cb3180d111b69186c6510a11b3eb57bd6c9cfb4df5e4"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/runtime/engine-worker.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 2151,
+      "sha256Read": "748747dd7fb3753e910261e812fe6d10d1248f343f1963d4be70e733fd090d77"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/runtime/rapfi-single.js": {
+      "http": 200,
+      "mime": "text/javascript",
+      "bytesRead": 41530,
+      "sha256Read": "2489c19aa7d1c00a4a01f32c9d16c24cbeeb4061939a0871b2941b2a4440e1be"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/runtime/rapfi-single.wasm": {
+      "http": 200,
+      "mime": "application/wasm",
+      "bytesRead": 1108995,
+      "sha256Read": "b938facc27c4260d8f00684b750bdabb6b5237e7c518ed67f0757e63d94cdffd"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/runtime/rapfi.data": {
+      "http": 200,
+      "mime": "application/octet-stream",
+      "bytesRead": 28935,
+      "sha256Read": "2196bbeeed1110883aaf4a3b67dd5b7b027900ff81dbe99b8ff61a616778168f"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/index.html": {
+      "http": 200,
+      "mime": "text/html",
+      "bytesRead": 1233,
+      "sha256Read": "4a18c329956bac17efe6bdf208678a072a5ba5ffac91a488078007d90eca5f05"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/SOURCES.md": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 2360,
+      "sha256Read": "d71d61691f5d404f92dd066c7c409a879b2de16598833bbe3f09be4f6b5eb8d9"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/LICENSE.txt": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 35815,
+      "sha256Read": "cf9cb74e2b87ffd221fca70bf834f9a89c8c5a36e20c9c95fc6abdd64263c073"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/WEIGHTS-CC0.txt": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 6669,
+      "sha256Read": "084bc2aebf95358b73255bd38213fdb27bfd19c6819ae7c1d0679400cf01cea1"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/EMSCRIPTEN-LICENSE.txt": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 5093,
+      "sha256Read": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/AUTHORS.txt": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 941,
+      "sha256Read": "40f6de00b384a64bb98c816d97e077cd0ba6f75c5a36abbbc59668b77883cfbd"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/rebuild.py": {
+      "http": 200,
+      "mime": "text/plain",
+      "bytesRead": 2872,
+      "sha256Read": "d29ed7fe54d7dc5dc1c69985cbf1fb1088c110577ce36c0da085786450a49420"
+    },
+    "mobile/assets-8.1.10/client/gomoku-bot/source/rapfi-source.zip": {
+      "http": 200,
+      "mime": "application/zip",
+      "bytesRead": 128,
+      "sha256Read": "3a6c6e64ccb6dc1438300e3015b016970739aba721a86b1138da0492e6879341",
+      "method": "range",
+      "candidateBytes": 857157,
+      "candidateSHA256": "4bb4ab63c16d041f0420bcf703e4c3ac9d58be5284a4cd0a22499b4d223a856a",
+      "contentRange": null,
+      "contentLength": null
+    }
+  }
+}
