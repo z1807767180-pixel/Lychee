@@ -155,6 +155,7 @@ def prepare(release_path, packages, output):
             link_name = f"Lychee-Friends-A{version}.apk"
             (directory/link_name).write_bytes(apk)
         historical = {
+            "8.2.0": "84e5a6b90811dd4c4d6e2c55c1ea4788305a0038a4284a762e8edd28fc8e391d",
             "8.1.6": "f4708d9377c97c6b5d0bec575cf3943c5e5afaa966986ca3f81e8db057e9bae1",
             "8.1.5": "3bfb3618883542507b4d4075b5e17ecbdb95e4352548b2a5eaa71379edd916cf",
             "8.1.4": "409b7df2505a1efa0b355aae58b66121ae5bf4969c6498daa35ab00cab72d58c",

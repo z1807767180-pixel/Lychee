@@ -9,6 +9,8 @@ const schema=[
   'CREATE TABLE IF NOT EXISTS mc_v81_post_reaction(post TEXT NOT NULL,account TEXT NOT NULL,emoji TEXT NOT NULL,PRIMARY KEY(post,account,emoji))',
   'CREATE TABLE IF NOT EXISTS mc_v81_group_pin(garden TEXT PRIMARY KEY,message TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS mc_v81_my_status(account TEXT PRIMARY KEY,status TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS mc_chat_mentions(entry TEXT NOT NULL,recipient TEXT NOT NULL,PRIMARY KEY(entry,recipient))',
+  'CREATE INDEX IF NOT EXISTS mc_chat_mentions_recipient ON mc_chat_mentions(recipient,entry)',
   ...playSchema,
   'CREATE TABLE IF NOT EXISTS mc_v8_friends(lo TEXT NOT NULL,hi TEXT NOT NULL,sender TEXT NOT NULL,accepted INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(lo,hi),CHECK(lo<hi))',
   'CREATE INDEX IF NOT EXISTS mc_v8_friends_hi ON mc_v8_friends(hi,accepted)',

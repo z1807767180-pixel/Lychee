@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
+  const preserveOnRefresh=new Set(['tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
   const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
@@ -40,13 +41,14 @@
     function notice(msg){alert.textContent=msg||'';}
     async function mutate(action,fields){return api.write(action,fields);}
     function go(view,params={},replace=false){
+      markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
       if(route.view==='style')appearance.refresh(true);
       shell.querySelector('.s8-room-pin')?.remove();
       shell.querySelector('.s8-composer')?.remove();
       if(!replace)stack.push(route);route={view,params};sequence++;snapshot='';scroll.scrollTop=0;notice('');
-      return refresh(true);
+      return refresh(true,true);
     }
     function back(){const prev=stack.pop()||{view:'home',params:{}};return go(prev.view,prev.params,true);}
     function tab(view){stack.length=0;return go(view,{},true);}
@@ -91,35 +93,60 @@
       await api.write('read',{...scope,through:data.through||0,legacyThrough:data.legacyThrough||0});
       unreadPositions.set(key,marker);
     }
-    const ui={h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),repaint:()=>refresh(true)};
+    const ui={h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
-    async function refresh(force=false){
-      const token=++sequence,{view,params}=route,key=JSON.stringify(route);refreshing=true;
+    function screenSignature(view,params,details,chat){
+      if(view==='tools'||view==='chatGames')return view;
+      if(!chat)return JSON.stringify([view,params,home,details]);
+      const {group,members,friend,pin,messages}=details;
+      const friends=group?home.friends.map(({id,name,avatarUrl})=>[id,name,avatarUrl]):null;
+      return JSON.stringify([view,params.id,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
+    }
+    function drawScreen(view,params,details,chat,force){
+      const signature=screenSignature(view,params,details,chat);
+      if(!force&&signature===snapshot)return;
+      snapshot=signature;
+      const position=scroll.scrollTop,atEnd=chat&&scroll.scrollHeight-position-scroll.clientHeight<60;
+      render(view,params,details,chat&&!force&&!!shell.querySelector('.s8-composer'));
+      appearance.refresh();
+      if(chat)scroll.scrollTop=force||atEnd?scroll.scrollHeight:position;
+      else if(!force)scroll.scrollTop=position;
+    }
+    async function refresh(force=false,navigation=false){
+      const token=++sequence,{view,params}=route,chat=view==='dm'||view==='group';
+      const current=()=>token===sequence&&shell.isConnected;
+      let painted=false;
+      refreshing=true;
       try{
         const details=!force&&['notices','groupEdit','groupArt'].includes(view)?activeData:await loadData(view,params);
-        if(token!==sequence||!shell.isConnected)return;
-        const chat=view==='dm'||view==='group';
+        if(!current())return;
+        // Chat details have already passed the server's membership check. Let people read or type while the unread counters catch up.
+        if(navigation&&home){
+          appearance.apply(home,details?.group?details:null,chat);drawNav();
+          drawScreen(view,params,details,chat,true);painted=true;
+        }
         const editing=!force&&shell.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
         if(!editing||chat)await mark(view,params,details);
+        if(!current())return;
         const latest=await api.read('home');
-        if(token!==sequence||!shell.isConnected)return;
+        if(!current())return;
         if(bridge&&home&&!foreground()){
           const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
           if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
         }
         if(home&&!force&&foreground()&&window.LycheeSocialPersonal.enabled(account.id))incoming(latest);
         home=latest;activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
-        const signature=JSON.stringify([key,home,details]);
-        if(!force&&(signature===snapshot||editing&&!chat||['tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup'].includes(view)))return;
-        snapshot=signature;const position=scroll.scrollTop,atEnd=scroll.scrollHeight-position-scroll.clientHeight<60;
-        render(view,params,details,chat&&!force&&!!shell.querySelector('.s8-composer'));
-        appearance.refresh();
-        if(view==='group'||view==='dm'){if(force||atEnd)scroll.scrollTop=scroll.scrollHeight;else scroll.scrollTop=position;}
-        else if(!force)scroll.scrollTop=position;
+        if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
+        drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
-        if(token!==sequence||!shell.isConnected)return;
+        if(!current())return;
         if(error.status===401){location.reload();return;}
-        if(force||error.status===403){header('荔圈');main.replaceChildren(h('p',error.message,'s8-panel'),btn('重试',()=>refresh(true)));}
+        if(force&&!painted||error.status===403){
+          snapshot='';
+          shell.querySelector('.s8-room-pin')?.remove();
+          shell.querySelector('.s8-composer')?.remove();
+          header('荔圈');main.replaceChildren(h('p',error.message,'s8-panel'),btn('重试',()=>refresh(true)));
+        }
         else notice(error.message||'暂时无法刷新');
         if(error.status===403&&window.lycheeShellSettings&&!window.lycheeAndroidShellVersion&&!main.querySelector('.s8-upgrade')){
           const a=h('a','检查安卓更新','s8-upgrade');a.href='lychee-android://settings/update';main.append(h('p','此安卓版本需要升级才能打开新版荔圈。'),a);
@@ -138,7 +165,7 @@
       const changed=(collection,old)=>collection.find(c=>c.unread>(old.find(p=>p.id===c.id)?.unread||0));
       const group=changed(latest.groups,home.groups),friend=changed(latest.friends,home.friends);
       let title,open;
-      if(group&&!(route.view==='group'&&route.params.id===group.id)){title=group.name+' 有新群消息';open=()=>go('group',{id:group.id});}
+      if(group&&!(route.view==='group'&&route.params.id===group.id)){title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>go('group',{id:group.id});}
       else if(friend&&!(route.view==='dm'&&route.params.id===friend.id)){title=friend.name+' 发来新消息';open=()=>go('dm',{id:friend.id});}
       else if(latest.unread.garden>home.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
       if(!open)return;
@@ -171,7 +198,7 @@
       for(const c of chats){
         const last=c.lastMessage,kind=c.group?'群聊':'私聊';
         const summary=last?(c.group&&last.name?last.name+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
-        const b=row(c.name,summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
+        const b=row(c.name,(c.mentioned?'[有人 @ 你] ':'')+summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
         if(!c.group)b.firstChild.replaceWith(appearance.avatar(c));b.dataset.conversation=c.id;threads.append(b);
       }
       if(!chats.length)main.append(h('p','还没有会话。可以添加好友或创建群聊。','s8-panel'));
@@ -356,7 +383,7 @@
       if(view==='groupArt')return groupArt(params.id,data,params.kind||'avatar');
       if(view==='groupPhotos'){
         header('聊天图片');const endpoint=window.LycheeSocialAppearance.endpoint(home.me.id,params.id,'camp')+'?image=';
-        const items=data.messages.filter(m=>m.imageUrl?.startsWith(endpoint)&&m.body!=='消息已撤回');
+        const items=data.messages.filter(m=>(m.imageUrl?.startsWith(endpoint)||m.imageUrl?.startsWith('/api/v8/social?view=groupPhoto&'))&&m.body!=='消息已撤回');
         if(!items.length)main.append(h('p','最近聊天中暂无图片。','s8-panel'));
         const gallery=h('div',null,'s8-room-photos');for(const msg of items){
           const link=h('a');link.href=msg.imageUrl;link.target='_blank';link.rel='noopener';link.append(photo(msg.imageUrl,msg.name+'的群聊图片'));gallery.append(link);
@@ -391,6 +418,51 @@
       });
       bridge.postMessage('notify:state');
     }
+    let edge,lastEdgeBack=-Infinity;
+    const androidShell=()=>!!window.lycheeAndroidShellVersion;
+    function markAndroid(){
+      if(window.lycheeAndroidShellVersion)document.documentElement.classList.add('lychee-android-navigation');
+    }
+    markAndroid();
+    window.addEventListener('lychee:android-ready',markAndroid,{once:true});
+    function androidBack(native=false){
+      if(native){
+        edge=null;
+        if(performance.now()-lastEdgeBack<250){lastEdgeBack=-Infinity;return true;}
+      }
+      if(!androidShell()||!shell.isConnected)return false;
+      const overlay=shell.querySelector('.s8-image-preview');
+      if(overlay){overlay.remove();return true;}
+      const menu=shell.querySelector('.s8-menu-scrim');
+      if(menu){menu.remove();return true;}
+      if(!stack.length&&route.view==='home')return false;
+      back();return true;
+    }
+    // The native system gesture cancels the WebView touch stream. Only a
+    // completed in-page stroke may handle the three-button navigation case.
+    window.lycheeSocialAndroidBack=()=>androidBack(true);
+    shell.addEventListener('touchstart',e=>{
+      edge=null;
+      const inGame=route.view==='tool'&&['quiz','gomoku','soup','riddles','runner'].includes(route.params.dest);
+      if(!androidShell()||inGame||e.touches.length!==1||e.target.closest('iframe,canvas,input,textarea,select,[role=slider],.s8-emoji-tabs'))return;
+      const t=e.touches[0], side=t.clientX<=20?1:t.clientX>=innerWidth-20?-1:0;
+      if(side)edge={id:t.identifier,x:t.clientX,y:t.clientY,side};
+    },{passive:true});
+    shell.addEventListener('touchmove',e=>{
+      if(!edge)return;
+      const t=e.touches[0];
+      if(e.touches.length!==1||Math.abs(t.clientY-edge.y)>32){edge=null;return;}
+      if((t.clientX-edge.x)*edge.side>20&&e.cancelable)e.preventDefault();
+    },{passive:false});
+    shell.addEventListener('touchcancel',()=>{edge=null;});
+    shell.addEventListener('touchend',e=>{
+      const start=edge;edge=null;if(!start)return;
+      const t=e.changedTouches[0];
+      if(t.identifier===start.id&&(t.clientX-start.x)*start.side>=64&&Math.abs(t.clientY-start.y)<=32&&androidBack()){
+        lastEdgeBack=performance.now();
+        if(e.cancelable)e.preventDefault();
+      }
+    },{passive:false});
     if(initialGroup)route={view:'group',params:{id:initialGroup}};
     refresh(true);
     return {go,home:()=>tab('home')};

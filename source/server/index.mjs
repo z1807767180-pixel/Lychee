@@ -124,7 +124,7 @@ function originalChat(domains,push){
     const copy=row.body.length<=200?row.body:row.body.slice(0,198)+'…';
     const response=await domains.handle(new Request(new URL('/api/camp',origin),{method:'POST',
       headers:{origin,'content-type':'application/json'},body:JSON.stringify({type:'note',key:row.id,
-        name:session.username,avatar:0,body:copy})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
+        name:session.username,avatar:0,body:copy,...(row.picture?{picture:row.picture}:{})})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
     if(!response.ok)throw Error('Original group channel unavailable');
     void push.signal(gardenId);
   };
