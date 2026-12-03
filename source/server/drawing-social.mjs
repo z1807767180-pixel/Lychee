@@ -1,0 +1,96 @@
+import {randomUUID} from 'node:crypto';
+import {reject} from './accounts.mjs';
+import {advance,makeRoom,normalized,phrase,play,roomView,sketch} from './drawing-game.mjs';
+
+export const drawingSchema=[
+  'CREATE TABLE IF NOT EXISTS mc_draw_post(id TEXT PRIMARY KEY,owner TEXT NOT NULL,created INTEGER NOT NULL,answer TEXT NOT NULL,board TEXT NOT NULL,request TEXT NOT NULL,UNIQUE(owner,request))',
+  'CREATE INDEX IF NOT EXISTS mc_draw_post_time ON mc_draw_post(created DESC)',
+  'CREATE TABLE IF NOT EXISTS mc_draw_guess(post TEXT NOT NULL,person TEXT NOT NULL,guess TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(post,person))',
+  'CREATE TABLE IF NOT EXISTS mc_draw_room(id TEXT PRIMARY KEY,host TEXT NOT NULL,mode TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,request TEXT NOT NULL,UNIQUE(host,request))',
+  'CREATE TABLE IF NOT EXISTS mc_draw_pulse(room TEXT PRIMARY KEY,version TEXT NOT NULL,deadline INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS mc_draw_member(room TEXT NOT NULL,person TEXT NOT NULL,PRIMARY KEY(room,person))',
+  'CREATE INDEX IF NOT EXISTS mc_draw_member_person ON mc_draw_member(person,room)'
+];
+const lifetime=12*60*60*1000;
+const friends=(a,b)=>`EXISTS(SELECT 1 FROM mc_v8_friends f WHERE f.accepted=1 AND ((f.lo=${a} AND f.hi=${b}) OR (f.lo=${b} AND f.hi=${a})))`;
+const visiblePost='(p.owner=(SELECT me FROM actor) OR '+friends('p.owner','(SELECT me FROM actor)')+')';
+const visibleRoom='(EXISTS(SELECT 1 FROM mc_draw_member m WHERE m.room=r.id AND m.person=(SELECT me FROM actor)) OR '+friends('r.host','(SELECT me FROM actor)')+')';
+const requestKey=p=>{if(typeof p.key!=='string'||!/^[a-zA-Z0-9-]{8,72}$/.test(p.key))reject(400,'请求编号无效');return p.key;};
+async function posts(q,me,id,now){
+  const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT p.*,a.username AS name,(SELECT count(*) FROM mc_draw_guess g WHERE g.post=p.id) AS total FROM mc_draw_post p JOIN mc_accounts a ON a.id=p.owner WHERE ${visiblePost} AND (? IS NULL OR p.id=?) ORDER BY p.created DESC LIMIT 32`,me,id||null,id||null);
+  const result=[];
+  for(const row of rows){
+    const mine=me===row.owner,revealed=now>=Number(row.created)+lifetime&&row.total>0;
+    const guesses=await q.all('SELECT g.person,g.guess,g.created,a.username AS name FROM mc_draw_guess g JOIN mc_accounts a ON a.id=g.person WHERE g.post=? AND (?=1 OR g.person=?) ORDER BY g.created',row.id,revealed?1:0,me);
+    result.push({id:row.id,owner:row.owner,name:row.name,mine,board:JSON.parse(row.board),created:row.created,deadline:Number(row.created)+lifetime,total:row.total,revealed,answer:mine||revealed?row.answer:undefined,guesses:guesses.map(g=>({...g,correct:revealed?normalized(g.guess)===normalized(row.answer):undefined})),answered:guesses.some(g=>g.person===me)});
+  }
+  return result;
+}
+async function readRoom(q,me,id){
+  const row=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT r.state FROM mc_draw_room r WHERE ${visibleRoom} AND r.id=?`,me,id||'');
+  if(!row)reject(404,'房间不存在或不可见');return JSON.parse(row.state);
+}
+async function bump(q,s){const version=randomUUID();await q.run('INSERT INTO mc_draw_pulse(room,version,deadline) VALUES(?,?,?) ON CONFLICT(room) DO UPDATE SET version=excluded.version,deadline=excluded.deadline',s.id,version,s.deadline);return version;}
+async function save(q,s){await q.run('UPDATE mc_draw_room SET state=? WHERE id=?',JSON.stringify(s),s.id);return bump(q,s);}
+// A quiet room costs one small, read-only metadata query per poll. A due deadline is rechecked inside a fresh write transaction.
+export async function readDrawingRoom(store,me,params){
+  const id=params.get('id');
+  async function check(q,mayWrite){
+    const now=Date.now(),pulse=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT p.version,p.deadline FROM mc_draw_room r LEFT JOIN mc_draw_pulse p ON p.room=r.id WHERE ${visibleRoom} AND r.id=?`,me,id||'');
+    if(!pulse)reject(404,'房间不存在或不可见');
+    const due=pulse.deadline&&pulse.deadline<=now;
+    if((!pulse.version||due)&&!mayWrite)return null;
+    if(!due&&pulse.version&&params.get('version')===pulse.version)return {unchanged:true,now,version:pulse.version};
+    const s=await readRoom(q,me,id),before=s.serial;advance(s,now);
+    const version=s.serial!==before?await save(q,s):pulse.version||await bump(q,s);return {...roomView(s,me,now),version};
+  }
+  return await store.transaction(false,q=>check(q,false))||store.transaction(true,q=>check(q,true));
+}
+const player=(q,id)=>q.first('SELECT id,username AS name FROM mc_accounts WHERE id=?',id);
+export async function getDrawing(q,me,view,params){
+  const now=Date.now();
+  if(view==='drawFeed')return {now,posts:await posts(q,me,params.get('id'),now)};
+  if(view==='drawLobby'){
+    const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT r.id,r.host,json_extract(r.state,'$.phase') AS phase,json_extract(r.state,'$.players') AS roster FROM mc_draw_room r WHERE ${visibleRoom} AND r.mode=? ORDER BY r.created DESC LIMIT 36`,me,params.get('mode')||'timed');
+    return {rooms:rows.map(row=>({...row,players:JSON.parse(row.roster)})).filter(s=>s.phase==='waiting'||s.players.some(p=>p.id===me)).map(s=>({id:s.id,phase:s.phase,players:s.players,host:s.host,member:s.players.some(p=>p.id===me)}))};
+  }
+  reject(400,'未知画室');
+}
+export async function changeDrawing(q,me,p){
+  const now=Date.now();
+  if(p.action==='drawPublish'){
+    const key=requestKey(p);const prior=await q.first('SELECT id FROM mc_draw_post WHERE owner=? AND request=?',me,key);
+    if(prior)return prior;
+    const answer=phrase(p.text),board=sketch(p.board);if(!board.length)reject(400,'画上几笔再发表吧');
+    const id=randomUUID();await q.run('INSERT INTO mc_draw_post VALUES(?,?,?,?,?,?)',id,me,now,answer,JSON.stringify(board),key);return {id};
+  }
+  if(p.action==='drawAnswer'){
+    const row=await q.first(`WITH actor(me) AS (VALUES(?)) SELECT p.* FROM mc_draw_post p WHERE ${visiblePost} AND p.id=?`,me,p.id||'');
+    if(!row||row.owner===me)reject(403,'只有发布者的好友可以猜');
+    const existing=await q.first('SELECT 1 AS ok FROM mc_draw_guess WHERE post=? AND person=?',p.id,me);
+    if(existing)return {ok:true};
+    const any=await q.first('SELECT 1 AS ok FROM mc_draw_guess WHERE post=? LIMIT 1',p.id);
+    if(now>=Number(row.created)+lifetime&&any)reject(409,'这幅画已经揭晓');
+    await q.run('INSERT INTO mc_draw_guess VALUES(?,?,?,?)',p.id,me,phrase(p.text),now);return {ok:true};
+  }
+  if(p.action==='drawCreate'){
+    const key=requestKey(p),existing=await q.first('SELECT id FROM mc_draw_room WHERE host=? AND request=?',me,key);if(existing)return existing;
+    const s=makeRoom(p.mode,await player(q,me),now);
+    await q.run('INSERT INTO mc_draw_room VALUES(?,?,?,?,?,?)',s.id,me,s.mode,JSON.stringify(s),now,key);await q.run('INSERT INTO mc_draw_member VALUES(?,?)',s.id,me);await bump(q,s);return {id:s.id};
+  }
+  const s=await readRoom(q,me,p.id);
+  advance(s,now);
+  if(p.action==='drawJoin'){
+    if(!s.players.some(p=>p.id===me)){
+      if(s.phase!=='waiting'||s.players.length>=6)reject(409,'已经开局或房间已满');
+      s.players.push({...await player(q,me),score:0});await q.run('INSERT INTO mc_draw_member VALUES(?,?)',s.id,me);
+    }
+  }else if(p.action==='drawLeave'){
+    if(!s.players.some(player=>player.id===me))reject(403,'你尚未加入这个房间');
+    if(s.phase!=='waiting')reject(409,'开局后可以离开页面，稍后回来');
+    s.players=s.players.filter(p=>p.id!==me);await q.run('DELETE FROM mc_draw_member WHERE room=? AND person=?',s.id,me);
+    if(!s.players.length){await q.run('DELETE FROM mc_draw_pulse WHERE room=?',s.id);await q.run('DELETE FROM mc_draw_room WHERE id=?',s.id);return {ok:true};}
+    if(s.host===me){s.host=s.players[0].id;await q.run('UPDATE mc_draw_room SET host=? WHERE id=?',s.host,s.id);}
+  }else if(p.action==='drawPlay'){play(s,me,p,now);}else reject(400,'未知画室操作');
+  await save(q,s);return {id:s.id};
+}

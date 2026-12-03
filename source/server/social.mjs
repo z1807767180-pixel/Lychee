@@ -1,5 +1,6 @@
 import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {InputError,reject,json,joinMembership,gardenText} from './accounts.mjs';
+import {getDrawing,changeDrawing,readDrawingRoom} from './drawing-social.mjs';
 import {socialStore} from './social-store.mjs';
 import {socialHistory} from './social-history.mjs';
 import {getPlay,changePlay,playRoom} from './social-play.mjs';
@@ -158,6 +159,7 @@ async function enrichGarden(q,me,kind,items){
 }
 async function get(q,session,params,history){
   const me=session.accountId,id=params.get('id'),view=params.get('view')||'home';
+  if(['drawFeed','drawLobby'].includes(view))return getDrawing(q,me,view,params);
   if(view==='playLobby'||view==='playMatch')return getPlay(q,me,view,params);
   if(view==='friendLookup'){
     const name=text(params.get('name'),14);
@@ -270,6 +272,7 @@ async function invite(q,me,id,ids){
 }
 async function change(q,session,p,history){
   const me=session.accountId;
+  if(typeof p.action==='string'&&p.action.startsWith('draw'))return changeDrawing(q,me,p);
   if(['playInvite','playRespond','playMove'].includes(p.action))return changePlay(q,me,p);
   switch(p.action){
     case 'recallDm': {
@@ -556,6 +559,7 @@ export async function createSocial(options){
         return new Response(Buffer.from(picture.jpeg,'base64'),{headers:{'content-type':'image/jpeg','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
       }
       if(['playRoom','playPractice'].includes(params.get('view')))return await playRoom(request,session,store,options.domains);
+      if(request.method==='GET'&&params.get('view')==='drawRoom')return json(await readDrawingRoom(store,session.accountId,params));
       if(request.method==='GET')return json(await store.transaction(['playLobby','playMatch'].includes(params.get('view')),q=>get(q,session,params,history)));
       if(request.method!=='POST')reject(405,'不支持此操作');
       const p=await request.json().catch(()=>null);

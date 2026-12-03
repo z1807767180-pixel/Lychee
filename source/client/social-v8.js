@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
-  const preserveOnRefresh=new Set(['tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
-  const toolLinks=[['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
+  const preserveOnRefresh=new Set(['drawModes','drawFeed','drawCompose','drawLobby','drawRoom','tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
+  const toolLinks=[['drawing','你画我猜','/client/draw-icon.webp'],['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
     if(className)node.className=className;return node;
@@ -26,6 +26,8 @@
   const timeOf=stamp=>new Date(stamp).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
   function listTime(stamp){if(!stamp)return '';const date=new Date(stamp);return date.toDateString()===new Date().toDateString()?timeOf(stamp):date.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});}
   function mount(root,account,access,initialGroup){
+    // The Android friends shell marks the page on commit/finish. Its standard WebView UA is present before that callback.
+    const drawingEnabled=()=>document.body.dataset.drawingParty==='enabled'&&!window.chrome?.webview&&!window.lycheeAndroidShellVersion&&!window.lycheeShellSettings&&window.Capacitor?.getPlatform?.()!=='android'&&!(/Android/i.test(navigator.userAgent)&&/;\s*wv\)/i.test(navigator.userAgent));
     const api=window.LycheeSocialApi.connect(account.id),shell=h('div',null,'s8');
     const appearance=window.LycheeSocialAppearance.make(shell,account.id);
     const clock=window.LycheeSocialPlans.createClock(h);
@@ -41,6 +43,7 @@
     function notice(msg){alert.textContent=msg||'';}
     async function mutate(action,fields){return api.write(action,fields);}
     function go(view,params={},replace=false){
+      if(!drawingEnabled()&&view.startsWith('draw'))return;
       markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
@@ -55,8 +58,8 @@
     function openPerson(id,groupId){if(id)go('friendProfile',{id,groupId,tab:section()});}
     function section(){
       if(route.params.tab&&['friendProfile','feed','post'].includes(route.view))return route.params.tab;
-      if(['garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
-      if(['tools','tool','history'].includes(route.view))return route.params.tab||'tools';
+      if(['drawFeed','drawCompose','garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
+      if(['drawModes','drawLobby','drawRoom','tools','tool','history'].includes(route.view))return route.params.tab||'tools';
       if(['me','settings','friends','friendAdd','friendRequests','friendProfile','profile','funStatus','style','wallRestore','notifications','notices'].includes(route.view))return 'me';
       return 'home';
     }
@@ -93,10 +96,10 @@
       await api.write('read',{...scope,through:data.through||0,legacyThrough:data.legacyThrough||0});
       unreadPositions.set(key,marker);
     }
-    const ui={h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
+    const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
     function screenSignature(view,params,details,chat){
-      if(view==='tools'||view==='chatGames')return view;
+      if(view.startsWith('draw')||view==='tools'||view==='chatGames')return view;
       if(!chat)return JSON.stringify([view,params,home,details]);
       const {group,members,friend,pin,messages}=details;
       const friends=group?home.friends.map(({id,name,avatarUrl})=>[id,name,avatarUrl]):null;
@@ -320,15 +323,15 @@
     }
     function tools(){
       const playing=route.view==='chatGames';header(playing?'一起玩':'工具箱');
-      const sections=[['日常工具',['wheel','diet','tasks','focus','ledger']],['一起玩',['quiz','gomoku','soup','riddles','runner']],['AI 工具',['ai-chat','ai-image']]];
+      const sections=[['日常工具',['wheel','diet','tasks','focus','ledger']],['一起玩',['drawing','quiz','gomoku','soup','riddles','runner']],['AI 工具',['ai-chat','ai-image']]];
       for(const [label,destinations] of sections){
         if(playing&&label!=='一起玩')continue;
         const grid=h('div',null,'s8-grid');main.append(heading(label),grid);
-        for(const dest of destinations){const [,title,art]=toolLinks.find(x=>x[0]===dest);const button=btn('',()=>openTool(dest),'s8-tool');button.append(photo(art),h('b',title));grid.append(button);}
+        for(const dest of destinations){if(dest==='drawing'&&!drawingEnabled())continue;const [,title,art]=toolLinks.find(x=>x[0]===dest);const button=btn('',()=>openTool(dest),'s8-tool');button.append(photo(art),h('b',title));grid.append(button);}
       }
     }
     function openTool(dest){
-      if(dest==='tree')return go('tree');if(dest==='goal')return go('goals');if(dest==='question')return go('feed',{kind:'questions'});
+      if(dest==='drawing')return go('drawModes');if(dest==='tree')return go('tree');if(dest==='goal')return go('goals');if(dest==='question')return go('feed',{kind:'questions'});
       return go('tool',{dest});
     }
     function me(settings=false){
@@ -372,6 +375,7 @@
       shell.querySelector('.s8-room-pin')?.remove();
       if(!keepComposer)shell.querySelector('.s8-composer')?.remove();
       main.replaceChildren();main.style.height='';shell.dataset.view=view;scroll.classList.remove('s8-has-legacy');if(view==='home')return homeView();
+      if(['drawFeed','drawCompose','drawModes','drawLobby','drawRoom'].includes(view)){if(disposeTool)disposeTool();disposeTool=window.LycheeDrawing.mount(ui,view,params);return;}
       if(['goals','goalEdit','goalDetail'].includes(view))return window.LycheeSocialGarden.render(ui,view,home);
       if(view==='joinGroup')return joinGroup();if(['friends','friendRequests','friendAdd'].includes(view))return friends(view);
       if(view==='friendProfile')return window.LycheeSocialPersonal.friend(ui,data);
@@ -424,7 +428,7 @@
       if(window.lycheeAndroidShellVersion)document.documentElement.classList.add('lychee-android-navigation');
     }
     markAndroid();
-    window.addEventListener('lychee:android-ready',markAndroid,{once:true});
+    window.addEventListener('lychee:android-ready',()=>{markAndroid();if(route.view.startsWith('draw'))tab(route.view==='drawFeed'||route.view==='drawCompose'?'garden':'tools');else if(['garden','tools','chatGames'].includes(route.view))void refresh(true);},{once:true});
     function androidBack(native=false){
       if(native){
         edge=null;
@@ -464,6 +468,11 @@
       }
     },{passive:false});
     if(initialGroup)route={view:'group',params:{id:initialGroup}};
+    else if(drawingEnabled()){
+      const query=new URLSearchParams(location.search),drawingLink=query.get('drawing'),mode=query.get('mode'),id=query.get('room');
+      if(drawingLink==='garden'||drawingLink==='games'){stack.push({view:drawingLink==='garden'?'garden':'tools',params:{}});route={view:drawingLink==='garden'?'drawFeed':'drawModes',params:{}};}
+      if(drawingLink==='room'&&['timed','relay','bluff'].includes(mode)&&/^[0-9a-f-]{36}$/i.test(id||'')){stack.push({view:'tools',params:{}},{view:'drawModes',params:{}},{view:'drawLobby',params:{mode}});route={view:'drawRoom',params:{id,mode}};}
+    }
     refresh(true);
     return {go,home:()=>tab('home')};
   }
