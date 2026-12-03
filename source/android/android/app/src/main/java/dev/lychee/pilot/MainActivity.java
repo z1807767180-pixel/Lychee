@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.content.Intent;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.graphics.Bitmap;
 import android.webkit.WebResourceError;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
@@ -21,6 +22,9 @@ public final class MainActivity extends BridgeActivity {
     private static final String UPDATE = "lychee-android://settings/update";
     private ShellUpdates updates;
     private AlertDialog offline;
+    private EntryRecovery recovery;
+    private String lastEntry = "https://"+HOST+ENTRY;
+    private boolean checkAfterLaunch;
     private static boolean entry(Uri uri) {
         return trusted(uri) && (ENTRY.equals(uri.getEncodedPath()) || "/mobile/index.html".equals(uri.getEncodedPath()));
     }
@@ -32,6 +36,7 @@ public final class MainActivity extends BridgeActivity {
         return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",null,new ByteArrayInputStream(new byte[0]));
     }
     @Override public void onCreate(Bundle state) {
+        checkAfterLaunch = state == null;
         registerPlugin(LycheeAlerts.class);
         MessageAlerts.captureClick(this, getIntent());
         updates = new ShellUpdates(this);
@@ -48,7 +53,6 @@ public final class MainActivity extends BridgeActivity {
                 try { getOnBackPressedDispatcher().onBackPressed(); } finally { setEnabled(true); }
             }
         });
-        if (state == null) updates.check(false);
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -60,6 +64,19 @@ public final class MainActivity extends BridgeActivity {
         super.load();
         final WebView view = bridge.getWebView();
         CookieManager.getInstance().setAcceptThirdPartyCookies(view,false);
+        recovery = new EntryRecovery(new EntryRecovery.Host() {
+            public boolean online() { return !hasNoNetwork(); }
+            public void after(long delay, Runnable action) { view.postDelayed(action, delay); }
+            public void cancel(Runnable action) { view.removeCallbacks(action); }
+            public void reload() { view.loadUrl(lastEntry); }
+            public void unavailable() { connectionError(); }
+            public void clearError() {
+                if (offline != null) { offline.dismiss(); offline = null; }
+            }
+            public void appReady() {
+                checkForUpdateWhenReady();
+            }
+        });
         bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
             @Override public boolean shouldOverrideUrlLoading(WebView web, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -81,23 +98,43 @@ public final class MainActivity extends BridgeActivity {
                     +"let a=document.getElementById('lychee-launch-update');if(!a&&!retry.hidden){a=link('lychee-launch-update','检查安卓更新');"
                     +"a.style.cssText='display:block;padding:12px;color:inherit;text-decoration:underline';retry.after(a)}"
                     +"if(a)a.style.display=retry.hidden?'none':'block'}"
-                    +"new MutationObserver(install).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});install()})()",null);
+                    +"let queued=false;new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;install()})})"
+                    +".observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});install()})()",null);
+            }
+            @Override public void onPageStarted(WebView web, String url, Bitmap favicon) {
+                super.onPageStarted(web,url,favicon);
+                if (url != null && entry(Uri.parse(url))) { lastEntry = url; recovery.started(); }
+            }
+            private void inspectEntry(WebView web, String url, boolean finished) {
+                if (url == null || !entry(Uri.parse(url))) return;
+                int generation = recovery.document();
+                web.evaluateJavascript(EntryRecovery.CLASSIFY, kind -> {
+                    if (isFinishing() || isDestroyed() || generation != recovery.document()) return;
+                    // A committed document can still be parsing. Only act early on a known
+                    // provider page; unrelated slow images/scripts must not hold it open.
+                    if (!finished && !"\"waking\"".equals(kind)) return;
+                    recovery.rendered(generation, kind);
+                    if (recovery.ready()) installUpdateLinks(web,url);
+                });
             }
             @Override public void onPageCommitVisible(WebView web, String url) {
                 super.onPageCommitVisible(web,url);
-                installUpdateLinks(web,url);
+                inspectEntry(web,url,false);
             }
             @Override public void onPageFinished(WebView web, String url) {
                 super.onPageFinished(web,url);
-                installUpdateLinks(web,url);
+                inspectEntry(web,url,true);
             }
             @Override public void onReceivedError(WebView web,WebResourceRequest request,WebResourceError error) {
                 super.onReceivedError(web,request,error);
-                if(request.isForMainFrame() && entry(request.getUrl())) connectionError(web);
+                if (request.isForMainFrame() && entry(request.getUrl())) {
+                    int code = error.getErrorCode();
+                    recovery.networkError(code == ERROR_TIMEOUT || code == ERROR_CONNECT || code == ERROR_HOST_LOOKUP || code == ERROR_IO);
+                }
             }
             @Override public void onReceivedHttpError(WebView web,WebResourceRequest request,WebResourceResponse response) {
                 super.onReceivedHttpError(web,request,response);
-                if(request.isForMainFrame() && entry(request.getUrl()) && response.getStatusCode()>=400) connectionError(web);
+                if (request.isForMainFrame() && entry(request.getUrl())) recovery.response(response.getStatusCode());
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView web, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -132,19 +169,31 @@ public final class MainActivity extends BridgeActivity {
             }
         });
         // A cached launch page can render offline without a main-frame network error.
-        view.post(() -> { if (hasNoNetwork()) connectionError(view); });
+        view.post(recovery::offlineAtLaunch);
     }
     private boolean hasNoNetwork() {
         ConnectivityManager network = getSystemService(ConnectivityManager.class);
         return network != null && network.getActiveNetwork() == null;
     }
-    private void connectionError(WebView web) {
+    @Override public void onResume() {
+        super.onResume();
+        if (recovery != null) { recovery.resume(); checkForUpdateWhenReady(); }
+    }
+    private void checkForUpdateWhenReady() {
+        if (checkAfterLaunch && recovery.visible() && recovery.ready()) {
+            checkAfterLaunch = false;
+            updates.check(false);
+        }
+    }
+    @Override public void onPause() {
+        if (recovery != null) recovery.pause();
+        super.onPause();
+    }
+    private void connectionError() {
         if (isFinishing() || isDestroyed() || (offline!=null && offline.isShowing())) return;
         offline=new AlertDialog.Builder(this).setTitle("暂时打不开荔枝")
             .setMessage("请检查网络后重试。你的账号和园子仍会保留。")
-            .setPositiveButton("重试",(d,w)->web.post(()->{
-                if (hasNoNetwork()) connectionError(web); else web.loadUrl("https://"+HOST+ENTRY);
-            }))
+            .setPositiveButton("重试",(d,w)->bridge.getWebView().post(recovery::manualRetry))
             .setNeutralButton("检查安卓更新",(d,w)->updates.check(true))
             .setNegativeButton("关闭",(d,w)->finish()).show();
     }
@@ -153,6 +202,7 @@ public final class MainActivity extends BridgeActivity {
         if (request==ShellUpdates.INSTALL_SETTINGS) updates.afterPermission();
     }
     @Override public void onDestroy() {
+        if (recovery != null) recovery.pause();
         if(updates!=null)updates.close();
         super.onDestroy();
     }
