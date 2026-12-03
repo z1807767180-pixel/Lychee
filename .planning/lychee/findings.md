@@ -32,5 +32,3 @@
 - 首页与详情的倒计时以计划的毫秒目标时间为准。共同约定最初只记录日期，[服务端](../../source/server/social-history.mjs)按北京时间零点转换，跨时区显示日期应用原群的年月日；个人计划按保存的实际时刻显示。[共享时钟](../../source/client/social-v8-plans.js)
 
 - Windows 将最小化、最大化和关闭按钮叠在网页标题右边，320px 整窗时 WebView 可用宽度只有 304 CSS 像素。群标题和详情按钮需保留 106px 窗控区域并允许标题截断，独立按钮应退出拖动区。已用真实窗口坐标点击验证。[共享布局](../../source/client/social-v8.css) · [窄窗验收](../../source/test/windows-social-native.mjs)
-
-- 聊天首帧曾等候详情、已读写入与首页刷新，旁群来信也会触发当前会话重绘。分开测切页首帧、输入框、阅读位置和未读。8.2.0→8.2.1 同设备各三次的原始量测见[手机回执](../../distribution/mobile-web/verified-8.2.1.json)与[Windows 回执](../../distribution/windows/verified-8.2.1.json)。
