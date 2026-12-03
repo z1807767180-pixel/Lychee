@@ -17,7 +17,6 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 ORIGIN = "lychee-link-check.onrender.com"
-HOST_PORT = 19491
 spec = importlib.util.spec_from_file_location("friends_device", Path(__file__).with_name("android-friends-emulator.py"))
 device = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(device)
@@ -120,20 +119,21 @@ def main():
     previous = adb("shell", "settings", "get", "global", "http_proxy").strip()
     records = []
     rules = []
-    with socketserver.ThreadingTCPServer(("127.0.0.1", HOST_PORT), Tunnel) as server:
+    with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Tunnel) as server:
+        tunnel_port = server.server_address[1]
         server.daemon_threads = True
         server.records = records
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            adb("reverse", f"tcp:{HOST_PORT}", f"tcp:{HOST_PORT}")
-            adb("shell", "settings", "put", "global", "http_proxy", f"127.0.0.1:{HOST_PORT}")
+            adb("reverse", f"tcp:{tunnel_port}", f"tcp:{tunnel_port}")
+            adb("shell", "settings", "put", "global", "http_proxy", f"127.0.0.1:{tunnel_port}")
             for command, localhost in (("iptables", "127.0.0.1/32"), ("ip6tables", "::1/128")):
                 rule = ["OUTPUT", "-m", "owner", "--uid-owner", uid, "!", "-d", localhost, "-j", "REJECT"]
                 adb("shell", command, "-I", *rule)
                 adb("shell", command, "-C", *rule)
                 rules.append((command, rule))
             # Send an actual HTTPS CONNECT from the device to verify its proxy tunnel denies GitHub.
-            command = f"(printf 'CONNECT github.com:443 HTTP/1.1\\r\\nHost: github.com:443\\r\\n\\r\\n'; sleep 2) | toybox nc -q 2 -w 5 127.0.0.1 {HOST_PORT}"
+            command = f"(printf 'CONNECT github.com:443 HTTP/1.1\\r\\nHost: github.com:443\\r\\n\\r\\n'; sleep 2) | toybox nc -q 2 -w 5 127.0.0.1 {tunnel_port}"
             denied = adb("shell",command)
             assert "403 Forbidden" in denied and any(r["destination"] == "github.com:443" and not r["allowed"] for r in records), (denied,records[-5:])
             adb("shell","appops","set",device.PACKAGE,"REQUEST_INSTALL_PACKAGES","allow")
@@ -201,7 +201,7 @@ def main():
                     "originRejectedConnections":sum(1 for r in contacts if r.get("originUnavailable"))}
                 server.origin_unavailable=False
             if a.web_version:
-                conn=http.client.HTTPSConnection("127.0.0.1",HOST_PORT,timeout=90)
+                conn=http.client.HTTPSConnection("127.0.0.1",tunnel_port,timeout=90)
                 try:
                     conn.set_tunnel(ORIGIN,443)
                     conn.request("GET","/mobile/version.txt",headers={"Host":ORIGIN,"Cache-Control":"no-cache"})
@@ -218,7 +218,7 @@ def main():
             for command, rule in reversed(rules):
                 adb("shell", command, "-D", *rule)
             adb("shell","settings","put","global","http_proxy",previous if previous not in ("","null") else ":0")
-            adb("reverse","--remove",f"tcp:{HOST_PORT}")
+            adb("reverse","--remove",f"tcp:{tunnel_port}")
             server.shutdown()
 
 

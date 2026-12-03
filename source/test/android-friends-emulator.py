@@ -212,8 +212,8 @@ if __name__ == "__main__":
                 interim=scratch/filename
                 interim.write_bytes(data)
                 baselines.append(("8.1.6",interim))
-            for index,(previous,baseline) in enumerate(baselines):
-                if index:
+            for previous,baseline in baselines:
+                if previous!=old:
                     adb("uninstall",PACKAGE)
                 evidence=scratch/f"official-origin-upgrade-{previous}"
                 subprocess.run([sys.executable,str(Path(__file__).with_name("android-origin-upgrade.py")),
