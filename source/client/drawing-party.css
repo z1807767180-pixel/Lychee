@@ -114,3 +114,15 @@
 .s8 .dg-lobby button:focus-visible,.s8 .pg-invite-picker button:focus-visible,.s8 .dg-stage[data-phase=waiting] button:focus-visible,.s8 .pg-invite-picker button:focus-visible{outline:2px solid var(--s8-brand);outline-offset:2px}
 @media(max-width:350px){.s8 .dg-table .dg-seats{gap:5px}.s8 .dg-seats .dg-player{min-height:80px}.s8 .dg-table>.dg-quiet{padding-inline:5px}}
 .s8[data-view=drawModes] .dp-screen,.s8[data-view=drawModes] .s8-content,.s8[data-view=drawModes] .s8-scroll{background:none}
+/* Keep the original full scene visible around the controls and the paper. */
+.s8[data-view=drawRoom] .dg-stage:not([data-phase=waiting]) .dg-hud,
+.s8[data-view=drawRoom] .dg-stage:not([data-phase=waiting]) .dg-players{
+  padding:7px 9px;background:rgba(var(--scene-veil),.91);border:1px solid var(--s8-line);border-radius:8px;
+}
+.s8[data-view=drawRoom] .dg-stage .dg-role-head,
+.s8[data-view=drawRoom] .dg-stage .dg-book-page>.dg-kicker{
+  display:table;padding:3px 8px;background:rgba(var(--scene-veil),.93);border-radius:5px;
+}
+.s8[data-view=drawRoom] .dg-stage .dp-pens{padding:5px 7px;background:#fff8e7;border:1px solid var(--dg-line);border-radius:8px}
+.s8[data-view=drawRoom] .dg-stage .dg-player-meta,
+.s8[data-view=drawRoom] .dg-stage .dg-kicker{color:#514d41}
