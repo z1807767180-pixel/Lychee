@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "version": "8.2.1",
+  "assets": [
+    {
+      "kind": "exe",
+      "name": "Lychee.exe",
+      "length": 23316480,
+      "sha256": "f40fb192ad59f07c072faea7199c695f193cd6624cc62e16625cad7dc6715bb3"
+    },
+    {
+      "kind": "msi",
+      "name": "Lychee.msi",
+      "length": 22867968,
+      "sha256": "80b10dff53fa9861d6b690f1411e21f1c89c1df303043663c6c72580f1214300"
+    }
+  ]
+}

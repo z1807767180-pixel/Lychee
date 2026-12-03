@@ -123,11 +123,12 @@ export function roomView(s,me,now){
   if(s.mode==='relay'){
     if(s.phase==='album'){v.books=s.books;v.likes=s.likes;return v;}
     const book=s.books[(index-s.turn+s.players.length)%s.players.length];
-    v.previous=book[book.length-1]||null;v.ready=!!s.ready[me];v.draft=s.entries[me];v.rev=s.boardVersions[me]||0;v.readyCount=Object.keys(s.ready).length;return v;
+    v.previous=book[book.length-1]||null;v.ready=!!s.ready[me];v.draft=s.entries[me];v.rev=s.boardVersions[me]||0;v.readyCount=Object.keys(s.ready).length;v.responded=Object.keys(s.ready);return v;
   }
   if(s.phase==='finished'){v.history=s.history;return v;}
   v.artist=artist(s);v.board=s.board;v.rev=s.boardRev;v.correct=s.correct;
   if(me===v.artist){v.choices=s.phase==='choose'?s.choices:[];v.answer=s.answer;}
+  if(s.phase==='fakes'||s.phase==='vote')v.responded=Object.keys(s.phase==='fakes'?s.fakes:s.votes);
   v.guess=s.guesses[me];v.fake=s.fakes[me];v.vote=s.votes[me];
   if(s.phase==='vote')v.options=s.ballot.map(({id,name,authors})=>({id,name,own:authors.includes(me)}));
   if(s.phase==='reveal'){v.answer=s.answer;v.points=s.stepPoints;v.ballot=s.ballot;v.votes=s.votes;}return v;

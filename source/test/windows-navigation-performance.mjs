@@ -112,6 +112,10 @@ try{
   await js("chrome.webview.postMessage('notify:state');true");
   await until(()=>js(qa+".native.includes('notify:active')"),'WPF 窗口前台');
   report.viewport=await js('[innerWidth,innerHeight]');
+  if(process.env.LYCHEE_DRAWING_ENTRY_PERF==='1'){
+    const {measureDrawingEntry}=await import('./drawing-entry-performance.mjs');
+    report.drawingEntry=await measureDrawingEntry(client,'长记录群');
+  }
   const tabs=['工具箱','荔圈'];
   async function sample(selector,name,view){
     capture=[];

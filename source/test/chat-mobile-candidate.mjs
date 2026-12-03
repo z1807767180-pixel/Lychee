@@ -38,6 +38,25 @@ try{
     if(label==='荔圈'&&await js('!!document.querySelector(".s8[data-chat=true] .s8-back")'))label='返回';
     return js('(async()=>{const b=[...document.querySelectorAll("button")].find(e=>(e.getAttribute("aria-label")==='+JSON.stringify(label)+'||e.innerText.trim()==='+JSON.stringify(label)+')&&e.offsetWidth);if(!b)throw Error("button missing");const t=performance.now();b.click();while(document.querySelector(".s8")?.dataset.view!=='+JSON.stringify(view)+'){await new Promise(r=>requestAnimationFrame(r));if(performance.now()-t>5000)throw Error("transition timeout");}await new Promise(r=>requestAnimationFrame(r));return Math.round(performance.now()-t);})()');
   }
+  if(process.argv.includes('--menu-during-refresh')){
+    await go('街坊群','group');
+    await wait('document.querySelector(".s8-msg p")','消息行');
+    await js('(()=>{const line=[...document.querySelectorAll(".s8-msg p")].at(-1);line.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,clientX:100,clientY:200}));return true;})()');
+    assert(await js('!!document.querySelector(".s8-message-menu")'));
+    await act(a,'message',{groupId:group,body:'菜单打开期间收到的来信',clientId:randomUUID()});
+    await wait('document.querySelector(".s8-log")?.innerText.includes("菜单打开期间收到的来信")','聊天已经真实刷新');
+    result.menuAfterIncoming=await js('!!document.querySelector(".s8-message-menu")');
+    if(mode!=='before')assert(result.menuAfterIncoming,'新消息刷新后仍能操作打开的消息菜单');
+    if(result.menuAfterIncoming){
+      await js('document.querySelector(".s8-message-menu button").click();true');
+      assert(await js('document.querySelector(".s8-compose-context").innerText.includes("引用")'));
+    }
+    await go('荔圈','home');
+  }
+  if(process.argv.includes('--drawing-performance')){
+    const {measureDrawingEntry}=await import('./drawing-entry-performance.mjs');
+    result.drawingEntry=await measureDrawingEntry(b,'街坊群',{mobile:true});
+  }
   for(const ms of (process.argv.includes('--quick')?[]:[0,150])){
     await js('window.__net='+ms);
     for(let i=0;i<3;i++){

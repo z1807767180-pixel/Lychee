@@ -24,14 +24,19 @@ for(const storage of ['sqlite','turso'])test('正式接口 · 四人、三种房
     const action=(u,action,p={},status)=>call('/api/v8/social?accountId='+u.id,u,{action,...p},status).then(r=>r.d);
     const read=(u,view,p={},status)=>call('/api/v8/social?'+new URLSearchParams({accountId:u.id,view,...p}),u,null,status).then(r=>r.d);
     for(const friend of [b,c]){await action(a,'friendRequest',{accountId:friend.id});await action(friend,'friendAccept',{accountId:a.id});}
-    const key=randomUUID(),{id:post}=await action(a,'drawPublish',{key,text:'荷花',board});
+    const key=randomUUID(),{id:post}=await action(a,'drawPublish',{key,text:'荷花',hint:'  猜一种花  ',board});
+    await action(a,'drawPublish',{key:randomUUID(),text:'荷花',hint:'荷花',board},400);
+    await action(a,'drawPublish',{key:randomUUID(),text:'荷花',hint:'花'.repeat(41),board},400);
+    await action(a,'drawPublish',{key:randomUUID(),text:'荷花',hint:['猜花'],board},400);
+    const ownerPost=(await read(a,'drawFeed',{id:post})).posts[0];assert.equal(ownerPost.hint,'猜一种花');assert.equal(ownerPost.answer,'荷花');
+    const friendPost=(await read(b,'drawFeed',{id:post})).posts[0];assert.equal(friendPost.hint,'猜一种花');assert.equal(friendPost.answer,undefined);assert.deepEqual((await read(x,'drawFeed',{id:post})).posts,[]);
     assert.equal((await action(a,'drawPublish',{key,text:'荷花',board})).id,post);
     assert.equal((await read(x,'drawFeed')).posts.length,0);await action(x,'drawAnswer',{id:post,text:'荷花'},403);
     await action(a,'drawAnswer',{id:post,text:'荷花'},403);await action(b,'drawAnswer',{id:post,text:'雨伞'});
     let p=(await read(c,'drawFeed')).posts[0];assert.equal(p.answer,undefined);assert.deepEqual(p.guesses,[]);assert.equal(p.total,1);
     await action(c,'drawAnswer',{id:post,text:'荷花'});delta+=12*3600000+10;p=(await read(b,'drawFeed')).posts[0];assert.equal(p.answer,'荷花');assert.equal(p.guesses.filter(g=>g.correct).length,1);
     const {id:empty}=await action(a,'drawPublish',{key:randomUUID(),text:'迟到的谜底',board});
-    delta+=12*3600000+1;p=(await read(b,'drawFeed',{id:empty})).posts[0];assert.equal(p.revealed,false);
+    delta+=12*3600000+1;p=(await read(b,'drawFeed',{id:empty})).posts[0];assert.equal(p.revealed,false);assert.equal(p.hint,'');assert.equal(p.answer,undefined);
     await action(b,'drawAnswer',{id:empty,text:'不知道'});p=(await read(c,'drawFeed',{id:empty})).posts[0];assert.equal(p.revealed,true);assert.equal(p.guesses[0].correct,false);await action(c,'drawAnswer',{id:empty,text:'再来'},409);
     const people=[a,b,c];
     const get=(u,id)=>read(u,'drawRoom',{id});
@@ -76,5 +81,20 @@ for(const storage of ['sqlite','turso'])test('正式接口 · 四人、三种房
       delta+=8100;s=await get(a,bluff);
     }
     assert.equal(s.phase,'finished');assert.equal(s.history.length,3);
+    const extras=await Promise.all(['候场丁','候场戊','候场己','候场庚'].map(account));
+    for(const u of extras){
+      await action(a,'friendRequest',{accountId:u.id});await action(u,'friendAccept',{accountId:a.id});
+    }
+    for(const mode of ['timed','relay','bluff']){
+      const {id}=await action(a,'drawCreate',{mode,key:randomUUID()});
+      await move(a,await get(a,id),'start',{},409);
+      await action(b,'drawJoin',{id});
+      if(mode==='timed'){await move(a,await get(a,id),'start');assert.equal((await get(b,id)).phase,'choose');}
+      else await move(a,await get(a,id),'start',{},409);
+      const full=(await action(a,'drawCreate',{mode,key:randomUUID()})).id;
+      for(const guest of [b,c,...extras.slice(0,3)])await action(guest,'drawJoin',{id:full});
+      await action(extras[3],'drawJoin',{id:full},409);assert.equal((await get(a,full)).players.length,6);
+      await move(a,await get(a,full),'start');
+    }
   }finally{Date.now=original;await app.close();await fix?.close();await rm(dir,{recursive:true,force:true});}
 });

@@ -49,7 +49,13 @@ export async function runChatInteractions({app,a,b,primary,js,click,client,api,q
     const quoted=await until(async()=> (await read(b,view,peerView)).messages.find(m=>m.body.includes('收到并回复')),'实际接收引用');
     assert.equal(quoted.replyTo,messages.find(m=>m.body==='连发 '+view+'2').id);
     if(view==='group'){assert.equal(quoted.mentionedMe,1);assert.ok((await read(b,'home')).groups.find(g=>g.id===peer).mentioned);}
-    await menu('连发 '+view+'1');await click('.s8-message-menu button','撤回');
+    await menu('连发 '+view+'1');
+    const incoming='菜单里的来信 '+view;
+    const destination=view==='group'?{groupId:peer}:{friendId:a.id};
+    await api(b,'/api/v8/social?accountId='+b.id,{action:'message',...destination,body:incoming,clientId:crypto.randomUUID()});
+    await until(()=>js('document.querySelector(".s8-log").innerText.includes('+JSON.stringify(incoming)+')'),'菜单期间收到新消息 '+view);
+    assert(await js('!!document.querySelector(".s8-message-menu")'),'来信刷新不会打断消息操作 '+view);
+    await click('.s8-message-menu button','撤回');
     await until(async()=> (await read(b,view,peerView)).messages.find(m=>m.id===messages.find(m=>m.body==='连发 '+view+'1').id)?.body==='消息已撤回','另一方看到撤回');
     const {fileURLToPath}=await import('node:url');
     const jpg=fileURLToPath(new URL('../source/web/mobile/sticker-1.jpg',import.meta.url));

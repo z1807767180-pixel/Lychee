@@ -61,6 +61,11 @@ def build(out,qa_version=None,qa_instance=None,client_dir=None):
         raise ValueError('Client files do not match their build receipt')
     run(sys.executable,ROOT/'launch/build.py',client_dir,out/'site')
     desktop_tools(out/'site')
+    page=out/'site/windows/workspace.html'
+    html=page.read_bytes()
+    if html.count(b'<body ')!=1 or b'data-drawing-party=' in html:
+        raise ValueError('Expected one Windows workspace without a drawing gate')
+    page.write_bytes(html.replace(b'<body ',b'<body data-drawing-party="enabled" ',1))
     shared_version=receipt['version']
     if version!=shared_version:
         page=out/'site/windows/workspace.html'

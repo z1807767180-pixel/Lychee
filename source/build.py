@@ -212,9 +212,9 @@ def entry(text, mobile):
     original = '<script src="/mobile/phone.js?v=6.3.3" defer></script>' if mobile else '<script defer src="/windows/phone.js"></script>'
     includes = '<script defer src="/client/business-scope.js"></script>'
     includes += ''.join(f'<script defer src="/client/{n}"></script>' for n in
-                        ('social-v8-api.js','drawing-board.js','drawing-party.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.js'))
+                        ('social-v8-api.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.js'))
     includes += ''.join(f'<script defer src="/client/{name}"></script>' for name in TOOL_SCRIPTS)
-    styles = ''.join(f'<link rel="stylesheet" href="/client/{name}">' for name in (*TOOL_STYLES,'social-v8.css','social-v8-garden.css','social-tools.css','drawing-party.css'))
+    styles = ''.join(f'<link rel="stylesheet" href="/client/{name}">' for name in (*TOOL_STYLES,'social-v8.css','social-v8-garden.css','social-tools.css'))
     if mobile:
         includes += '<script defer src="/windows/workspace-nav.js"></script><script defer src="/windows/team-share.js"></script>'
         text = text.replace('<link rel="manifest" href="/mobile/app.webmanifest">','<link rel="icon" href="/mobile/icon.png">')
@@ -271,7 +271,7 @@ def build(out):
         files["windows/" + name] = (ROOT / "desktop" / name).read_bytes()
     files["index.html"] = b'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/mobile/">'
     for name in ("business-scope.js", "garden.js", "garden.css", "toolbox-cards.css", "responsive-text.css", "typography.css",
-                 'social-v8.js','social-v8-api.js','drawing-board.js','drawing-party.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.css','social-v8-garden.css','social-tools.css','drawing-party.css',*SOCIAL_ART,*(f'draw-{kind}.webp' for kind in ('header','title','timed','relay','bluff','icon','corner')),
+                 'social-v8.js','social-v8-api.js','drawing-board.js','drawing-scenes.js','drawing-party.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.css','social-v8-garden.css','social-tools.css','drawing-party.css','draw-scene-symbols.webp',*(f'draw-frame-{mode}.webp' for mode in ('timed','relay','bluff')),*SOCIAL_ART,*(f'draw-{kind}.webp' for kind in ('header','title','timed','relay','bluff','icon','corner')),
                  *TOOL_SCRIPTS, *TOOL_STYLES, *TOOL_IMAGES):
         files["client/" + name] = (ROOT / "client" / name).read_bytes()
     for name in ("social-gomoku-bot.js", "social-runner.js", "runner-art.js", "runner.css", "runner-tile.webp"):

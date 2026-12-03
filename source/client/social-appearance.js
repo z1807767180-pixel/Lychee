@@ -8,11 +8,11 @@
   const face=n=>'/mobile/face-'+n+'.webp';
   function fallback(id){let n=0;for(const c of String(id))n=(n*31+c.charCodeAt(0))>>>0;return face(n%16);}
   function make(shell,account){
-    let home,room,scope,skin='',wall=null;
+    let home,room,scope,skin='',wall=null,membersById=new Map();
     const palettes=new Map(),loading=new Set();
     function read(name){
       if(!home)return null;
-      const slot=room?.members?.find(m=>m.id===account)?.slot;
+      const slot=membersById.get(account)?.slot;
       const personal=localStorage.getItem(field(account,home.accountToolsGardenId,1,name));
       if(personal!==null)return personal;
       const legacy=slot?localStorage.getItem(field(account,scope,slot,name)):null;
@@ -20,6 +20,7 @@
       return legacy;
     }
     function apply(latest,group,chat){
+      if(room?.members!==group?.members)membersById=new Map((group?.members||[]).map(m=>[m.id,m]));
       home=latest;room=group;scope=group?.group?.id;
       const number=Math.max(0,Math.min(3,parseInt(read('theme'),10)||0));
       skin=skins[number];shell.dataset.skin=skin;shell.dataset.chat=String(chat);
@@ -34,7 +35,7 @@
     }
     function path(id){
       const mine=id===account&&palettes.get(home?.accountToolsGardenId)?.icons[1];
-      const member=room?.members?.find(m=>m.id===id),groupIcon=member&&palettes.get(scope)?.icons[member.slot];
+      const member=membersById.get(id),groupIcon=member&&palettes.get(scope)?.icons[member.slot];
       return mine||groupIcon||fallback(id);
     }
     function avatar(person){const id=person.authorId||person.id||person.name||'荔';const im=document.createElement('img');im.className='s8-photo s8-person';im.alt='';im.dataset.person=id;im.src=person.avatarUrl||path(id);if(person.avatarUrl)im.dataset.published='true';return im;}
