@@ -1,0 +1,186 @@
+{
+  "version": "8.2.2",
+  "origin": "https://lychee-link-check.onrender.com",
+  "verifiedAt": "2026-12-03T14:55:38.383Z",
+  "deploymentCommit": "c2b49dbf272c4e4edcacd60b24181982582bf150",
+  "nativeUpdateVersions": {
+    "windows": "8.2.1",
+    "android": "8.2.1"
+  },
+  "publicFiles": [
+    {
+      "path": "/mobile/",
+      "status": 200,
+      "bytes": 5476,
+      "sha256": "8e5abb5a4638e1e0cd342be07163bd1442e004d38780869c70c5a5712aaa9023",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "status": 200,
+      "bytes": 6,
+      "sha256": "166fdc98da72f65c69e5dcbb852ba63f5569c2fa29b2a712813828499647ba7c",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/phone.js",
+      "status": 200,
+      "bytes": 381131,
+      "sha256": "b3a3e1c3edfae7433f6b8b72ab66dcb46c83c1f1b81482ad64ee76aaa19690b8",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/social-v8.js",
+      "status": 200,
+      "bytes": 33182,
+      "sha256": "debaebbc761a48e7e2e197c8a663f97dbc16375337bcaecc254a7dc5e19f7a27",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/social-v8-garden.js",
+      "status": 200,
+      "bytes": 8134,
+      "sha256": "28f9165fac17f23a70b6fd3ee6a6c195d58fd7318562b9c7d4a58a17d3909758",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/drawing-board.js",
+      "status": 200,
+      "bytes": 3101,
+      "sha256": "899e2e50951e221b1efaf0197088acfb85c84e9c6be31a04ac235286752d5893",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/drawing-party.js",
+      "status": 200,
+      "bytes": 13667,
+      "sha256": "87135f7f527b168ca3697fc058f0da1f74f723c86965278ad6e60444369982fc",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/drawing-party.css",
+      "status": 200,
+      "bytes": 4601,
+      "sha256": "68102de393cc90eaf73df1154225301906fc2b85488df49dbe9a5fecbce44a55",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-header.webp",
+      "status": 200,
+      "bytes": 34450,
+      "sha256": "6a63a32b6ebbce5bf0c923b14c6b19b60a3bbba737d09748c0440c90c14e8c41",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-title.webp",
+      "status": 200,
+      "bytes": 45696,
+      "sha256": "cd04961afd24bb5b18b516aa236d71cf6f0212da9b184803d7cb276fb5930644",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-timed.webp",
+      "status": 200,
+      "bytes": 77728,
+      "sha256": "c1a6f53ca572d0b7a768cd20508624834a7cba9c2aa4d16365c3b2ffbc091832",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-relay.webp",
+      "status": 200,
+      "bytes": 75970,
+      "sha256": "4878ecce94cb675da6ff2f1f2038323aee4e412c85743a86ca80da719eb1cb86",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-bluff.webp",
+      "status": 200,
+      "bytes": 107676,
+      "sha256": "78e806011f351c94ee2f951c0abccc43f474f562a5662d3cdbd3c7174faa8c42",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-icon.webp",
+      "status": 200,
+      "bytes": 10120,
+      "sha256": "9b608b6b8344f2ba2c9de68531270414e4ce640ea78c48b90fa2cc75d22904e1",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.2/client/draw-corner.webp",
+      "status": 200,
+      "bytes": 29510,
+      "sha256": "4a7115f079e153ea77f906b3c04c4f414c5abdc0796fcc7af7301ef416d51d3e",
+      "matches": "exact bytes"
+    },
+    {
+      "path": "/windows-update/stable.json",
+      "status": 200,
+      "bytes": 400,
+      "sha256": "f54959e6705159ec104c2bf98f4c0c950692f976307b3cc8ab928b8aff20811e",
+      "matches": "exact UTF-8 with normalized line endings"
+    },
+    {
+      "path": "/android-update/current.json",
+      "status": 200,
+      "bytes": 236,
+      "sha256": "c2e2b2a512ed98888b9698d096c30e4378f8432bb9cf599b8ad1648c6b5d4486",
+      "matches": "exact UTF-8 with normalized line endings"
+    }
+  ],
+  "links": [
+    {
+      "url": "https://lychee-link-check.onrender.com/mobile/?drawing=garden",
+      "status": 200
+    },
+    {
+      "url": "https://lychee-link-check.onrender.com/mobile/?drawing=games",
+      "status": 200
+    }
+  ],
+  "capabilitiesStatus": 200,
+  "unauthenticated": [
+    {
+      "path": "/api/v8/social?view=drawFeed",
+      "status": 401
+    },
+    {
+      "path": "/api/v8/social?view=drawLobby&mode=timed",
+      "status": 401
+    },
+    {
+      "path": "/api/v8/social?view=drawRoom",
+      "status": 401
+    }
+  ],
+  "isolatedUpgrade": {
+    "androidBrowserVisible": true,
+    "androidShellHidden": true,
+    "lateShellMarkerRestoresNavigation": true,
+    "windowsShellGate": true,
+    "from": "8.2.1",
+    "to": "8.2.2",
+    "existingSession": true,
+    "oldContacts": true,
+    "oldChat": true,
+    "unrelatedAccountCannotRead": true,
+    "newMobileNoticeOnly": true,
+    "feedDeepLinkAfterNotice": true,
+    "gameDeepLinkAfterLogin": true,
+    "realBrowserFriendGuess": true,
+    "realBrowserRoomCreate": true
+  },
+  "storageValidation": [
+    "SQLite",
+    "local HTTP Turso protocol fixture"
+  ],
+  "scope": "公开站点核对了入口、静态资源、服务能力和未登录访问边界。已登录功能用本机已有账号、既有好友和原会话的升级用例验过。真实生产账号间的绘画、猜画与手机手感由负责人体验。",
+  "render": {
+    "service": "srv-dc1pkcafngtc738a6leg",
+    "id": "dep-dc8o4lafngtc739kqsug",
+    "commit": "c2b49dbf272c4e4edcacd60b24181982582bf150",
+    "status": "live",
+    "finishedAt": "2026-12-03T14:55:23.772311Z"
+  },
+  "androidEmbeddedNotice": "安卓壳沿用托管网页公告流，可能看到 V8.2.2 更新说明；游戏菜单及深链在壳内关闭。"
+}

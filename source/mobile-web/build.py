@@ -23,7 +23,7 @@ SHARED = re.compile(rb"""(?<=[("'\x60])/((?:client|launch|scenes)/|windows/(?:te
 SERVER_MODULES = (
     "soup-categories", "index", "accounts", "turso-accounts", "domains", "ai-quota", "diet-store", "diet-vision", "diet-vision-result",
     "notification-source", "notify-push", "notify-push-transport", "notices", "quiz-game", "quiz-rounds",
-    "social", "social-store", "social-history", "social-play",
+    "social", "social-store", "social-history", "social-play", "drawing-game", "drawing-social",
 )
 
 
@@ -40,6 +40,9 @@ def build(out):
     for name, data in files.items():
         data = include_wheel_art(name, data)
         if name == "mobile/index.html":
+            if data.count(b'<body ') != 1:
+                raise ValueError('Expected the mobile workspace body')
+            data = data.replace(b'<body ', b'<body data-drawing-party="enabled" ', 1)
             data = data.replace(shared_version, version.encode())
             marker = b'<link rel="apple-touch-icon"'
             if data.count(marker) != 1:
