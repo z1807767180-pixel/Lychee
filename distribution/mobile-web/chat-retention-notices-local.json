@@ -1,0 +1,48 @@
+{
+  "windowsSettings": {
+    "latest": "windows-8.2.8",
+    "archives": 19,
+    "preservedAfterRead": true
+  },
+  "sizes": [
+    {
+      "w": 390,
+      "h": 844,
+      "height": 270.078125,
+      "fullRows": 7,
+      "scrolling": true
+    },
+    {
+      "w": 984,
+      "h": 698,
+      "height": 223.359375,
+      "fullRows": 5,
+      "scrolling": true
+    },
+    {
+      "w": 320,
+      "h": 620,
+      "height": 179.796875,
+      "fullRows": 4,
+      "scrolling": true
+    }
+  ],
+  "browser": "本机 Windows Edge，隔离账号和 SQLite 服务；桌面与手机均为浏览器视口",
+  "notices": {
+    "shownOnHome": 4,
+    "relaunchAfterRead": "首页不再重复弹出",
+    "openedFromSettings": 19,
+    "latestRead": true
+  },
+  "retention": {
+    "periodHours": 72,
+    "anchor": "2026-12-04T00:00:00+08:00",
+    "isolatedDrivers": [
+      "SQLite",
+      "本机 Turso HTTP 协议夹具"
+    ],
+    "test": "source/test/chat-retention.test.mjs",
+    "outcome": "边界前一毫秒消息清空；边界时的消息保留；跨周期重启补清；镜像、照片、撤回和引用清理；好友、作画和海龟汤问答保留"
+  },
+  "released": false
+}

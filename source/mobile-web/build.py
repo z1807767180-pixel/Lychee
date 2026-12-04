@@ -23,7 +23,7 @@ SHARED = re.compile(rb"""(?<=[("'\x60])/((?:client|launch|scenes)/|windows/(?:te
 SERVER_MODULES = (
     "soup-categories", "index", "accounts", "turso-accounts", "domains", "ai-quota", "diet-store", "diet-vision", "diet-vision-result",
     "notification-source", "notify-push", "notify-push-transport", "notices", "quiz-game", "quiz-rounds",
-    "social", "social-wake", "circle-quiz-invitation", "social-store", "social-history", "social-play", "drawing-game", "drawing-words", "drawing-social",
+    "social", "chat-retention", "social-wake", "circle-quiz-invitation", "social-store", "social-history", "social-play", "drawing-game", "drawing-words", "drawing-social",
 )
 
 

@@ -68,7 +68,11 @@ async function accountRequest(accounts,domains,url,request,ctx){
   const audience=url.searchParams.get('client');
   const state=await response.json();
   state.notices=state.notices.filter(n=>{
-    if(n.id.startsWith('windows-'))return audience===n.id;
+    if(n.id.startsWith('windows-')){
+      if(!audience?.startsWith('windows-'))return false;
+      if(url.searchParams.get('history')!=='1')return audience===n.id;
+      return notices.findIndex(item=>item.id===n.id)>=Math.max(0,notices.findIndex(item=>item.id===audience));
+    }
     return !mobileNoticeIds.has(n.id) || audience==='mobile-web';
   });
   return Response.json(state,{status:response.status,headers:response.headers});
@@ -124,7 +128,7 @@ function originalChat(domains,push){
     const copy=row.body.length<=200?row.body:row.body.slice(0,198)+'…';
     const response=await domains.handle(new Request(new URL('/api/camp',origin),{method:'POST',
       headers:{origin,'content-type':'application/json'},body:JSON.stringify({type:'note',key:row.id,
-        name:session.username,avatar:0,body:copy,...(row.picture?{picture:row.picture}:{})})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
+        name:session.username,avatar:0,body:copy,mirrorCreated:row.created,...(row.picture?{picture:row.picture}:{})})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
     if(!response.ok)throw Error('Original group channel unavailable');
     void push.signal(gardenId);
   };
@@ -180,6 +184,7 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
     if(path==='/api/v640/account'||path==='/api/v640/workspace')
       url.pathname=path.replace('/api/v640/','/api/');
     if(url.pathname==='/api/account'||url.pathname==='/api/workspace')return accountRequest(accounts,domains,url,request,ctx);
+    if(path.startsWith('/g/')||business.has(path)||path==='/api/v8/social')await stores.social.ensureRetention();
     if(path==='/api/v8/social'){
       const session=await accounts.resolveSession(request);
       return session?stores.social.handle(request,session):deny(401,'请先登录');

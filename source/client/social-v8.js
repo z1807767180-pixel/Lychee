@@ -76,20 +76,24 @@
       if(chatWatch)chatWatch.controller.abort();
       chatWatch=null;
     }
+    function olderChat(data,watch){
+      if((data.cycle||0)!==(watch.cycle||0))return (data.cycle||0)<(watch.cycle||0);
+      return data.through<watch.through||(data.revision||0)<watch.revision;
+    }
     function watchChat(view,params,details){
       if(document.hidden||!window.AbortController)return;
-      if(chatWatch){chatWatch.through=Math.max(chatWatch.through,details.through||0);chatWatch.revision=Math.max(chatWatch.revision,details.revision||0);return;}
-      const watch={through:details.through||0,revision:details.revision||0,controller:new AbortController()};
+      if(chatWatch){if(!olderChat(details,chatWatch))Object.assign(chatWatch,{cycle:details.cycle||0,through:details.through||0,revision:details.revision||0});return;}
+      const watch={cycle:details.cycle||0,through:details.through||0,revision:details.revision||0,controller:new AbortController()};
       chatWatch=watch;
       const current=()=>chatWatch===watch&&shell.isConnected&&!document.hidden&&route.view===view&&route.params.id===params.id;
       (async()=>{
         while(current()){
           const cursor=watch.through;
           try{
-            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor,revision:watch.revision},watch.controller.signal);
+            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor,revision:watch.revision,cycle:watch.cycle},watch.controller.signal);
             if(!current())break;
-            if(next.unchanged||next.through<watch.through||next.through===watch.through&&(next.revision||0)<=watch.revision)continue;
-            watch.through=next.through;watch.revision=next.revision||0;activeData=next;
+            if(next.unchanged||olderChat(next,watch)||next.cycle===watch.cycle&&next.through===watch.through&&next.revision===watch.revision)continue;
+            watch.cycle=next.cycle||0;watch.through=next.through;watch.revision=next.revision||0;activeData=next;
             appearance.apply(home,view==='group'?next:null,true);
             drawScreen(view,params,next,true,false);
           }catch(error){
@@ -213,7 +217,7 @@
       if(!chat)return JSON.stringify([view,params,home,details]);
       const {group,members,friend,pin,messages}=details;
       const friends=group?home.friends.map(({id,name,avatarUrl})=>[id,name,avatarUrl]):null;
-      return JSON.stringify([view,params.id,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
+      return JSON.stringify([view,params.id,details.cycle,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
     }
     function drawScreen(view,params,details,chat,force){
       const signature=screenSignature(view,params,details,chat);
@@ -243,7 +247,7 @@
         const details=!force&&['notices','groupEdit','groupArt'].includes(view)?activeData:await loadData(view,params);
         if(!current())return;
         // Chat details have already passed the server's membership check. Let people read or type while the unread counters catch up.
-        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
+        if(chat&&chatWatch&&olderChat(details,chatWatch))return;
         if(home&&(navigation||chat)){
           appearance.apply(home,details?.group?details:null,chat);drawNav();
           drawScreen(view,params,details,chat,navigation);painted=true;
@@ -258,8 +262,16 @@
           const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
           if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
         }
+        if(home&&latest.chatCycle>home.chatCycle){
+          for(const draft of drafts.values()){
+            draft.recalledText?.clear();draft.quote=null;
+            for(const item of draft.outbox||[]){item.quoteLabel='';item.replyTo=null;}
+          }
+          document.querySelector('.s8-image-preview .chat-photo-close')?.click();
+          notice('');
+        }
         if(home&&!force)showIncoming(latest);
-        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
+        if(chat&&chatWatch&&olderChat(details,chatWatch))return;
         home=latest;watchInvitations();activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
         if(!force&&(quick.isOpen()||editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);

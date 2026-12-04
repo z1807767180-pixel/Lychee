@@ -1,5 +1,7 @@
 # 荔枝当前进展
 
+**聊天与公告 · 随《荔枝小画家》合发。** 源码候选基于 8.2.8 服务修复和快捷回复。画室消息列表在 390×844、984×698、320×620 三种视口分别完整显示 7、5、4 条单行消息。Windows 公告实测首次四条、已读不再弹、设置可回看现有 19 条。统一三天边界、离线跨期补清与保留游戏内容已在隔离 SQLite 及 Turso 协议夹具验证。仅本地，待与《荔枝小画家》合发。[核验摘要](../../distribution/mobile-web/chat-retention-notices-local.json) · [清理边界测试](../../source/test/chat-retention.test.mjs)
+
 **一起玩 · 人机五子棋平衡。** 已在手机尺寸 WebKit 验证应手和触控，官网已提供五档。Mayn 转述玩家觉得标准档略简单，整体平衡仍待更多对局判断。[网页发布回执](../../distribution/mobile-web/verified-8.1.10.json)
 
 **手机网页 · 工具与问答试用。** 推荐卡、树院和番茄钟的修正已在手机尺寸 WebKit 验过，待本人手机试用。[网页发布回执](../../distribution/mobile-web/verified-8.1.9.json)

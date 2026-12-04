@@ -137,6 +137,11 @@
     titleNode.replaceChildren(titleButton,h('small',group?'群聊':'私聊','s8-room-meta'));
     const log=h('section',null,'s8-log');log.setAttribute('aria-label','聊天记录');
     const draft=drafts.get(key)||{text:'',picture:'',quote:null,mentions:[],outbox:[],sending:false};
+    if(draft.cycle!==data.cycle){
+      draft.recalledText?.clear();draft.quote=null;
+      for(const item of draft.outbox){item.quoteLabel='';item.replyTo=null;}
+      draft.cycle=data.cycle;
+    }
     drafts.set(key,draft);
     async function scoped(body){const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'操作失败，请重试');}}
     function redrawDraft(){

@@ -55,6 +55,10 @@ def build(out,qa_version=None,qa_instance=None,client_dir=None):
         run(sys.executable,ROOT/'build.py')
         client_dir=ROOT/'public'
     version=qa_version or WINDOWS_VERSION
+    if not qa_version:
+        catalog=(ROOT/'server/notices.mjs').read_text(encoding='utf8')
+        if f"id:'windows-{version}'" not in catalog:
+            raise ValueError(f'Add the Windows {version} announcement to server/notices.mjs before building')
     receipt=json.loads((client_dir.parent/(client_dir.name+'-build.json')).read_text('utf8'))
     actual={file.relative_to(client_dir).as_posix() for file in client_dir.rglob('*') if file.is_file()}
     if actual!=set(receipt['files']) or any(hashlib.sha256((client_dir/name).read_bytes()).hexdigest()!=digest for name,digest in receipt['files'].items()):

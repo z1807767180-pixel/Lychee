@@ -128,3 +128,6 @@ html .garden-app .ga-circle-entry .ga-photo .circle-banner {display:block;width:
 }
 
 .ga-roster{list-style:none;padding:0;margin:12px 0}.ga-roster li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #dfd9c9}.ga-roster small{color:#625f52}
+
+.garden-access .ga-release-line{margin:7px 0;line-height:1.3;overflow-wrap:anywhere}
+.garden-access .ga-release-line small{font-size:.85em}

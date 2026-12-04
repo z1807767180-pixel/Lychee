@@ -54,8 +54,6 @@ def workspace_gate(text):
     if text.count(path) != 2:
         raise ValueError("Mobile workspace requests changed")
     text = text.replace(path, "'/api/v640/workspace?client=mobile-web'")
-    text = replace(text, "state.notices.filter(n => !n.read)",
-                   "state.notices.filter(n => !n.read && n.id === 'mobile-web-'+document.body.dataset.clientBuild)")
     return replace(text, "    if(!required)actions(box,", """    if(!required){
       const known=new Set(state.notices.map(n=>n.id));
       for(const r of window.LycheePhoneReleases || []){

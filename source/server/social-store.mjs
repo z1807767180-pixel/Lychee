@@ -62,7 +62,9 @@ export async function socialStore({client,dataDir}){
     return {async transaction(write,work){
       const tx=await client.transaction(write?'write':'read');
       try{
-        const result=await work(write?queries((sql,args)=>tx.execute({sql,args})):readQueries(tx));
+        const q=write?queries((sql,args)=>tx.execute({sql,args})):readQueries(tx);
+        if(write)q.batch=statements=>tx.batch(statements);
+        const result=await work(q);
         await tx.commit();
         return result;
       }catch(error){try{await tx.rollback();}catch{}throw error;}finally{tx.close();}

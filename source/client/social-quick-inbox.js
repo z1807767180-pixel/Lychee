@@ -74,7 +74,9 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, opened) {
     void receive(r);
   }
   function paint(r,data){
-    if(room!==r||data.through<r.through||data.through===r.through&&(data.revision||0)<r.revision)return;
+    if(room!==r||(data.cycle||0)<(r.cycle||0))return;
+    if(data.cycle===r.cycle&&(data.through<r.through||data.through===r.through&&(data.revision||0)<r.revision))return;
+    r.cycle=data.cycle||0;
     const follow=r.through<0||content.scrollHeight-content.scrollTop-content.clientHeight<44;
     r.through=data.through||0;r.revision=data.revision||0;
     content.replaceChildren(...data.messages.map(m=>{
@@ -103,7 +105,7 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, opened) {
     while(room===r&&panel.isConnected){
       try{
         const data=r.through<0?await api.read(r.kind,{id:r.id},signal):
-          await api.read('chatChanges',{kind:r.kind,id:r.id,through:r.through,revision:r.revision},signal);
+          await api.read('chatChanges',{kind:r.kind,id:r.id,through:r.through,revision:r.revision,cycle:r.cycle},signal);
         if(room!==r||!panel.isConnected)return;
         if(!data.unchanged)paint(r,data);
         if(status.textContent==='正在读取…'||status.textContent==='正在重新连接…')status.textContent='';
