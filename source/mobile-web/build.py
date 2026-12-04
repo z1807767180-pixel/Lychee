@@ -35,7 +35,7 @@ def build(out):
     with tempfile.TemporaryDirectory() as tmp:
         files = pack_checkout(Path(tmp) / "mobile.zip")
     files["client/social-tools-runtime.js"] = direct_runtime(files)
-    mobile_painter(files)
+    mobile_painter(files, android=True)
     shared_version = files["mobile/version.txt"].strip()
     rows = releases()
     version = rows[0]["version"]
