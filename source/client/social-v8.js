@@ -69,7 +69,7 @@
     let nativeActive=false,refreshing=false,disposeTool=null;
     const foreground=()=>!document.hidden&&(!bridge||nativeActive);
     const calling=fn=>async(...args)=>{try{return await fn(...args);}catch(error){if(error.status===401){location.reload();return;}notice(error.message||'暂时无法连接，请重试。');}};
-    function notice(msg){alert.textContent=msg||'';}
+    function notice(msg){alert.textContent=msg||'';delete alert.dataset.quickRoom;}
     async function mutate(action,fields){return api.write(action,fields);}
     let chatWatch=null;
     function stopChatWatch(){
@@ -145,7 +145,7 @@
     });
     function go(view,params={},replace=false){
       if(!drawingEnabled()&&view.startsWith('draw'))return;
-      stopChatWatch();markAndroid();
+      quick.close();stopChatWatch();markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
       shell.querySelector('.s8-menu-scrim')?.remove();
@@ -170,6 +170,7 @@
       return 'home';
     }
     function drawNav(){
+      quick.update(home);
       const u=home?.unread||{};
       const state=[section(),u.garden,u.groups,u.private].join('/');if(state===navState)return;navState=state;
       nav.replaceChildren(...tabs.map(([view,name,icon])=>{
@@ -183,7 +184,7 @@
     function header(title,action){
       bar.replaceChildren();
       if(!tabs.some(t=>t[0]===route.view))bar.append(btn('‹ 返回',back,'s8-back'));
-      bar.append(h('h1',title));if(action)bar.append(action);
+      bar.append(h('h1',title),quick.trigger);if(action)bar.append(action);
     }
     async function loadData(view,params){
       if(['group','members','groupEdit','groupArt','groupMembers','inviteGroup','groupPhotos'].includes(view))return api.read('group',{id:params.id});
@@ -204,6 +205,9 @@
     }
     const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
+    const quick=window.LycheeQuickInbox(ui,shell,mark,foreground,(kind,id)=>{
+      if(alert.dataset.quickRoom===kind+':'+id)notice('');
+    });
     function screenSignature(view,params,details,chat){
       if(view.startsWith('draw')||view==='tools'||view==='chatGames')return view;
       if(!chat)return JSON.stringify([view,params,home,details]);
@@ -257,7 +261,7 @@
         if(home&&!force)showIncoming(latest);
         if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
         home=latest;watchInvitations();activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
-        if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
+        if(!force&&(quick.isOpen()||editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
         if(!current())return;
@@ -285,6 +289,7 @@
     function input(type,limit,value=''){const i=h('input');i.type=type;i.value=value;if(limit)i.maxLength=limit;return i;}
     function circleQuizCard(invite){return {kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:invite.gardenId,match:invite.id}};}
     function incoming(latest){
+      let quickRoom;
       const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==home.groups.find(old=>old.id===g.id)?.quizInvite?.id);
       if(circle){
         alert.replaceChildren(h('span',circle.quizInvite.hostName+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
@@ -299,10 +304,11 @@
         return;
       }
       let title,open;
-      if(group&&!(route.view==='group'&&route.params.id===group.id)){title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>go('group',{id:group.id});}
-      else if(friend&&!(route.view==='dm'&&route.params.id===friend.id)){title=friend.name+' 发来新消息';open=()=>go('dm',{id:friend.id});}
+      if(group&&!(route.view==='group'&&route.params.id===group.id)&&!quick.active('group',group.id)){quickRoom='group:'+group.id;title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>quick.open('group',group.id);}
+      else if(friend&&!(route.view==='dm'&&route.params.id===friend.id)&&!quick.active('dm',friend.id)){quickRoom='dm:'+friend.id;title=friend.name+' 发来新消息';open=()=>quick.open('dm',friend.id);}
       else if(latest.unread.garden>home.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
       if(!open)return;
+      alert.dataset.quickRoom=quickRoom||'';
       alert.replaceChildren(btn(title+'　查看',open),btn('关闭',()=>notice('')));
     }
     function homeView(){
@@ -605,6 +611,7 @@
         if(performance.now()-lastEdgeBack<250){lastEdgeBack=-Infinity;return true;}
       }
       if(!androidShell()||!shell.isConnected)return false;
+      if(quick.close())return true;
       const picker=shell.querySelector('dialog.pg-invite-picker[open]');if(picker){picker.close();return true;}
       if(window.LycheeSocialChat.closePhoto())return true;
       const menu=shell.querySelector('.s8-menu-scrim');
