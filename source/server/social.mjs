@@ -111,6 +111,19 @@ async function inviteRevision(q,account){
 async function bumpInvite(q,account){
   await q.run('INSERT INTO mc_invite_revision VALUES(?,1) ON CONFLICT(account) DO UPDATE SET revision=revision+1',account);
 }
+async function messageRevision(q,account){
+  const row=await q.first(`SELECT COALESCE((SELECT revision FROM mc_message_revision WHERE account=?),0)
+    +COALESCE((SELECT revision FROM mc_invite_revision WHERE account=?),0) AS revision`,account,account);
+  return row.revision;
+}
+async function bumpMessages(q,me,groupId,friendId){
+  await q.run(`INSERT INTO mc_message_revision(account,revision)
+    SELECT recipient,1 FROM (
+      SELECT account AS recipient FROM mc_members WHERE garden=?
+      UNION SELECT ? WHERE ? IS NOT NULL
+    ) WHERE recipient<>? ON CONFLICT(account) DO UPDATE SET revision=revision+1`,
+    groupId??null,friendId??null,friendId??null,me);
+}
 async function recallRevision(q,topic){
   return (await q.first('SELECT revision FROM mc_chat_recall_revision WHERE topic=?',topic))?.revision||0;
 }
@@ -215,19 +228,19 @@ async function get(q,session,params,history){
     return {code:saved?.code||null};
   }
   if(view==='home'){
-    const [groupRows,friends,requests,goals,originalGoals,plant,feedState,questionState,cycle,invites]=await Promise.all([
+    const [groupRows,friends,requests,goals,originalGoals,plant,feedState,questionState,cycle,invites,inboxRevision]=await Promise.all([
       q.all(groupSelect+' ORDER BY g.name,g.id',me),
       q.all(friendsCte+"SELECT a.id,a.username AS name,(SELECT COUNT(*) FROM mc_v8_entries e WHERE e.kind='dm' AND e.author=a.id AND e.scope=MIN(a.id,me)||':'||MAX(a.id,me) AND e.seq>COALESCE((SELECT through FROM mc_v8_reads r WHERE r.account=me AND r.scope='dm:'||a.id),0)) AS unread FROM peers JOIN mc_accounts a ON a.id=peers.id,viewer ORDER BY a.username",me),
       q.all("SELECT a.id,a.username AS name,CASE WHEN f.sender=? THEN 'outgoing' ELSE 'incoming' END AS direction FROM mc_v8_friends f JOIN mc_accounts a ON a.id=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END WHERE f.accepted=0 AND (f.lo=? OR f.hi=?) ORDER BY a.username",me,me,me,me),
       q.all("SELECT id,title,body,due,created,'account' AS source FROM mc_v8_goals WHERE account=?",me),
       history.goals(q,me),tree(q,me),feedInfo(q,me,'feed'),feedInfo(q,me,'questions'),
-      q.first('SELECT boundary FROM mc_chat_cycle WHERE id=1'),inviteRevision(q,me)]);
+      q.first('SELECT boundary FROM mc_chat_cycle WHERE id=1'),inviteRevision(q,me),messageRevision(q,me)]);
     const groups=groupRows.map(g=>groupFields(g,me));
     await attachCircleInvitations(q,me,groups);
     const self={id:me,name:session.username};
     const [plans]=await Promise.all([planList(q,me,groups,goals,originalGoals,history),addPreviews(q,me,groups,friends,history),stylePeople(q,history,me,[self,...friends,...requests])]);
     const feed=feedState.unread,questions=questionState.unread;
-    return {me:self,chatCycle:cycle.boundary,inviteRevision:invites,accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
+    return {me:self,chatCycle:cycle.boundary,inviteRevision:invites,messageRevision:inboxRevision,accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
       unread:{feed,questions,garden:feed+questions,groups:groups.reduce((n,g)=>n+g.unread,0),private:friends.reduce((n,f)=>n+f.unread,0)}};
   }
   if(view==='group'){
@@ -556,12 +569,13 @@ export async function createSocial(options){
       const params=new URL(request.url).searchParams;
       if(params.get('accountId')!==session.accountId)reject(403,'账号已切换，请重新打开');
       const view=params.get('view');
-      if(request.method==='GET'&&view==='inviteChanges'){
+      if(request.method==='GET'&&['inviteChanges','messageChanges'].includes(view)){
+        const message=view==='messageChanges';
         const me=session.accountId,after=Number(params.get('after'));
-        if(!Number.isSafeInteger(after)||after<0)reject(400,'邀请位置无效');
+        if(!Number.isSafeInteger(after)||after<0)reject(400,'消息位置无效');
         const wait=wake.watch('invite:'+me,request.signal);
         try{
-          const current=()=>store.transaction(false,q=>inviteRevision(q,me));
+          const current=()=>store.transaction(false,q=>message?messageRevision(q,me):inviteRevision(q,me));
           let revision=await current();
           if(revision===after&&!request.signal.aborted){await wait.promise;if(!request.signal.aborted)revision=await current();}
           return json({revision});
@@ -574,7 +588,9 @@ export async function createSocial(options){
         const current=()=>store.transaction(false,async q=>{
           if(kind==='group')await group(q,me,id);else await friend(q,me,id);
           const last=await q.first('SELECT MAX(seq) AS seq,(SELECT boundary FROM mc_chat_cycle WHERE id=1) AS cycle FROM mc_v8_entries WHERE kind=? AND scope=?',kind,scope);
-          if((!params.has('cycle')||Number(params.get('cycle'))===last.cycle)&&(last.seq||0)<=through&&(!params.has('revision')||Number(params.get('revision'))===await recallRevision(q,kind+':'+scope)))return null;
+          if((!params.has('cycle')||Number(params.get('cycle'))===last.cycle)&&(last.seq||0)<=through&&
+            (!params.has('revision')||Number(params.get('revision'))===await recallRevision(q,kind+':'+scope))&&
+            (kind!=='group'||!params.has('legacyThrough')||params.get('legacyThrough')===legacyCursor(await history.chat(q,id,me))))return null;
           return get(q,session,new URLSearchParams({view:kind,id}),history);
         });
         const waiting=wake.watch(kind+':'+scope,request.signal);
@@ -636,11 +652,17 @@ export async function createSocial(options){
       const p=await request.json().catch(()=>null);
       if(!p||typeof p!=='object'||Array.isArray(p))reject(400,'请求内容无效');
       const invitation=p.action==='drawInvite'||p.action==='playInvite';
-      const result=await store.transaction(true,async q=>{
+      const committed=await store.transaction(true,async q=>{
         const changed=await change(q,session,p,history);
         if(invitation&&!changed.already)await bumpInvite(q,p.friendId);
-        return changed;
+        const message=p.action==='message'||p.action==='recallDm';
+        if(message)await bumpMessages(q,session.accountId,p.groupId,p.friendId);
+        const recipients=message&&p.groupId?await q.all('SELECT account FROM mc_members WHERE garden=? AND account<>?',p.groupId,session.accountId):[];
+        return {changed,recipients};
       });
+      const {changed:result,recipients}=committed;
+      for(const row of recipients)wake.signal('invite:'+row.account);
+      if(p.action==='message'&&!p.groupId||p.action==='recallDm')wake.signal('invite:'+p.friendId);
       if(invitation&&!result.already)wake.signal('invite:'+p.friendId);
       if(p.action==='message'||p.action==='recallDm'||p.action==='drawInvite'||p.action==='playInvite'){
         const topic=p.groupId?'group:'+p.groupId:'dm:'+pair(session.accountId,p.friendId).join(':');
@@ -660,6 +682,13 @@ export async function createSocial(options){
       console.error('Social service unavailable:',error.name);
       return json({error:'暂时无法同步，请重试。'},503);
     }
+  },async legacyMessage(member){
+    const recipients=await store.transaction(true,async q=>{
+      await bumpMessages(q,member.accountId,member.gardenId);
+      return q.all('SELECT account FROM mc_members WHERE garden=? AND account<>?',member.gardenId,member.accountId);
+    });
+    for(const row of recipients)wake.signal('invite:'+row.account);
+    wake.signal('group:'+member.gardenId);
   },async recall(member,id){
     const parts=typeof id==='string'?id.split('.'):[];
     if(parts.length!==3||parts[1]!==String(member.slot)||!uuid.test(parts[2]))return;

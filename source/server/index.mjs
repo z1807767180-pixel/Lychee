@@ -225,6 +225,8 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
       const response=await domains.handle(normalized,member);
       if(response.ok&&['profile','avatar','portrait'].includes(note?.type))stores.social.invalidateProfile(member.gardenId);
       if(response.ok&&note?.type==='recall')await stores.social.recall(member,note.id);
+      if(response.ok&&!tools&&canonical.pathname==='/api/camp'&&['note','recall'].includes(note?.type))
+        await stores.social.legacyMessage(member);
       if(response.ok&&request.method==='POST'&&!tools)void stores.push.signal(member.gardenId);
       const safe=new Headers(response.headers);safe.set('cache-control','private, no-store');safe.delete('set-cookie');safe.set('x-content-type-options','nosniff');
       return new Response(response.body,{status:response.status,headers:safe});

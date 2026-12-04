@@ -176,6 +176,7 @@
       paintChat();void listenChat();
     }
     function paintRoom(s){
+      ui.gameActive?.(!['waiting','finished','album'].includes(s.phase));
       offset=s.now-Date.now();room=s;updateChat(s);
       const mark=JSON.stringify([s.serial,s.ready,s.correct?.includes(s.me),s.guess,s.fake,s.vote,s.likes,s.member,s.phase==='waiting'?s.players:null]);
       if(mark===signature){
@@ -224,6 +225,7 @@
         if(live&&serial===lastLoad){
           status.textContent=e.message;
           if(route==='drawRoom'&&[403,404,410].includes(e.status)){
+            ui.gameActive?.(false);
             roomUnavailable=true;chatRequest?.abort();clearTimeout(chatTimer);chatBox?.remove();scenes.dispose();clearTimeout(poll);
             content.replaceChildren(label('这份房间邀请已不可用。'),action('回到大厅',()=>nav('drawLobby',{mode})));
           }

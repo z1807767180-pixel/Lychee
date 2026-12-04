@@ -206,9 +206,12 @@ dialog.chat-photo-viewer[open]{position:fixed;inset:0;z-index:2147483647;box-siz
 .s8 .pg-chat-invitation b{font-size:17px}
 .s8 .pg-home-invitation{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#f1f6e9;border-radius:10px}
 .s8 .pg-home-invitation .pg-invite-message{flex:none}
-.s8 .s8-inbox-trigger{position:relative;flex:none;width:40px;height:40px;border:1px solid var(--s8-ink,#634c3e);border-radius:50%;padding:0;background:var(--s8-paper,#fff7e8);color:var(--s8-ink,#59463a);font-size:16px;font-weight:700}
+.s8 .s8-header .s8-inbox-trigger{position:relative;flex:none;width:40px;height:40px;border:1px solid var(--s8-line);border-radius:50%;padding:0;display:grid;place-items:center;background:var(--s8-card);color:var(--s8-ink)}
+.s8 .s8-inbox-trigger svg,.s8 .s8-quick-pick svg{width:22px;height:22px;vertical-align:middle}
 .s8 .s8-inbox-trigger .s8-badge{position:absolute;right:-4px;top:-4px;line-height:1.1}
-.s8 .s8-quick-inbox{position:absolute;z-index:45;inset:62px max(10px,calc((100% - 835px)/2)) auto auto;width:min(354px,calc(100% - 20px));height:min(400px,calc(100% - 78px),calc(100dvh - 78px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #bcaa96;border-radius:16px;background:var(--s8-paper,#fff9ed);color:var(--s8-ink,#443b36);box-shadow:0 7px 22px #3d352736;text-align:left}
+.s8[data-game-active=true] .s8-alert{display:none}
+.s8 .s8-quick-inbox{--s8-quick-edge:max(12px,env(safe-area-inset-bottom));position:absolute;z-index:45;right:max(10px,calc((100% - 835px)/2));bottom:calc(var(--s8-quick-edge) + var(--s8-quick-keyboard,0px));width:min(380px,calc(100% - 20px));height:min(435px,calc(var(--s8-quick-visible-height,100vh) - var(--s8-quick-edge) - 50px));display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--s8-line);border-radius:16px;background:var(--s8-paper);color:var(--s8-ink);box-shadow:0 7px 22px #3d352736;text-align:left}
+@media(max-width:759px){.s8 .s8-quick-inbox{width:calc(100% - 20px)}}
 .s8 .s8-quick-inbox header,.s8 .s8-quick-inbox form{display:flex;align-items:center;gap:8px;flex:none;padding:8px 12px}
 .s8 .s8-quick-inbox header{border-bottom:1px solid #c6b8a8}.s8 .s8-quick-inbox header strong{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .s8 .s8-quick-inbox button{min-height:36px;line-height:1.2;font-size:14px}
@@ -223,3 +226,4 @@ dialog.chat-photo-viewer[open]{position:fixed;inset:0;z-index:2147483647;box-siz
 .s8 .s8-quick-inbox form{border-top:1px solid #c6b8a8}.s8 .s8-quick-inbox textarea{flex:1;min-width:0;resize:none;line-height:1.35;padding:7px 9px;font:inherit}
 .s8 .s8-quick-status{margin:0;padding:0 12px;color:inherit}.s8 .s8-quick-status:empty,.s8 .s8-quick-inbox [hidden],.s8 .s8-inbox-trigger [hidden]{display:none}
 .s8 .s8-quick-inbox header{min-height:48px;height:auto}.s8 .s8-quick-inbox textarea{min-height:36px;height:36px;max-height:80px}
+.s8 .s8-quick-inbox .s8-draft-photo{padding:0 12px 6px;display:flex;gap:8px;align-items:center}
