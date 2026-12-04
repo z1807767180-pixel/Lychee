@@ -9,21 +9,25 @@ FILES = ('painter-judge.py', 'painter-lamp.webp', 'painter-bell.webp', 'painter-
          'painter-fruit.webp', 'painter-shadow.webp')
 
 
-def mobile_painter(files):
+def mobile_painter(files, *, android=False):
     """Include the Painter entrance and assets in the mobile and desktop clients."""
     script = files['client/social-v8.js'].decode('utf8')
-    edits = (
-        ("new Set(['drawModes'", "new Set(['painter','drawModes'"),
-        ("const toolLinks=[[", "const toolLinks=[['painter','荔枝小画家','/client/painter-assets/icon.webp'],["),
-        ("  function mount(root,account,access,initialGroup){", """  function mount(root,account,access,initialGroup){
-    function painterEnabled(){
+    guard = """    const painterEnabled=()=>!window.lycheeAndroidShellVersion&&!window.lycheeShellSettings&&
+      window.Capacitor?.getPlatform?.()!=='android'&&
+      !window.webkit?.messageHandlers?.lycheeAPI;"""
+    if android:
+        guard = """    function painterEnabled(){
       if(window.webkit?.messageHandlers?.lycheeAPI)return false;
       const reported=window.lycheeAndroidShellVersion;
       const shell=reported?/^(\\d{1,2})\\.(\\d{1,2})\\.\\d{1,2}$/.exec(reported):
         /(?:^|\\s)LycheeFriends\\/(\\d{1,2})\\.(\\d{1,2})\\.\\d{1,2}(?:\\s|$)/.exec(navigator.userAgent);
       if(shell)return Number(shell[1])>8||Number(shell[1])===8&&Number(shell[2])>=3;
       return !reported&&!window.lycheeShellSettings&&window.Capacitor?.getPlatform?.()!=='android';
-    }"""),
+    }"""
+    edits = (
+        ("new Set(['drawModes'", "new Set(['painter','drawModes'"),
+        ("const toolLinks=[[", "const toolLinks=[['painter','荔枝小画家','/client/painter-assets/icon.webp'],["),
+        ("  function mount(root,account,access,initialGroup){", "  function mount(root,account,access,initialGroup){\n" + guard),
         ("    function go(view,params={},replace=false){", """    function go(view,params={},replace=false){
       if(view==='painter'&&!painterEnabled())return;
       const painterUrl=new URL(location.href);

@@ -9,12 +9,19 @@ def run(*args):
     subprocess.run([str(a) for a in args],check=True,cwd=ROOT)
 
 def desktop_tools(site):
-    # Use the same feature components with the already prepared desktop chat and journal.
+    # Reuse the shared feature builds without replacing the Windows workspace.
     sys.path.insert(0,str(ROOT))
     sys.path.insert(0,str(ROOT/'mobile-web'))
     from chat_build import direct_runtime
+    from painter_build import mobile_painter
     scripts={p.relative_to(site).as_posix():p.read_bytes() for p in site.rglob('*.js')}
     (site/'client/social-tools-runtime.js').write_bytes(direct_runtime(scripts,windows=True))
+    painter={'client/social-v8.js': scripts['client/social-v8.js']}
+    mobile_painter(painter)
+    for name,data in painter.items():
+        target=site/name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(data)
 
 def friend_package(out,version):
     installer=out/'Lychee.msi'
