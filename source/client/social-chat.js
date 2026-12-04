@@ -212,7 +212,13 @@
         card.append(h('small','一起玩 · 好友邀请'),h('b',invitation.title),window.LycheeSocialTools.inviteButton(ui,invitation,!mine));
         row.append(card);
       }else if(msg.body&&(!msg.imageUrl||msg.body!=='[图片]'))row.append(h('p',msg.body));
-      if(group&&/^【头脑王者】/.test(msg.body||''))row.append(btn('查看对局',()=>ui.legacyGame(id,(msg.body.match(/对局编号：([\da-f-]{36})/i)||[])[1])));
+      if(group&&/^【头脑王者】/.test(msg.body||'')){
+        const match=(msg.body.match(/对局编号：([\da-f-]{36})/i)||[])[1];
+        const thread=ui.home.groups.find(g=>g.id===id);
+        const invited=(thread?.quizInvites||[]).some(invite=>invite.id===match)||thread?.quizInvite?.id===match&&!!match;
+        if(invited)row.append(window.LycheeSocialTools.inviteButton(ui,{kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:id,match}},true,'应战并进入本局'));
+        else if(match)row.append(btn('查看对局',()=>ui.legacyGame(id,match)));
+      }
       row.tabIndex=0;log.append(row);
     }
     main.append(log);

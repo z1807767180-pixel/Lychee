@@ -48,6 +48,8 @@
     return match?{mode:drawingModes[match[1]],id:match[2]}:null;
   }
   function gameCard(body){
+    const old=typeof body==='string'&&/^【圈内约战】头脑王者\n[^\n]*\n圈子：([a-f\d-]{36})\n对局编号：([a-f\d-]{36})$/i.exec(body);
+    if(old)return {kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:old[1],match:old[2]}};
     const draw=drawingInvitation(body);
     if(draw)return {kind:'drawing',title:body.split('】')[1].split('\n')[0],params:draw};
     const play=invitation(body);
@@ -58,7 +60,15 @@
     button.disabled=true;button.setAttribute('aria-busy','true');
     try{
       const p=card.params;
-      if(card.kind==='drawing'){
+      if(card.kind==='circleQuiz'){
+        const query=new URLSearchParams({accountId:ui.home.me.id,gardenId:p.gardenId,id:p.match});
+        const response=await fetch('/api/v7/quiz?'+query,{credentials:'same-origin',cache:'no-store',
+          ...(received?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'accept',id:p.match})}:{})});
+        const game=await response.json().catch(()=>({}));
+        if(!response.ok)throw Error(game.error||'暂时无法进入圈内对局');
+        if(!['active','pending'].includes(game.status))throw Error('这场圈内约战已经结束。');
+        await ui.legacyGame(p.gardenId,p.match);
+      }else if(card.kind==='drawing'){
         if(!ui.drawingEnabled)throw Error('当前客户端暂不能打开画室。');
         if(received)await ui.api.write('drawJoin',{id:p.id});
         await ui.go('drawRoom',p);

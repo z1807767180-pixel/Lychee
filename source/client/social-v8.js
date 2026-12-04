@@ -100,9 +100,47 @@
         }
       })();
     }
+    let inviteWatch=null,inviteUnavailable=false,lastNotifiedInvite=-1;
+    function showIncoming(latest){
+      if(!foreground()||!window.LycheeSocialPersonal.enabled(account.id))return;
+      const revision=latest.inviteRevision??0;
+      if(revision!==home.inviteRevision){
+        if(revision===lastNotifiedInvite)return;
+        lastNotifiedInvite=revision;
+      }
+      incoming(latest);
+    }
+    function watchInvitations(){
+      if(inviteWatch||inviteUnavailable||!home||document.hidden||!window.AbortController)return;
+      const controller=new AbortController();inviteWatch=controller;
+      const watching=()=>shell.isConnected&&!controller.signal.aborted&&!document.hidden;
+      (async()=>{
+        let after=home.inviteRevision||0;
+        while(watching()){
+          try{
+            const next=await api.read('inviteChanges',{after},controller.signal);
+            if(!watching())break;
+            if(!Number.isSafeInteger(next.revision)){inviteUnavailable=true;break;}
+            if(next.revision!==after){
+              // Don't rebuild the open game or its canvas just to show a new invitation.
+              const latest=await api.read('home',{},controller.signal);
+              if(!watching())break;
+              after=latest.inviteRevision??next.revision;
+              showIncoming(latest);
+              if(route.view==='home')void refresh(false);
+            }
+          }catch(error){
+            if(!watching())break;
+            if([400,401,403,404].includes(error.status)){inviteUnavailable=true;break;}
+            await new Promise(ok=>setTimeout(ok,1400));
+          }
+        }
+      })().finally(()=>{if(inviteWatch===controller)inviteWatch=null;});
+    }
     document.addEventListener('visibilitychange',function onVisibility(){
-      if(!shell.isConnected){stopChatWatch();document.removeEventListener('visibilitychange',onVisibility);return;}
-      if(document.hidden){stopChatWatch();return;}
+      if(!shell.isConnected){stopChatWatch();inviteWatch?.abort();document.removeEventListener('visibilitychange',onVisibility);return;}
+      if(document.hidden){stopChatWatch();inviteWatch?.abort();inviteWatch=null;return;}
+      watchInvitations();
       if(['dm','group'].includes(route.view))void refresh(false);
     });
     function go(view,params={},replace=false){
@@ -216,9 +254,9 @@
           const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
           if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
         }
-        if(home&&!force&&foreground()&&window.LycheeSocialPersonal.enabled(account.id))incoming(latest);
+        if(home&&!force)showIncoming(latest);
         if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
-        home=latest;activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
+        home=latest;watchInvitations();activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
         if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
@@ -245,7 +283,13 @@
       f.addEventListener('submit',calling(async ev=>{ev.preventDefault();if(busy)return;busy=true;b.disabled=true;try{await run();}finally{busy=false;b.disabled=false;}}));return f;
     }
     function input(type,limit,value=''){const i=h('input');i.type=type;i.value=value;if(limit)i.maxLength=limit;return i;}
+    function circleQuizCard(invite){return {kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:invite.gardenId,match:invite.id}};}
     function incoming(latest){
+      const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==home.groups.find(old=>old.id===g.id)?.quizInvite?.id);
+      if(circle){
+        alert.replaceChildren(h('span',circle.quizInvite.hostName+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
+        return;
+      }
       const changed=(collection,old)=>collection.find(c=>c.unread>(old.find(p=>p.id===c.id)?.unread||0));
       const group=changed(latest.groups,home.groups),friend=changed(latest.friends,home.friends);
       const invited=latest.friends.find(f=>f.unreadInvite && f.unreadInvite.id!==home.friends.find(old=>old.id===f.id)?.unreadInvite?.id);
@@ -291,6 +335,11 @@
         const summary=gameSummary?'[游戏邀请] '+gameSummary.title:last?(c.group&&last.name?last.name+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
         const b=row(c.name,(c.mentioned?'[有人 @ 你] ':'')+summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
         if(!c.group)b.firstChild.replaceWith(appearance.avatar(c));b.dataset.conversation=c.id;threads.append(b);
+        for(const invite of c.quizInvites||(c.quizInvite?[c.quizInvite]:[])){
+          const panel=h('div',null,'pg-home-invitation');
+          panel.append(h('span',invite.hostName+' 邀你在本群答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(invite),true,'进入圈内对局'));
+          threads.append(panel);
+        }
         const game=c.unreadInvite&&window.LycheeSocialTools.gameCard(c.unreadInvite.body);
         if(game){
           const invitation=h('div',null,'pg-home-invitation');

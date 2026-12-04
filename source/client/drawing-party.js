@@ -64,25 +64,57 @@
     }
     function observe(data,rev){watch=boardFor(data);watchRev=rev;return watch.root;}
     let chatBox,chatList,chatInput,chatStatus,chatRequest,chatTimer,chatCursor=null;
-    let history=[],sendQueue=Promise.resolve(),selectedChat=null;
+    let activities,activityTab,chatTab,headCount,chatPanel,previousRoom=null;
+    let history=[],sendQueue=Promise.resolve(),tab='chat',followChat=true;
     const pending=new Map();
     const chatId=m=>m.by+'/'+m.key;
     function messages(){return history.concat([...pending.values()].filter(m=>!history.some(r=>chatId(r)===chatId(m))));}
     function paintChat(){
       if(!chatBox)return;
-      const rows=messages();
-      let index=selectedChat===null?-1:rows.findIndex(m=>chatId(m)===selectedChat);
-      if(index<0){index=rows.length-1;selectedChat=null;}
-      const m=rows[index];
-      chatList.replaceChildren();
-      const label=h('b',m?'房聊 · '+m.name:'房间聊天'),line=h('span',m?m.text:'可以给大家留一句提示');
-      label.title=m?.name||'';line.title=m?.text||'';chatList.append(label,line);
-      const older=chatBox.querySelector('.dg-chat-prev'),newer=chatBox.querySelector('.dg-chat-next');
-      older.disabled=index<1;newer.hidden=index===rows.length-1;
-      older.onclick=()=>{selectedChat=chatId(rows[index-1]);paintChat();};
-      newer.onclick=()=>{selectedChat=index===rows.length-2?null:chatId(rows[index+1]);paintChat();};
-      if(m?.failed)chatList.append(ui.btn('未发出，重试',()=>queueChat(m),'dg-chat-retry'));
-      else if(m?.pending)label.append(h('small',' · 发送中'));
+      const oldTop=chatList.scrollTop,wasFollowing=followChat;
+      const lines=document.createDocumentFragment();
+      for(const m of messages()){
+        const row=h('li',null,'dg-room-message');
+        const face=ui.avatar({id:m.by,name:m.name});face.classList.add('dg-room-avatar');
+        const body=h('div'),name=h('b',m.name),line=h('span',m.text);
+        body.append(name,line);
+        if(m.failed)body.append(ui.btn('未发出，重试',()=>queueChat(m),'dg-chat-retry'));
+        else if(m.pending)name.append(h('small',' · 发送中'));
+        row.append(face,body);lines.append(row);
+      }
+      if(!lines.childNodes.length)lines.append(h('li','还没有消息，一起聊两句吧。','dg-chat-empty'));
+      chatList.replaceChildren(lines);
+      if(tab==='chat'){
+        if(wasFollowing)chatList.scrollTop=chatList.scrollHeight;
+        else chatList.scrollTop=oldTop;
+      }
+    }
+    function switchChatTab(value){
+      tab=value;
+      const show=value==='chat';
+      chatPanel.hidden=!show;activities.hidden=show;
+      chatTab.setAttribute('aria-selected',String(show));activityTab.setAttribute('aria-selected',String(!show));
+      if(show&&followChat)chatList.scrollTop=chatList.scrollHeight;
+    }
+    function roomActivity(s){
+      headCount.textContent=s.players.length+' 人在场';
+      const artist=s.players.find(p=>p.id===s.artist)?.name||'画手';
+      const stage={waiting:'等候好友准备',choose:artist+'正在选题',draw:artist+'正在作画',fakes:'大家正在给作品起名',vote:'正在匿名投票',reveal:'本轮已经揭晓',phrase:'大家正在写开场词',illustrate:'大家正在接棒作画',caption:'大家正在给收到的作品写一句话',album:'画册已经完成',finished:'本局已经结束'}[s.phase];
+      const events=[];
+      if(!previousRoom||s.phase!==previousRoom.phase||s.turn!==previousRoom.turn){
+        if(stage)events.push(stage);
+      }
+      if(previousRoom){
+        for(const p of s.players)if(!previousRoom.players.some(old=>old.id===p.id))events.push(p.name+'入座了');
+        for(const p of previousRoom.players)if(!s.players.some(next=>next.id===p.id))events.push(p.name+'已离开');
+        if(s.phase==='waiting'&&previousRoom.phase==='waiting')for(const p of s.players){
+          const now=(s.ready||[]).includes(p.id),before=(previousRoom.ready||[]).includes(p.id);
+          if(now!==before)events.push(p.name+(now?'已准备':'取消了准备'));
+        }
+      }
+      previousRoom=s;
+      for(const event of events)activities.prepend(h('li',event));
+      while(activities.children.length>24)activities.lastChild.remove();
     }
     function queueChat(message){
       message.pending=true;message.failed=false;pending.set(message.key,message);paintChat();
@@ -116,26 +148,29 @@
     }
     function updateChat(s){
       if(!s.member){chatRequest?.abort();chatBox?.remove();chatBox=null;return;}
-      if(chatBox)return;
+      if(chatBox){roomActivity(s);return;}
       history=s.chat||[];const last=history[history.length-1];chatCursor=last?chatId(last):'';
-      chatBox=h('section',null,'dg-chat dg-room-strip');chatBox.setAttribute('aria-label','房间聊天');
-      const browse=h('div',null,'dg-chat-browse'),form=h('form'),submit=h('button','发送');
-      chatList=h('div',null,'dg-chat-line');chatList.setAttribute('aria-live','polite');
-      const older=ui.btn('‹',()=>{},'dg-chat-prev'),newer=ui.btn('›',()=>{},'dg-chat-next');
-      older.setAttribute('aria-label','较早的房间消息');newer.setAttribute('aria-label','较新的房间消息');
-      const write=ui.btn('发言',()=>{browse.hidden=true;form.hidden=false;chatInput.focus();},'dg-chat-write');
-      function closeForm(){form.hidden=true;browse.hidden=false;write.focus({preventScroll:true});}
-      const cancel=ui.btn('‹',closeForm,'dg-chat-cancel');cancel.type='button';cancel.setAttribute('aria-label','回看房间消息');
-      chatInput=h('input');chatInput.maxLength=160;chatInput.placeholder='给全房发提示或聊天';chatInput.setAttribute('aria-label','房间聊天消息，与猜词分开');
-      submit.type='submit';form.hidden=true;form.append(cancel,chatInput,submit);
+      chatBox=h('section',null,'dg-room-conversation');chatBox.setAttribute('aria-label','画室交流');
+      const tabs=h('div',null,'dg-room-tabs');tabs.setAttribute('role','tablist');
+      activityTab=ui.btn('房间动态',()=>switchChatTab('activity'));
+      chatTab=ui.btn('房间聊天',()=>switchChatTab('chat'));
+      activityTab.setAttribute('role','tab');chatTab.setAttribute('role','tab');
+      headCount=h('small',null,'dg-member-count');tabs.append(activityTab,chatTab,headCount);
+      activities=h('ul',null,'dg-activity-log');activities.setAttribute('aria-label','房间动态');
+      chatPanel=h('div',null,'dg-room-chat-panel');
+      chatList=h('ol',null,'dg-room-messages');chatList.setAttribute('aria-label','房间消息');
+      chatList.addEventListener('scroll',()=>{if(tab==='chat')followChat=chatList.scrollHeight-chatList.scrollTop-chatList.clientHeight<20;},{passive:true});
+      const form=h('form',null,'dg-room-chat-form'),submit=h('button','发送');
+      chatInput=h('input');chatInput.maxLength=160;chatInput.placeholder='聊两句…';chatInput.setAttribute('aria-label','房间消息，与猜词分开');
+      submit.type='submit';form.append(chatInput,submit);
       chatStatus=h('small','');chatStatus.setAttribute('role','status');chatStatus.className='dg-chat-status';
-      browse.append(chatList,older,newer,write);chatBox.append(browse,form,chatStatus);
-      root.insertBefore(chatBox,content);
+      chatPanel.append(chatList,form,chatStatus);chatBox.append(tabs,activities,chatPanel);
+      roomActivity(s);switchChatTab('chat');
       let composing=false;chatInput.oncompositionstart=()=>{composing=true;};chatInput.oncompositionend=()=>{composing=false;};
       chatInput.onkeydown=e=>{if(e.key==='Enter'&&(composing||e.isComposing||e.keyCode===229))e.preventDefault();};
       form.onsubmit=e=>{
         e.preventDefault();const text=chatInput.value.trim();if(!text||composing)return;
-        chatStatus.textContent='';chatInput.value='';selectedChat=null;closeForm();
+        chatStatus.textContent='';chatInput.value='';followChat=true;chatInput.focus({preventScroll:true});
         queueChat({key:key(),text,by:s.me,name:s.players.find(p=>p.id===s.me).name});
       };
       paintChat();void listenChat();
@@ -147,7 +182,8 @@
         if(watch&&s.rev!==watchRev){watch.set(s.board||[]);watchRev=s.rev;}
         scenes.updatePlayers(content,s);tick();return;
       }
-      const oldField=content.querySelector('input:focus');
+      const restoreChat=chatInput&&document.activeElement===chatInput;
+      const oldField=restoreChat?null:content.querySelector('input:focus');
       const oldText=oldField?.value,oldLabel=oldField?.placeholder;
       signature=mark;watch=null;board=null;sendInk=null;
       clearTimeout(inkTimer);inkTimer=0;clock=h('b','','dg-time');
@@ -156,9 +192,16 @@
         watch:()=>observe(s.board||[],s.rev),
         get:()=>board?.get()||[]
       },clock);
+      const stage=content.querySelector('.dg-stage');
+      if(chatBox&&stage&&s.member){
+        const roster=Array.from(stage.children).find(node=>node.classList.contains('dg-players')||node.classList.contains('dg-exit-room'));
+        stage.insertBefore(chatBox,roster||null);
+        if(tab==='chat'&&followChat)chatList.scrollTop=chatList.scrollHeight;
+        if(restoreChat)chatInput.focus({preventScroll:true});
+      }
       tick();
       if(oldField){
-        const input=content.querySelector('input');
+        const input=[...content.querySelectorAll('input')].find(el=>el!==chatInput&&el.placeholder===oldLabel);
         if(input&&input.placeholder===oldLabel){input.value=oldText;input.focus();}
       }
     }

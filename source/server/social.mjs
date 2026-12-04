@@ -1,3 +1,4 @@
+import {initCircleInvitations,attachCircleInvitations,deliverCircleInvitation} from './circle-quiz-invitation.mjs';
 import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {InputError,reject,json,joinMembership,gardenText} from './accounts.mjs';
 import {createSocialWake} from './social-wake.mjs';
@@ -102,6 +103,12 @@ async function planList(q,me,groups,personal,original,history){
   const bannerGoals=[...goals,...sharedGoals].sort((a,b)=>a.due-b.due||a.id.localeCompare(b.id));
   const selectedGoalId=bannerGoals.length===1?bannerGoals[0].id:bannerGoals.find(g=>g.id===choice?.goal)?.id||null;
   return {goals,sharedGoals,bannerGoals,selectedGoalId};
+}
+async function inviteRevision(q,account){
+  return (await q.first('SELECT revision FROM mc_invite_revision WHERE account=?',account))?.revision||0;
+}
+async function bumpInvite(q,account){
+  await q.run('INSERT INTO mc_invite_revision VALUES(?,1) ON CONFLICT(account) DO UPDATE SET revision=revision+1',account);
 }
 async function recallRevision(q,topic){
   return (await q.first('SELECT revision FROM mc_chat_recall_revision WHERE topic=?',topic))?.revision||0;
@@ -213,10 +220,11 @@ async function get(q,session,params,history){
       q.all("SELECT id,title,body,due,created,'account' AS source FROM mc_v8_goals WHERE account=?",me),
       history.goals(q,me),tree(q,me),feedInfo(q,me,'feed'),feedInfo(q,me,'questions')]);
     const groups=groupRows.map(g=>groupFields(g,me));
+    await attachCircleInvitations(q,me,groups);
     const self={id:me,name:session.username};
     const [plans]=await Promise.all([planList(q,me,groups,goals,originalGoals,history),addPreviews(q,me,groups,friends,history),stylePeople(q,history,me,[self,...friends,...requests])]);
     const feed=feedState.unread,questions=questionState.unread;
-    return {me:self,accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
+    return {me:self,inviteRevision:await inviteRevision(q,me),accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
       unread:{feed,questions,garden:feed+questions,groups:groups.reduce((n,g)=>n+g.unread,0),private:friends.reduce((n,f)=>n+f.unread,0)}};
   }
   if(view==='group'){
@@ -538,11 +546,23 @@ async function change(q,session,p,history){
 }
 export async function createSocial(options){
   const store=await socialStore(options),history=socialHistory(options.dataDir),wake=createSocialWake();
-  return {close:()=>{wake.close();return store.close();},invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
+  await initCircleInvitations(store);
+  return {circleQuizInvite:(member,id,guestSlot)=>deliverCircleInvitation(store,wake,bumpInvite,member,id,guestSlot),close:()=>{wake.close();return store.close();},invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
     try{
       const params=new URL(request.url).searchParams;
       if(params.get('accountId')!==session.accountId)reject(403,'账号已切换，请重新打开');
       const view=params.get('view');
+      if(request.method==='GET'&&view==='inviteChanges'){
+        const me=session.accountId,after=Number(params.get('after'));
+        if(!Number.isSafeInteger(after)||after<0)reject(400,'邀请位置无效');
+        const wait=wake.watch('invite:'+me,request.signal);
+        try{
+          const current=()=>store.transaction(false,q=>inviteRevision(q,me));
+          let revision=await current();
+          if(revision===after&&!request.signal.aborted){await wait.promise;if(!request.signal.aborted)revision=await current();}
+          return json({revision});
+        }finally{wait.cancel();}
+      }
       if(request.method==='GET'&&view==='chatChanges'){
         const kind=params.get('kind'),id=assertUuid(params.get('id')),through=Number(params.get('through'));
         if(!['group','dm'].includes(kind)||!Number.isSafeInteger(through)||through<0)reject(400,'聊天位置无效');
@@ -611,7 +631,13 @@ export async function createSocial(options){
       if(request.method!=='POST')reject(405,'不支持此操作');
       const p=await request.json().catch(()=>null);
       if(!p||typeof p!=='object'||Array.isArray(p))reject(400,'请求内容无效');
-      const result=await store.transaction(true,q=>change(q,session,p,history));
+      const invitation=p.action==='drawInvite'||p.action==='playInvite';
+      const result=await store.transaction(true,async q=>{
+        const changed=await change(q,session,p,history);
+        if(invitation&&!changed.already)await bumpInvite(q,p.friendId);
+        return changed;
+      });
+      if(invitation&&!result.already)wake.signal('invite:'+p.friendId);
       if(p.action==='message'||p.action==='recallDm'||p.action==='drawInvite'||p.action==='playInvite'){
         const topic=p.groupId?'group:'+p.groupId:'dm:'+pair(session.accountId,p.friendId).join(':');
         wake.signal(topic);
