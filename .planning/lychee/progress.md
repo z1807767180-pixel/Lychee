@@ -1,18 +1,10 @@
 # 荔枝当前进展
 
-**V8.3.0 手机浏览器先发。** 2026-12-04 从官网读回新版，旧 Android A8.2.8 壳的请求身份继续取得 V8.2.8。两端更新清单仍为 8.2.8。当前停点是 Mayn 手机浏览器试用，后续原生同步待明确确认。[正式回执](../../distribution/mobile-web/verified-8.3.0.json) · [验证边界](阶段归档/2026-12.md#mobile-web-830)
-
-**荔枝小画家。** V8.3.0 本地网页已从账号入口进入首案《夜市的亮光》，双指放大未落笔，回全图可用。固定案可判画、在原稿上补画一次、揭晓并在画册查看原图。库存用尽后的共享补案通过隔离供应商验证，本机合版验收关闭真实外调。待生产配置读回和 Mayn 手机实玩。[正式设计](../../docs/荔枝小画家开发设计.md) · [本地合版核验](../../distribution/mobile-web/verified-8.3.0-local.json)
-
-**画里有画 · 好友原画、未读与作者揭晓。** 已纳入 V8.3.0 本地合版。双账号隔离浏览器验证了好友完整原画、按人按幅消未读、作者零作答揭晓、确认删除及打开详情失效。旧安卓网页仍可浏览和猜画，未揭晓文案反映真实状态，旧页签只显示原有栏目未读。[开发约定](../../docs/design/你画我猜玩法调研.md#orchard-drawing-next) · [本地合版核验](../../distribution/mobile-web/verified-8.3.0-local.json)
-
-**全局小消息。** V8.3.0 本地合版已验证从顶部打开底部聊天框，原页读回关、草稿和收发图片。隔离账号覆盖园页私聊、Windows 尺寸的群详情旧圈消息及大厅群聊。真实画室两轮验证实玩隐藏、结算恢复未读，另通过断线恢复和换账号隔离。先发网页，原生端本轮仍用 8.2.8。[本地合版核验](../../distribution/mobile-web/verified-8.3.0-local.json)
-
-**聊天与公告 · 随《荔枝小画家》合发。** `13442ca` 已验画室 390×844、984×698、320×620 三种视口各显示 7、5、4 条完整单行消息。公告首页首显四条，已读后不重复提醒，设置可回看已有 19 条。统一三天边界、离线跨期补清及保留游戏内容已在隔离 SQLite 与 Turso 协议夹具验证，随后随网页合发。[候选回执](../../distribution/mobile-web/chat-retention-notices-local.json) · [清理边界测试](../../source/test/chat-retention.test.mjs)
+**荔枝小画家与 8.3.0 同步。** Windows、安卓已跟上原手机网页。先前的好友留画、全局小消息与聊天公告验收继续适用。Windows 核对正式程序入口，安卓核对同签 APK 和官网分流，实体设备体验及生产模型反馈待记录。[正式设计](../../docs/荔枝小画家开发设计.md) · [三端同步与已有验收](阶段归档/2026-12.md#native-830)
 
 **Windows · 原机升级与旧 MSI 安装登记。** 隔离设备从 W8.1.10 在原目录打开官网下载的 W8.2.5，账号和资料保留。独立便携演练由 W8.2.5 升本机测试版 W8.2.99，保留自定义文件名、账号、园和本机标记。朋友的原 W8.1.10 升级仍曾失败，原机原因、手动换用结果和旧 MSI 卸载维护待确认。[官网原件回执](../../.local/windows-portable-forward/official/current-website-only.json) · [便携升级演练](../../.local/windows-portable-forward/forward.log) · [正式修复回执](../../distribution/windows/verified-8.2.5.json)
 
-**安卓 · 原设备反馈。** 正式签名 APK 与原官网下载已核对，近期项目侧覆盖升级和唤醒回归使用 Android 15 模拟器或 Chromium 与 Java 联测。实体厂商设备的使用反馈未取得，保留现行版观察项。[安卓 8.2.8](../../distribution/android-friends/verified-8.2.8.json) · [唤醒联测](../../distribution/mobile-web/verified-8.2.3.json)
+**安卓 · 原设备反馈。** A8.3.0 正式签名 APK 与原官网下载已核对。此前项目侧覆盖升级和唤醒回归使用 Android 15 模拟器或 Chromium 与 Java 联测。实体厂商设备的使用反馈未取得，保留现行版观察项。[安卓 8.3.0](../../distribution/android-friends/verified-8.3.0.json) · [唤醒联测](../../distribution/mobile-web/verified-8.2.3.json)
 
 **一起玩 · 人机五子棋平衡。** 已在手机尺寸 WebKit 验证应手和触控，官网已提供五档。Mayn 转述玩家觉得标准档略简单，整体平衡仍待更多对局判断。[首次网页发布回执](../../distribution/mobile-web/verified-8.1.10.json)
 

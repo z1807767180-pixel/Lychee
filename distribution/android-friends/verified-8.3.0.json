@@ -1,0 +1,52 @@
+{
+  "version": "8.3.0",
+  "versionCode": 80300,
+  "upgradeFrom": "8.2.8",
+  "upgradeFromVersionCode": 80208,
+  "checkedAt": "2026-12-04T13:18:51.992Z",
+  "feed": {
+    "version": "8.3.0",
+    "note": "一起玩新增荔枝小画家。好友留画可以查看原画与未读，由作者决定何时揭晓。非对局页面可用顶部小消息联系园友。",
+    "sha256": "f2498d33ef259d1fc89e4b342f73a436f902c5f57a2a95627d68c6411ca88a05"
+  },
+  "downloadPath": "/android-update/download.html",
+  "officialDownloads": [
+    {
+      "path": "/android-update/android-friends-v8.3.0/Lychee-Friends-A8.3.0.apk",
+      "length": 3011913,
+      "sha256": "f2498d33ef259d1fc89e4b342f73a436f902c5f57a2a95627d68c6411ca88a05"
+    },
+    {
+      "path": "/android-update/android-friends-v8.3.0/Lychee-Friends-V8.3.0.apk",
+      "length": 3011913,
+      "sha256": "f2498d33ef259d1fc89e4b342f73a436f902c5f57a2a95627d68c6411ca88a05"
+    }
+  ],
+  "release": {
+    "commit": "1223f9dac0b29935e7388c626587c2cc2c504858",
+    "tag": "android-friends-v8.3.0",
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.3.0",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.3.0/Lychee-Friends-V8.3.0.apk",
+      "size": 3011913,
+      "sha256": "f2498d33ef259d1fc89e4b342f73a436f902c5f57a2a95627d68c6411ca88a05"
+    },
+    "githubChannel": {
+      "version": "8.3.0",
+      "note": "一起玩新增荔枝小画家。好友留画可以查看原画与未读，由作者决定何时揭晓。非对局页面可用顶部小消息联系园友。",
+      "sha256": "f2498d33ef259d1fc89e4b342f73a436f902c5f57a2a95627d68c6411ca88a05"
+    },
+    "buildRun": 47340918529,
+    "certificate": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+    "verifiedAt": "2026-12-04T13:13:46.222Z",
+    "scope": "发布文件与渠道读回，本轮按要求未运行设备或功能验收"
+  },
+  "androidWeb": {
+    "current": "8.3.0",
+    "previous": "8.2.8",
+    "checkedFrom": "/mobile/",
+    "marker": "LycheeFriends/8.3.0",
+    "upgradedCookie": "android"
+  },
+  "scope": "包名、版本、签名、官网安装件与应用内更新入口、安卓身份对应网页。沿用既有功能与安装验证。"
+}

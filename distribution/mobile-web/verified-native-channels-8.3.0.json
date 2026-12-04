@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-04T13:19:36.473214+00:00",
+  "webCommit": "92a5a2e75623d3bf6819c14f0792d25b8a204406",
+  "renderDeploy": "dep-dc9bpph7lnhs73dh5lgg",
+  "scope": "Public HTTPS release readback, without repeating the existing product regression.",
+  "website": "https://lychee-link-check.onrender.com/mobile/",
+  "normalMobileBrowser": "8.3.0",
+  "upgradedAndroidWithRememberedOldEdition": "8.3.0",
+  "legacyAndroidShell": "8.2.8",
+  "windowsUpdate": "8.3.0",
+  "publicAssets": [
+    {
+      "path": "/mobile/assets-8.3.0/client/social-v8.js",
+      "sha256": "8f7f860d7e9198bfe77edce0afea72203c5cc2e6cdfc9dc51c1246aa2ba81143",
+      "type": "text/javascript"
+    },
+    {
+      "path": "/mobile/assets-8.3.0/client/painter.js",
+      "sha256": "d4ce87b06753a21b3be2b65b1834997b7bf255451b61229e563a15648cbedf66",
+      "type": "text/javascript"
+    },
+    {
+      "path": "/mobile/assets-8.3.0/client/painter-assets/check.wav",
+      "sha256": "f2716b6f98b2b64f1e34e30fe527a3eb2f6d5a1bab8d31cc39a64033e44202eb",
+      "type": "audio/wav"
+    }
+  ],
+  "protectedPainterAnonymousStatus": 401,
+  "previousWindowsDownloads": [
+    {
+      "path": "/windows-update/windows-v8.2.8/Lychee.exe",
+      "length": 24172032,
+      "sha256": "3c4ff31d2268594dbd5ee3b6443de2f6b351bd3c3c1c3b4803ba5fa4859e4e95",
+      "redirected": false
+    },
+    {
+      "path": "/windows-update/windows-v8.2.8/Lychee.msi",
+      "length": 23719936,
+      "sha256": "3fba64ab9da7af3ad642fa18f43b605b95e9004b32a826372ccae1a8d213c7a2",
+      "redirected": false
+    }
+  ]
+}

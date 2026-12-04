@@ -1,0 +1,70 @@
+{
+  "version": "8.3.0",
+  "checkedAt": "2026-12-04T13:19:36.473214+00:00",
+  "scope": "Public HTTPS release readback, without repeating the existing product regression.",
+  "release": {
+    "commit": "c31098b752b0362f17a35d2cf967e3385e192d5c",
+    "tag": "windows-v8.3.0",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.3.0",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 25890816,
+        "sha256": "4bb44321850b820e7c40748bbdb2e21f666a34bbec237734745f0c542eaba61d",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.3.0/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 25440256,
+        "sha256": "953d0c52b145b474ce295cab6168c19e2de3e1ec7b59b16f24b727538b770150",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.3.0/Lychee.msi"
+      }
+    ]
+  },
+  "officialFeed": {
+    "schema": 1,
+    "version": "8.3.0",
+    "assets": [
+      {
+        "kind": "exe",
+        "name": "Lychee.exe",
+        "length": 25890816,
+        "sha256": "4bb44321850b820e7c40748bbdb2e21f666a34bbec237734745f0c542eaba61d"
+      },
+      {
+        "kind": "msi",
+        "name": "Lychee.msi",
+        "length": 25440256,
+        "sha256": "953d0c52b145b474ce295cab6168c19e2de3e1ec7b59b16f24b727538b770150"
+      }
+    ]
+  },
+  "officialDownloads": [
+    {
+      "path": "/windows-update/windows-v8.3.0/Lychee.exe",
+      "length": 25890816,
+      "sha256": "4bb44321850b820e7c40748bbdb2e21f666a34bbec237734745f0c542eaba61d",
+      "redirected": false
+    },
+    {
+      "path": "/windows-update/windows-v8.3.0/Lychee.msi",
+      "length": 25440256,
+      "sha256": "953d0c52b145b474ce295cab6168c19e2de3e1ec7b59b16f24b727538b770150",
+      "redirected": false
+    }
+  ],
+  "desktopEntry": {
+    "version": "8.3.0",
+    "scope": "W8.3.0 formal EXE launched in its isolated WebView2 profile with a local SQLite test account. Checked entry points only.",
+    "announcement": true,
+    "quickInbox": true,
+    "drawing": true,
+    "painter": true,
+    "audio": {
+      "status": 200,
+      "type": "audio/wav",
+      "length": 878516
+    },
+    "checkedAt": "2026-12-04T13:12:17.432Z"
+  }
+}
