@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-04T12:44:06.114329+00:00",
+  "webCommit": "c655ff7f9f52509d3b1021cd0a144df04cab11dd",
+  "normalMobileBrowser": "8.3.0",
+  "establishedAndroidShell": "8.2.8",
+  "windowsUpdate": "8.2.8",
+  "androidPackage": "8.2.8",
+  "applicationHeaderAndRememberedEditionAgree": true,
+  "genericAndroidWebViewShowsBridgeChoice": true,
+  "protectedAnonymous": {
+    "workspace": 401,
+    "home": 401,
+    "painter": 401
+  },
+  "publicAssets": [
+    {
+      "edition": "8.2.8",
+      "path": "/mobile/assets-8.2.8/client/social-v8.js",
+      "sha256": "fc3185c6f8e8fca06ddbd45f835bc7e8433455f25b871e374914ccb5da76927a",
+      "type": "text/javascript"
+    },
+    {
+      "edition": "8.2.8",
+      "path": "/mobile/assets-8.2.8/client/drawing-party.js",
+      "sha256": "731b8b972db63c602ec045faf00b44c2674864e28887b90914c4940a35b40009",
+      "type": "text/javascript"
+    },
+    {
+      "edition": "8.3.0",
+      "path": "/mobile/assets-8.3.0/client/social-v8.js",
+      "sha256": "2a6eef1a64d2e57f34275d59acf237c6a803ac1c0cb45c9738449ae134ba0a22",
+      "type": "text/javascript"
+    },
+    {
+      "edition": "8.3.0",
+      "path": "/mobile/assets-8.3.0/client/painter.js",
+      "sha256": "d4ce87b06753a21b3be2b65b1834997b7bf255451b61229e563a15648cbedf66",
+      "type": "text/javascript"
+    },
+    {
+      "edition": "8.3.0",
+      "path": "/mobile/assets-8.3.0/client/painter-assets/check.wav",
+      "sha256": "f2716b6f98b2b64f1e34e30fe527a3eb2f6d5a1bab8d31cc39a64033e44202eb",
+      "type": "audio/wav"
+    }
+  ],
+  "scope": "Official HTTPS readback of public assets and anonymous access. Installed-shell callback replay and authenticated actions verified locally.",
+  "website": "https://lychee-link-check.onrender.com/mobile/",
+  "renderDeploy": "dep-dc9b9hjm8hqs738sc4fg",
+  "renderLiveAt": "2026-12-04T20:44:03.789+08:00",
+  "localVerification": "verified-8.3.0-local.json",
+  "pending": [
+    "Mayn 真实手机浏览器验收",
+    "旧安卓壳的实体设备使用",
+    "生产模型服务实际配置与生成效果"
+  ]
+}
