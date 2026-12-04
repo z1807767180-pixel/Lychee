@@ -16,8 +16,45 @@
     }
   ],
   "delivery": {
+    "releaseAttempt": 2,
+    "firstAttempt": {
+      "job": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47273112431/job/144840268965",
+      "observed": "A8.2.4 checked the previous official feed before web rollout and reported no newer version"
+    },
+    "commit": "b3addd82dd7f0419e9ffd3263c65c5115f921f67",
     "run": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47273112431",
-    "conclusion": "in_progress",
-    "status": "签名与官网正式 APK 已验证；官网切换后正在复验覆盖升级。"
+    "job": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47273112431/job/144843304384",
+    "conclusion": "success",
+    "from": "8.2.4",
+    "to": "8.2.6",
+    "platform": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "steps": [
+      "Original signed package reconstructed and certificate verified",
+      "First install and official login",
+      "Versioned release and live channel published",
+      "Installed app checks the live channel",
+      "Previous app upgraded with system confirmation"
+    ],
+    "completedAt": "2026-12-04T05:31:49.1273871Z",
+    "installedSha256": "99827daa018c44d81830bb1cb56c2b06a79e34aad6e4c455ba85759697054c21",
+    "manualCheckFromInstalledApp": true,
+    "systemConfirmationRequired": true,
+    "officialColdLaunchLoginVisible": true,
+    "offlineUpdate": {
+      "failureDialog": true,
+      "githubRequests": 0,
+      "originRejectedConnections": 3
+    },
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.6",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.6/Lychee-Friends-V8.2.6.apk",
+      "size": 3011913,
+      "sha256": "99827daa018c44d81830bb1cb56c2b06a79e34aad6e4c455ba85759697054c21"
+    },
+    "githubChannel": {
+      "version": "8.2.6",
+      "note": "好友画室可以边画边聊，画手可在简单、标准和困难题中任选一题。猜画和画名投票使用新计分，群聊与私聊可连续发送。",
+      "sha256": "99827daa018c44d81830bb1cb56c2b06a79e34aad6e4c455ba85759697054c21"
+    }
   }
 }
