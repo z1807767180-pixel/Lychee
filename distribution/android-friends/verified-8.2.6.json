@@ -1,0 +1,23 @@
+{
+  "version": "8.2.6",
+  "previousVersion": "8.2.4",
+  "checkedAt": "2026-12-04T05:27:34.520Z",
+  "originalCertificate": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+  "officialDownloads": [
+    {
+      "path": "/android-update/android-friends-v8.2.6/Lychee-Friends-A8.2.6.apk",
+      "length": 3011913,
+      "sha256": "99827daa018c44d81830bb1cb56c2b06a79e34aad6e4c455ba85759697054c21"
+    },
+    {
+      "path": "/android-update/android-friends-v8.2.6/Lychee-Friends-V8.2.6.apk",
+      "length": 3011913,
+      "sha256": "99827daa018c44d81830bb1cb56c2b06a79e34aad6e4c455ba85759697054c21"
+    }
+  ],
+  "delivery": {
+    "run": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47273112431",
+    "conclusion": "in_progress",
+    "status": "签名与官网正式 APK 已验证；官网切换后正在复验覆盖升级。"
+  }
+}

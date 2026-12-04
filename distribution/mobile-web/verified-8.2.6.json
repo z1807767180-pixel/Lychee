@@ -1,0 +1,81 @@
+{
+  "version": "8.2.6",
+  "origin": "https://lychee-link-check.onrender.com",
+  "verifiedAt": "2026-12-04T05:27:34.520Z",
+  "deploymentCommit": "4861a814e15f1d7580ab40d9764c2c074e8d7f44",
+  "deployed": "2026-12-04T05:26:28.302687Z",
+  "officialFiles": [
+    {
+      "path": "/mobile/",
+      "length": 5228,
+      "sha256": "897d02407892205603ef1b15627106dc62f9a122c40a009f4dc7da1f3af0ef6a"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "length": 6,
+      "sha256": "9effe305af5cc35426cad67b43394791fff29a9b4b8934e7ef4510ee1769ae6e"
+    },
+    {
+      "path": "/mobile/assets-8.2.6/client/drawing-party.js",
+      "length": 15153,
+      "sha256": "58b9f3fdc509821a6b8d51ca130ac966fa852e1ae7c4b52448f6644a692062ed"
+    },
+    {
+      "path": "/mobile/assets-8.2.6/client/drawing-scenes.js",
+      "length": 16395,
+      "sha256": "e700561c15fb7f42306058f96d9a2ed36ffba143a9cb1e3b71d4f35a965e45e4"
+    },
+    {
+      "path": "/mobile/assets-8.2.6/client/social-v8.js",
+      "length": 37303,
+      "sha256": "42d1a267c32a126bdd00fa0c843a0df4cde86be6a54c89a70ed8cadae70265f0"
+    },
+    {
+      "path": "/mobile/assets-8.2.6/client/social-chat.js",
+      "length": 22362,
+      "sha256": "60f67f7eff97cbcbdd3f0ca554bb05f9f3dcfa9074007510688dc9e583b7bb24"
+    }
+  ],
+  "nativeChannels": {
+    "windows": "8.2.6",
+    "android": "8.2.6"
+  },
+  "observedGameScreens": [
+    "draw-chat-8.2.6/三档各一题.png",
+    "draw-chat-8.2.6/限时猜画-结分.png",
+    "draw-chat-8.2.6/真假画名-结分.png"
+  ],
+  "localCandidate": "1355561173b0c1c825382e0cd030f118bfef1137",
+  "gameChat": {
+    "modes": [
+      "timed",
+      "relay",
+      "bluff"
+    ],
+    "receiverPaintMs": [
+      29,
+      29,
+      28
+    ],
+    "focusAndCanvasKept": true
+  },
+  "ordinaryChat": [
+    {
+      "view": "dm",
+      "receiverPaintMs": [
+        20,
+        20,
+        15
+      ]
+    },
+    {
+      "view": "group",
+      "receiverPaintMs": [
+        70,
+        63,
+        63
+      ]
+    }
+  ],
+  "scope": "多人、三种画室和普通聊天用隔离账号在本机验证，计时为回环网络。生产读回只使用公开入口。"
+}
