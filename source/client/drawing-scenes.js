@@ -2,9 +2,9 @@
 (function(){
   'use strict';
   const modes={
-    timed:{name:'限时猜画',place:'速写画桌',min:2,rule:'轮流画猜，猜得越早分越高。',enter:'围坐画桌'},
+    timed:{name:'限时猜画',place:'速写画桌',min:2,rule:'先猜中得 5 分，之后依次 4、3、2、1 分。画手本轮 0 分。',enter:'围坐画桌'},
     relay:{name:'传画接龙',place:'接龙画册',min:3,rule:'写一句、画一页，最后翻开每个人的画册。',enter:'围坐画册'},
-    bluff:{name:'真假画名',place:'无名画展',min:3,rule:'给画取个假名，再投出你心中的真名。',enter:'参观画展'}
+    bluff:{name:'真假画名',place:'无名画展',min:3,rule:'投中真名得 2 分，假名每获一票得 1 分。画手本轮不投票、不得分。',enter:'参观画展'}
   };
   function create(ui,context){
     const {h}=ui,{action,field,boardFor,send,nav,refresh}=context;
@@ -123,6 +123,7 @@
     function results(stage,s){
       let best=Math.max(...s.players.map(p=>p.score));const sorted=s.players.slice().sort((a,b)=>b.score-a.score),winners=sorted.filter(p=>p.score===best);
       stage.append(top(s.mode,'全场结算',s.mode==='timed'?'画桌成绩单':'画展闭幕',best?(winners.length>1?'并列第一 · ':'本局赢家 · ')+winners.map(p=>p.name).join('、'):'本局没有人得分'));
+      stage.append(text(modes[s.mode].rule));
       const list=el('ol','dg-ranks');let position=0,prior=null;
       sorted.forEach((p,i)=>{if(p.score!==prior)position=i+1;prior=p.score;const li=el('li',position===1?'first':'');li.append(el('b','dg-rank',String(position)),avatar(p),el('strong','dg-row-copy',p.name),el('b','dg-score',p.score+' 分'));list.append(li);});stage.append(list);
       if(s.me===s.host)stage.append(btn('再玩一局',()=>send('again')));
@@ -137,7 +138,15 @@
     function statusLine(message){const p=el('p','dg-confirm',message);p.setAttribute('role','status');return p;}
     function choose(stage,s,mine){
       stage.append(roleTitle(mine?'你是本轮画手':'本轮画手 · '+person(s,s.artist),mine?'挑一张题签':'画手正在选题'));
-      if(mine){const deck=el('div','dg-deck');for(const word of s.choices)deck.append(btn(word,()=>send('choose',{text:word}),'dg-word'));stage.append(deck);}
+      if(mine){
+        const deck=el('div','dg-deck'),levels={easy:'简单',normal:'标准',hard:'困难'};
+        s.choices.forEach((word,i)=>{
+          const choice=btn(word,()=>send('choose',{text:word}),'dg-word'),tier=s.choiceTiers?.[i];
+          if(tier){choice.dataset.tier=levels[tier];choice.setAttribute('aria-label',levels[tier]+' · '+word);}
+          deck.append(choice);
+        });
+        stage.append(deck);if(s.choiceTiers)stage.append(text('超时将选标准题，三个难度的计分相同。'));
+      }
       else stage.append(stack('dg-wait-art',art(s.mode),text('画手选好题目后，这里会出现画纸。')));
     }
     function timed(stage,s,media){
@@ -154,7 +163,21 @@
       }
     }
     function scores(s){
-      const panel=el('div','dg-round-scores');for(const p of s.players)panel.append(stack('dg-award',el('span','',p.name),el('b','','+'+(s.points?.[p.id]||0))));return panel;
+      const panel=el('div','dg-round-scores');
+      for(const p of s.players){
+        let why='';
+        if(p.id===s.artist)why='本轮画手';
+        else if(s.mode==='timed'){
+          const rank=s.correct.indexOf(p.id);
+          why=rank<0?'本轮未猜中':'第 '+(rank+1)+' 位猜中';
+        }else{
+          const vote=s.ballot.find(o=>o.id===s.votes[p.id]);
+          const fooled=Object.values(s.votes).filter(id=>s.ballot.find(o=>o.id===id)?.authors.includes(p.id)).length;
+          why=[vote?.real?'投中真名 +2':'',fooled?'假名获 '+fooled+' 票':''].filter(Boolean).join(' · ')||'本轮没有得分';
+        }
+        panel.append(stack('dg-award',stack('dg-award-person',el('b','',p.name),el('small','',why)),el('b','','+'+(s.points?.[p.id]||0))));
+      }
+      return panel;
     }
     function albumView(stage,s){
       const identity=s.id+'/'+s.serial;if(identity!==albumState){albumState=identity;album=0;leaf=0;}

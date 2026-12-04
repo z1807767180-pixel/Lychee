@@ -243,7 +243,8 @@ export async function serveRequest(app,req,res,expected){
       const chunks=[];let n=0;
       const limit=['/api/account','/api/v640/account'].includes(url.pathname)?16384:1000000;
       for await(const chunk of req){n+=chunk.length;if(n>limit){res.writeHead(413).end();return;}chunks.push(chunk);}
-      const request=new Request(url,{method:req.method,headers:req.headers,body:req.method==='POST'?Buffer.concat(chunks):undefined});
+      const controller=new AbortController();res.once('close',()=>controller.abort());
+      const request=new Request(url,{method:req.method,headers:req.headers,signal:controller.signal,body:req.method==='POST'?Buffer.concat(chunks):undefined});
       const reply=await app.handle(request,{peerId:req.socket.remoteAddress});
       const headers=Object.fromEntries(reply.headers);const cookies=reply.headers.getSetCookie();if(cookies.length)headers['set-cookie']=cookies;
       res.writeHead(reply.status,headers);res.end(req.method==='HEAD'?undefined:Buffer.from(await reply.arrayBuffer()));

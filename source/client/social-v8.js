@@ -71,9 +71,43 @@
     const calling=fn=>async(...args)=>{try{return await fn(...args);}catch(error){if(error.status===401){location.reload();return;}notice(error.message||'暂时无法连接，请重试。');}};
     function notice(msg){alert.textContent=msg||'';}
     async function mutate(action,fields){return api.write(action,fields);}
+    let chatWatch=null;
+    function stopChatWatch(){
+      if(chatWatch)chatWatch.controller.abort();
+      chatWatch=null;
+    }
+    function watchChat(view,params,details){
+      if(document.hidden||!window.AbortController)return;
+      if(chatWatch){chatWatch.through=Math.max(chatWatch.through,details.through||0);return;}
+      const watch={through:details.through||0,controller:new AbortController()};
+      chatWatch=watch;
+      const current=()=>chatWatch===watch&&shell.isConnected&&!document.hidden&&route.view===view&&route.params.id===params.id;
+      (async()=>{
+        while(current()){
+          const cursor=watch.through;
+          try{
+            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor},watch.controller.signal);
+            if(!current())break;
+            if(next.unchanged||next.through<=watch.through)continue;
+            watch.through=next.through;activeData=next;
+            appearance.apply(home,view==='group'?next:null,true);
+            drawScreen(view,params,next,true,false);
+          }catch(error){
+            // A previous server or a dropped connection still has the regular refresh.
+            if(!current()||[400,401,403,404].includes(error.status))break;
+            await new Promise(resolve=>setTimeout(resolve,1200));
+          }
+        }
+      })();
+    }
+    document.addEventListener('visibilitychange',function onVisibility(){
+      if(!shell.isConnected){stopChatWatch();document.removeEventListener('visibilitychange',onVisibility);return;}
+      if(document.hidden){stopChatWatch();return;}
+      if(['dm','group'].includes(route.view))void refresh(false);
+    });
     function go(view,params={},replace=false){
       if(!drawingEnabled()&&view.startsWith('draw'))return;
-      markAndroid();
+      stopChatWatch();markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
       shell.querySelector('.s8-menu-scrim')?.remove();
@@ -154,9 +188,11 @@
         const details=!force&&['notices','groupEdit','groupArt'].includes(view)?activeData:await loadData(view,params);
         if(!current())return;
         // Chat details have already passed the server's membership check. Let people read or type while the unread counters catch up.
-        if(navigation&&home){
+        if(chat&&chatWatch&&details.through<chatWatch.through)return;
+        if(home&&(navigation||chat)){
           appearance.apply(home,details?.group?details:null,chat);drawNav();
-          drawScreen(view,params,details,chat,true);painted=true;
+          drawScreen(view,params,details,chat,navigation);painted=true;
+          if(chat)watchChat(view,params,details);
         }
         const editing=!force&&shell.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
         if(!editing||chat)await mark(view,params,details);
@@ -168,6 +204,7 @@
           if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
         }
         if(home&&!force&&foreground()&&window.LycheeSocialPersonal.enabled(account.id))incoming(latest);
+        if(chat&&chatWatch&&details.through<chatWatch.through)return;
         home=latest;activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
         if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);

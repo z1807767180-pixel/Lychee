@@ -1,6 +1,7 @@
 import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {InputError,reject,json,joinMembership,gardenText} from './accounts.mjs';
-import {getDrawing,changeDrawing,readDrawingRoom} from './drawing-social.mjs';
+import {createSocialWake} from './social-wake.mjs';
+import {getDrawing,changeDrawing,readDrawingRoom,readDrawingChat} from './drawing-social.mjs';
 import {socialStore} from './social-store.mjs';
 import {socialHistory} from './social-history.mjs';
 import {getPlay,changePlay,playRoom} from './social-play.mjs';
@@ -107,8 +108,8 @@ async function messages(q,kind,scope,before,viewer,peer){
   let filter='';
   if(before){const n=Number(before);if(!Number.isSafeInteger(n)||n<1)reject(400,'无效的翻页位置');filter=' AND seq<?';params.push(n);}
   const attachment=',e.reply_to AS replyTo,EXISTS(SELECT 1 FROM mc_v813_dm_photo p WHERE p.entry=e.id) AS hasPhoto,EXISTS(SELECT 1 FROM mc_chat_mentions t WHERE t.entry=e.id AND t.recipient=?) AS mentionedMe';
-  params.unshift(viewer);
-  const rows=await q.all('SELECT e.seq,e.id,e.author AS authorId,a.username AS name,e.body,e.created'+attachment+' FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE kind=? AND scope=?'+filter+' ORDER BY seq DESC LIMIT 100',...params);
+  params.unshift(viewer,viewer);
+  const rows=await q.all('SELECT e.seq,e.id,e.author AS authorId,a.username AS name,e.body,e.created,CASE WHEN e.author=? THEN e.client_id END AS clientId'+attachment+' FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE kind=? AND scope=?'+filter+' ORDER BY seq DESC LIMIT 100',...params);
   rows.reverse();
   return {messages:rows.map(({hasPhoto,...row})=>hasPhoto?{...row,imageUrl:'/api/v8/social?'+new URLSearchParams({view:kind==='dm'?'dmPhoto':'groupPhoto',accountId:viewer,id:kind==='dm'?peer:scope,messageId:row.id})}:row),through:rows.at(-1)?.seq??0,before:rows[0]?.seq??0};
 }
@@ -259,9 +260,9 @@ async function get(q,session,params,history){
 async function append(q,me,p,kind,scope,title,body,replyTo=null){
   const key=assertUuid(p.clientId),id=randomUUID();
   await q.run('INSERT INTO mc_v8_entries(id,author,client_id,kind,scope,title,body,reply_to,created) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(author,client_id) DO NOTHING',id,me,key,kind,scope,title,body,replyTo,Date.now());
-  const row=await q.first('SELECT id,kind,scope,title,body,reply_to FROM mc_v8_entries WHERE author=? AND client_id=?',me,key);
+  const row=await q.first('SELECT id,seq,kind,scope,title,body,reply_to FROM mc_v8_entries WHERE author=? AND client_id=?',me,key);
   if(row.kind!==kind||row.scope!==scope||row.title!==title||row.body!==body||row.reply_to!==replyTo)reject(409,'此操作标识已使用');
-  return {id:row.id};
+  return kind==='dm'||kind==='group'?{id:row.id,seq:row.seq}:{id:row.id};
 }
 async function invite(q,me,id,ids){
   if(!Array.isArray(ids)||ids.length>100)reject(400,'请从好友中选择成员');
@@ -510,12 +511,31 @@ async function change(q,session,p,history){
   }
 }
 export async function createSocial(options){
-  const store=await socialStore(options),history=socialHistory(options.dataDir);
-  return {close:()=>store.close(),invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
+  const store=await socialStore(options),history=socialHistory(options.dataDir),wake=createSocialWake();
+  return {close:()=>{wake.close();return store.close();},invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
     try{
       const params=new URL(request.url).searchParams;
       if(params.get('accountId')!==session.accountId)reject(403,'账号已切换，请重新打开');
       const view=params.get('view');
+      if(request.method==='GET'&&view==='chatChanges'){
+        const kind=params.get('kind'),id=assertUuid(params.get('id')),through=Number(params.get('through'));
+        if(!['group','dm'].includes(kind)||!Number.isSafeInteger(through)||through<0)reject(400,'聊天位置无效');
+        const me=session.accountId,scope=kind==='group'?id:pair(me,id).join(':');
+        const current=()=>store.transaction(false,async q=>{
+          if(kind==='group')await group(q,me,id);else await friend(q,me,id);
+          const last=await q.first('SELECT MAX(seq) AS seq FROM mc_v8_entries WHERE kind=? AND scope=?',kind,scope);
+          if((last.seq||0)<=through)return null;
+          return get(q,session,new URLSearchParams({view:kind,id}),history);
+        });
+        const waiting=wake.watch(kind+':'+scope,request.signal);
+        try{
+          const changed=await current();
+          if(changed)return json(changed);
+          await waiting.promise;
+          if(request.signal.aborted)return json({unchanged:true});
+          return json(await current()||{unchanged:true});
+        }finally{waiting.cancel();}
+      }
       if(request.method==='GET'&&view==='memberFace'){
         const id=params.get('id'),me=session.accountId,context=params.get('groupId');
         const address=await store.transaction(false,async q=>{
@@ -559,12 +579,18 @@ export async function createSocial(options){
         return new Response(Buffer.from(picture.jpeg,'base64'),{headers:{'content-type':'image/jpeg','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
       }
       if(['playRoom','playPractice'].includes(params.get('view')))return await playRoom(request,session,store,options.domains);
+      if(request.method==='GET'&&view==='drawChat')return json(await readDrawingChat(store,session.accountId,params,wake,request.signal));
       if(request.method==='GET'&&params.get('view')==='drawRoom')return json(await readDrawingRoom(store,session.accountId,params));
       if(request.method==='GET')return json(await store.transaction(['playLobby','playMatch'].includes(params.get('view')),q=>get(q,session,params,history)));
       if(request.method!=='POST')reject(405,'不支持此操作');
       const p=await request.json().catch(()=>null);
       if(!p||typeof p!=='object'||Array.isArray(p))reject(400,'请求内容无效');
       const result=await store.transaction(true,q=>change(q,session,p,history));
+      if(p.action==='message'){
+        const topic=p.groupId?'group:'+p.groupId:'dm:'+pair(session.accountId,p.friendId).join(':');
+        wake.signal(topic);
+      }
+      if(p.action==='drawPlay'&&p.op==='chat'||p.action==='drawLeave')wake.signal('draw:'+p.id);
       if(p.action==='message' && p.groupId && options.publish){
         const row=await store.transaction(false,q=>q.first("SELECT e.id,e.body,e.created,m.slot,(SELECT jpeg FROM mc_v813_dm_photo WHERE entry=e.id) AS picture FROM mc_v8_entries e JOIN mc_v8_legacy_delivery d ON e.id=d.entry AND d.delivered=0 AND d.recalled=0 JOIN mc_members m ON m.garden=e.scope AND m.account=e.author WHERE e.id=? AND e.author=? AND e.scope=?",result.id,session.accountId,p.groupId));
         if(row&&day()===new Date(row.created+28800000).toISOString().slice(0,10)){
