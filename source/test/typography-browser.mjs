@@ -130,7 +130,7 @@ try{
   if(skip)await click(skip);
   await click('自己玩');
   const soupSelector='.soup-room > [role=status]';
-  await until(()=>run(()=>[...document.querySelectorAll('small[role=status]')].some(e=>e.textContent.includes('主持还没读到密钥'))),'未配置主持提示');
+  await until(()=>run(()=>[...document.querySelectorAll('small[role=status]')].some(e=>e.textContent.includes('主持暂时无法回答'))),'未配置主持提示');
   await samples('soup',soupSelector);
   await browser.size(390,844,true);await openEntry(mobile);await click('工具箱','nav.bottom button');
   await click('海龟汤');await click('自己玩');

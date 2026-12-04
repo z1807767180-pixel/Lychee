@@ -87,3 +87,122 @@
 .s8 .dp-pens select{width:auto;min-width:56px;flex:0 0 auto;font-size:14px}
 .s8 .dp-pens .dp-more{border:0;padding:2px;background:none;min-width:25px}
 @media(max-width:365px){.s8 .dp-pens .dp-swatch{width:26px}.dp-colors{gap:2px}}
+
+/* Keep the room's original paper illustration inside the player's chosen full-screen scene. */
+.s8[data-view=drawLobby] .s8-header,.s8[data-view=drawLobby] .s8-content,.s8[data-view=drawLobby] .s8-scroll,.s8[data-view=drawLobby] .dp-screen,.s8[data-view=drawLobby] .dp-content,.s8[data-view=drawRoom] .s8-header,.s8[data-view=drawRoom] .s8-content,.s8[data-view=drawRoom] .s8-scroll,.s8[data-view=drawRoom] .dp-screen,.s8[data-view=drawRoom] .dp-content,.s8[data-view=drawModes] .s8-header,.s8[data-view=drawModes] .s8-content,.s8[data-view=drawModes] .s8-scroll,.s8[data-view=drawModes] .dp-screen,.s8[data-view=drawModes] .dp-content{background-color:transparent}
+.s8[data-view=drawLobby] .dp-screen,.s8[data-view=drawLobby] .s8-content,.s8[data-view=drawLobby] .s8-scroll,.s8[data-view=drawRoom] .dp-screen,.s8[data-view=drawRoom] .s8-content,.s8[data-view=drawRoom] .s8-scroll{background:none}
+.s8[data-view=drawLobby] .dp-content,.s8[data-view=drawRoom] .dp-content{width:calc(100% - 28px);max-width:640px;margin:0 auto;padding:0 0 18px}
+.s8[data-view=drawLobby] .s8-header,.s8[data-view=drawRoom] .s8-header{max-width:640px;width:100%;padding:12px 16px;box-sizing:border-box;margin:0 auto}
+.s8 .dg-stage,.s8 .dg-lobby{min-height:0;background:none;border:0;padding:0}
+.s8 .dg-lobby .dg-banner,.s8 .dg-stage[data-phase=waiting] .dg-banner{position:relative;isolation:isolate;display:flex;align-items:center;min-height:117px;min-height:clamp(117px,37vw,170px);box-sizing:border-box;margin:5px 0 15px;padding:13px 12px 13px 16px;border:1px solid #b3a084;border:1px solid color-mix(in srgb,var(--dg-accent) 34%,transparent);border-radius:15px 15px 5px 5px;background:linear-gradient(105deg,rgba(var(--scene-veil),.94),rgba(var(--scene-veil),.76) 60%,rgba(var(--scene-veil),.26));box-shadow:0 3px 8px #40311b13}
+.s8 .dg-lobby .dg-banner .dg-art,.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-art{order:2;width:104px;width:clamp(85px,30vw,142px);height:auto;aspect-ratio:1;align-self:center;margin-left:auto;mask-image:radial-gradient(ellipse,#000 56%,transparent 76%)}
+.s8 .dg-banner-copy{min-width:0;flex:1}.s8 .dg-banner .dg-title{font-size:clamp(23px,6.3vw,32px);line-height:1.2;margin:6px 0;color:#354435}
+.s8 .dg-banner .dg-kicker{color:var(--dg-accent);font-size:12px}
+.s8 .dg-banner .dg-note{font-size:14px;line-height:1.5;color:#4e5148}
+.s8 .dg-stage[data-phase=waiting] .dg-table{padding:0 2px}
+.s8 .dg-table .dg-section-title{margin:0;padding:0 0 5px;font-size:19px;color:var(--s8-ink)}
+.s8 .dg-table .dg-seats{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px;margin:4px 0 9px;padding:0;border:0}
+.s8 .dg-seats .dg-player{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;min-height:96px;padding:8px 3px;border:1px solid var(--s8-line);border-radius:12px;box-sizing:border-box;background:rgba(var(--scene-veil),.85);text-align:center}
+.s8 .dg-seats .dg-avatar{width:38px;height:38px;line-height:36px}
+.s8 .dg-seats .dg-player-meta{display:block;font-size:12px;color:var(--s8-muted)}
+.s8 .dg-seats .pg-empty-seat{border:1px dashed var(--dg-accent);color:var(--dg-accent);background:rgba(var(--scene-veil),.73);box-shadow:none}
+.s8 .dg-seats .pg-empty-seat .dg-avatar{display:grid;place-items:center;border-radius:50%;background:var(--dg-tint);font:500 22px/1 system-ui}
+.s8 .dg-table>.dg-note{display:table;margin:6px 0 14px;padding:4px 8px;border-radius:4px;background:rgba(var(--scene-veil),.87);color:var(--s8-ink)}
+.s8 .dg-table>.dg-primary,.s8 .dg-table>.dg-secondary{min-height:44px;border-radius:10px}.s8 .dg-table>.dg-primary{min-width:32%}
+.s8 .dg-table>.dg-quiet{min-height:40px;color:var(--s8-ink);background:rgba(var(--scene-veil),.72)}
+.s8 .dg-lobby .dg-empty,.s8 .dg-room-row{background:rgba(var(--scene-veil),.87);border-radius:10px;padding:10px}
+.s8 .dg-lobby button:focus-visible,.s8 .pg-invite-picker button:focus-visible,.s8 .dg-stage[data-phase=waiting] button:focus-visible,.s8 .pg-invite-picker button:focus-visible{outline:2px solid var(--s8-brand);outline-offset:2px}
+@media(max-width:350px){.s8 .dg-table .dg-seats{gap:5px}.s8 .dg-seats .dg-player{min-height:80px}.s8 .dg-table>.dg-quiet{padding-inline:5px}}
+.s8[data-view=drawModes] .dp-screen,.s8[data-view=drawModes] .s8-content,.s8[data-view=drawModes] .s8-scroll{background:none}
+/* Keep the original full scene visible around the controls and the paper. */
+.s8[data-view=drawRoom] .dg-stage:not([data-phase=waiting]) .dg-hud,
+.s8[data-view=drawRoom] .dg-stage:not([data-phase=waiting]) .dg-players{
+  padding:7px 9px;background:rgba(var(--scene-veil),.91);border:1px solid var(--s8-line);border-radius:8px;
+}
+.s8[data-view=drawRoom] .dg-stage .dg-role-head,
+.s8[data-view=drawRoom] .dg-stage .dg-book-page>.dg-kicker{
+  display:table;padding:3px 8px;background:rgba(var(--scene-veil),.93);border-radius:5px;
+}
+.s8[data-view=drawRoom] .dg-stage .dp-pens{padding:5px 7px;background:#fff8e7;border:1px solid var(--dg-line);border-radius:8px}
+.s8[data-view=drawRoom] .dg-stage .dg-player-meta,
+.s8[data-view=drawRoom] .dg-stage .dg-kicker{color:#514d41}
+
+/* A material belongs to its game. The account theme still supplies navigation and controls. */
+.s8[data-drawing-mode=timed]{--studio:url('/client/draw-room-timed.webp');--desk:#f2debd;--edge:#d3b383;--rule:#bd8e51;--leaf:#fff9ed}
+.s8[data-drawing-mode=relay]{--studio:url('/client/draw-room-relay.webp');--desk:#e6e7cd;--edge:#a9ad84;--rule:#7f8d56;--leaf:#fff8e5}
+.s8[data-drawing-mode=bluff]{--studio:url('/client/draw-room-bluff.webp');--desk:#e7dce4;--edge:#bfa7b9;--rule:#917181;--leaf:#fcf5ed}
+.s8[data-view=drawRoom][data-drawing-mode],.s8[data-view=drawLobby][data-drawing-mode]{
+  background:var(--studio) center bottom/cover no-repeat var(--desk);
+}
+@media(min-width:650px){.s8[data-view=drawRoom][data-drawing-mode],.s8[data-view=drawLobby][data-drawing-mode]{
+  background-size:auto 100%;background-size:auto max(100%,650px);
+}}
+.s8[data-view=drawRoom] .dp-content{width:calc(100% - 32px)}
+.s8 .dg-stage[data-phase=waiting]{max-width:580px;margin:0 auto;padding-bottom:28px}
+.s8 .dg-stage[data-phase=waiting] .dg-banner{
+  position:relative;min-height:150px;margin:12px 0 20px;padding:18px 14px 22px 20px;gap:5px;
+  border:0;border-bottom:3px double var(--edge);border-radius:0;background:transparent;box-shadow:none
+}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-art{width:clamp(88px,32vw,132px);mask-image:none;flex:none}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-title{font:750 clamp(28px,8.1vw,38px)/1.18 var(--dg-display);color:#3e342c;margin:5px 0 8px;letter-spacing:.035em}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-kicker{font-size:13px;color:var(--dg-accent)}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-note{color:#594b3b;line-height:1.6;margin:0;max-width:18em;text-wrap:pretty}
+.s8 .dg-stage[data-phase=waiting] .dg-table{background:var(--leaf);padding:19px 18px 9px;border:1px solid var(--edge);border-top:3px solid var(--rule);border-radius:3px 3px 12px 6px;box-shadow:0 3px 0 -1px var(--leaf),0 4px 0 var(--edge),0 6px 16px #50361514}
+.s8 .dg-seating-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--edge)}
+.s8 .dg-seating-head .dg-section-title{padding:0;font-size:19px;color:#413a2e}
+.dg-occupancy{font:650 13px/1.5 system-ui;color:#75624e;font-variant-numeric:tabular-nums}
+.s8 .dg-table .dg-seats{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:5px;margin:13px 0 9px}
+.s8 .dg-seats .dg-player:not(.dg-empty-seat){flex:1 0 100%;display:flex;flex-direction:row;justify-content:flex-start;min-height:40px;padding:2px 0;gap:9px;background:none;border:0;text-align:left}
+.s8 .dg-seats .dg-player:not(.dg-empty-seat) .dg-player-copy{display:flex;gap:8px;align-items:baseline}
+.s8 .dg-seats .dg-empty-seat{height:44px;width:44px;min-height:44px;padding:4px;border:0;box-shadow:none;background:transparent}
+.s8 .dg-seats .dg-empty-seat .dg-avatar{height:33px;width:33px;margin:0;border:1px dashed var(--rule);color:var(--dg-accent);border-radius:50%;background:transparent;font:400 20px/1 system-ui}
+.s8 .dg-seats .dg-empty-seat:not(button)>span:last-child{display:none}
+.s8 .dg-table>.dg-note{margin:3px 0 16px;padding:0;background:none;color:#665949;font-size:14px}
+.s8 .dg-wait-actions{display:flex;gap:9px}.s8 .dg-wait-actions button{margin:0;flex:1 1 0;min-width:0;min-height:46px;border-radius:7px;font-weight:650}
+.s8 .dg-wait-actions .dg-primary{background:var(--dg-accent);color:#fff}.s8 .dg-wait-actions .dg-secondary:disabled{opacity:1;background:#f4efe3;color:#8b8171;border-color:#d9cdb8;font-weight:500}
+.s8 .dg-wait-links{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.s8 .dg-wait-links button{margin:0;padding:4px 2px;min-height:44px;background:none;color:#695947;border:0;box-shadow:none;font-size:13px}
+@media(max-width:350px){.s8 .dg-stage[data-phase=waiting] .dg-banner{padding:10px 4px 14px;min-height:128px}.s8 .dg-stage[data-phase=waiting] .dg-table{padding:15px 13px 6px}.s8 .dg-table .dg-seats{gap:3px}}
+
+.s8 .dg-stage[data-phase=waiting] .dg-banner{min-height:116px;padding:14px 18px 16px;margin:0 0 13px;border-bottom:0}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-art{display:none}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-note{display:table;padding:2px 5px;margin-left:-5px;background:#fff7e0d9;border-radius:3px;max-width:none;color:#4a3a29}
+.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-kicker,.s8 .dg-stage[data-phase=waiting] .dg-banner .dg-title{color:#443224;text-shadow:0 1px 2px #fff4db}
+.s8 .dg-stage[data-phase=waiting] .dg-table{padding-top:14px}
+@media(max-height:680px){.s8 .dg-stage[data-phase=waiting] .dg-banner{min-height:96px;padding:5px 12px 10px;margin-bottom:6px}.s8 .dg-table .dg-seats{margin-top:8px;margin-bottom:4px}.s8 .dg-table>.dg-note{margin-bottom:10px}}
+
+/* An open seating list leaves the illustrated tabletop visible between the names and controls. */
+.s8 .dg-stage[data-phase=waiting] .dg-table{
+  position:relative;isolation:isolate;margin-inline:0;padding:12px 15px 3px;background:none;border:0;border-radius:0;box-shadow:none
+}
+.s8 .dg-stage[data-phase=waiting] .dg-table:before{
+  content:"";position:absolute;inset:-12px -8px 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse closest-side at 44% 45%,#fff7e2ec 12%,#fff7e2c9 60%,#fff7e200 100%)
+}
+.s8 .dg-seating-head{justify-content:flex-start;gap:10px;padding:0;margin-bottom:8px;border:0}
+.s8 .dg-seating-head .dg-section-title{font-size:20px;line-height:1.5;color:#3b3025;text-shadow:0 0 5px #fff7de}
+.s8 .dg-occupancy{background:#fff5dddc;padding:2px 7px;color:#6e5437;border-radius:8px 3px 6px 3px}
+.s8 .dg-table .dg-seats{display:block;margin:0 0 7px}
+.s8 .dg-seated-list{display:flex;gap:4px 9px;align-items:center;flex-wrap:wrap}
+.s8 .dg-seated-list .dg-player:not(.dg-empty-seat){flex:0 1 auto;max-width:100%;height:auto;min-height:38px;padding:3px 8px 3px 2px;background:linear-gradient(90deg,#fff3d580,#fff8e5d9 45%,#fff7e300);border:0;border-radius:12px 5px 8px 10px}
+.s8 .dg-seated-list .dg-player-name,.s8 .dg-seated-list .dg-player-meta{color:#493b2c}
+.s8 .dg-open-seats{display:flex;flex-wrap:wrap;gap:1px;margin:4px 0}
+.s8 .dg-open-seats .dg-empty-seat .dg-avatar{background:#fff6dfb8;border-color:var(--rule);color:var(--dg-accent)}
+.s8 .dg-table>.dg-note{display:table;padding:2px 5px;margin:2px 0 12px -5px;color:#493b2c;background:#fff5ddd6;border-radius:5px 2px 5px 2px}
+.s8 .dg-wait-actions{justify-content:flex-start}.s8 .dg-wait-actions button{flex:0 1 auto;min-width:37%;border-radius:7px 8px 6px 9px}
+.s8 .dg-wait-links{justify-content:flex-start;gap:20px;margin:0}
+.s8 .dg-wait-links button{color:#4f3f32;text-shadow:0 0 5px #fffae6,0 0 3px #fffae6}
+
+/* Open-room view and playing view use the same studio as the approved waiting room. */
+.s8[data-view=drawLobby] .dg-lobby{padding:3px 12px 30px}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner{min-height:118px;padding:9px 0 12px;margin:1px 0 7px;border:0;background:none;box-shadow:none}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner .dg-art{display:none}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner .dg-title{font:750 clamp(28px,8vw,38px)/1.2 var(--dg-display);color:#453429}
+.s8[data-view=drawLobby] .dg-lobby .dg-note{color:#493b2d;line-height:1.6;text-shadow:0 0 3px #fff5de}
+.s8[data-view=drawLobby] .dg-lobby>.dg-primary{min-height:46px;min-width:8em}
+.s8[data-view=drawLobby] .dg-lobby .dg-section-title{margin:24px 0 5px;color:#443528}
+.s8[data-view=drawLobby] .dg-lobby .dg-room-row,.s8[data-view=drawLobby] .dg-lobby .dg-empty{min-width:0;gap:8px;border:0;border-bottom:1px solid #aa8d6566;border-radius:0;padding:8px 1px;background:linear-gradient(90deg,#fff3daef,#fff4ddd6 62%,#fff4dd00)}
+.s8[data-view=drawLobby] .dg-lobby .dg-room-row button{min-height:44px;margin-inline-end:5px}
+.s8[data-view=drawLobby] .dg-lobby .dg-empty-symbol{display:none}
+.s8 .dg-stage .dg-sheet-tag,.s8 .dg-stage .dg-secret,.s8 .dg-stage .dg-ranks li,.s8 .dg-stage .dg-award{background:#fff6e8e6;color:#443c32;overflow-wrap:break-word}
+.s8 .dg-stage .dg-players{row-gap:6px}.s8 .dg-stage .dp-pens button:focus-visible,.s8 .dg-stage input:focus-visible{outline:2px solid var(--dg-accent);outline-offset:1px}

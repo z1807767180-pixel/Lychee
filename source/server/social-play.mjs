@@ -62,6 +62,8 @@ export async function changePlay(q,me,p){
     if(existing){
       if(existing.host!==me||existing.guest!==guest||existing.game!==p.game)reject(409,'邀请编号已使用');
     }else{
+      const pending=await q.first("SELECT id FROM mc_v8_play WHERE game=? AND status='pending' AND ((host=? AND guest=?) OR (host=? AND guest=?)) ORDER BY created DESC LIMIT 1",p.game,me,guest,guest,me);
+      if(pending)return details(q,await match(q,me,pending.id),me);
       await q.run("INSERT INTO mc_v8_play VALUES(?,?,?,?,'pending','{}',?)",id,p.game,me,guest,now);
       const message=randomUUID();
       await q.run("INSERT INTO mc_v8_entries(id,author,client_id,kind,scope,title,body,created) VALUES(?,?,?,'dm',?,'',?,?)",message,me,message,lo+':'+hi,'【一起玩】'+name+'\n好友对局：'+id,now);

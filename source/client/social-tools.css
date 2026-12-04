@@ -135,3 +135,212 @@
 /* Keep the host's back button available while the demo uses its whole play area. */
 .s8 .s8-content.s8-runner-stage{padding:0;height:100%;max-width:none;overflow:hidden}
 .s8-runner-frame{display:block;border:0;width:100%;height:100%;background:#174c45}
+
+/* Game rooms use the current social wallpaper; reading and input surfaces stay local to each activity. */
+.s8[data-play-scene=true]{
+  --page-wash:linear-gradient(180deg,rgba(var(--scene-veil),.61),rgba(var(--scene-veil),.32) 65%,rgba(var(--scene-veil),.10));
+}
+.s8 .s81-game-lobby{max-width:650px;margin:auto;gap:14px}
+.s8 .s81-game-lobby .s81-hero-soup{height:clamp(166px,51vw,225px);border:1px solid #81664177;border-radius:17px 17px 8px 8px;background:#e9d7ab;box-shadow:0 3px 8px #5038191c}
+.s8 .s81-hero-soup>img{width:100%;mask-image:none;object-position:50% 44%}
+.s8 .s81-hero-soup .s81-game-caption{bottom:11px;left:12px;max-width:85%;background:#fff3ddec;padding:8px 13px 7px;border-left:3px solid #8f6538;border-radius:2px 7px 7px 2px;color:#40301f}
+.s8 .s81-hero-soup .s81-game-caption small{background:none;color:#765333;padding:0;font-size:11px}
+.s8 .s81-hero-soup .s81-game-caption h2{font:700 clamp(18px,5.4vw,24px)/1.2 var(--serif,Georgia,serif);margin:3px 0 0}
+.s8 .s81-game-actions{gap:9px}.s8 .s81-game-actions button{min-height:56px}
+.s8 .s81-game-actions .s8-primary small{color:#fff;opacity:.91}
+.s8 [data-game=soup] .s81-game-paper{align-self:start;padding:17px 18px 15px;border:0;border-inline-start:3px solid #947046;border-radius:2px 10px 10px 2px;background:linear-gradient(103deg,#fff6dfef,#fffaf0e6);color:#3f3528;box-shadow:0 3px 7px #4531191c}
+.s8 [data-game=soup] .s81-game-paper small{color:#765333}
+.s8 [data-game=soup] .s81-game-note{margin:0;padding-inline:2px;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=soup] .team-room.soup-room,
+.s8 .s8-direct-tool[data-dest=riddles] .team-room.riddle-room{border:0;background:transparent;box-shadow:none;max-width:650px;margin-inline:auto}
+.s8 .s8-direct-tool[data-dest=soup] .soup-room{height:auto;min-height:0;max-height:none;overflow:visible}
+.s8 .s8-direct-tool[data-dest=soup] .room-nav,.s8 .s8-direct-tool[data-dest=riddles] .room-nav{border:0;background:transparent;padding:3px 0 8px;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=soup] .soup-room>p{align-self:start;background:rgba(var(--scene-veil),.86);border-radius:5px;padding:4px 9px;margin:3px 0 8px;font-size:12px;color:var(--s8-muted)}
+.s8 .soup-room .soup-scroll.case-sheet{flex:none;padding:0;overflow:visible;background:none;max-height:none}
+.s8 .soup-room .case-sheet:before{content:"";display:block;width:100%;height:clamp(120px,40vw,200px);border-radius:12px 12px 2px 2px;background:url('/mobile/case-night.webp') center 45%/cover no-repeat}
+.s8 .soup-room .case-sheet>p{margin:0;padding:15px 16px;border-left:3px solid #a87d42;background:rgba(var(--scene-veil),.93);font-size:15px;line-height:1.65}
+.s8 .soup-room .soup-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px 13px 12px;align-items:end;background:rgba(var(--scene-veil),.88);border:1px solid var(--s8-line);border-radius:10px;margin:12px 0 8px;box-sizing:border-box}
+.s8 .soup-controls label{min-width:0;display:grid;gap:4px;font-size:13px;font-weight:bold;color:var(--s8-ink)}
+.s8 .soup-controls select{width:100%;min-height:42px;font-size:15px}.s8 .soup-controls>small{align-self:center}
+.s8 .soup-controls>button{background:var(--s8-brand);border-radius:9px;border:0;color:white;font-size:16px;min-height:44px;font-weight:700}
+.s8 .soup-controls>a{grid-column:1/-1;justify-self:end;color:var(--s8-muted);font-size:12px}
+.s8 .soup-room .case-workspace{display:flex;flex-direction:column;flex:none;height:calc(100vh - 246px);height:calc(100dvh - 246px);min-height:230px;max-height:670px;overflow:hidden;padding:0;background:transparent;border:0;gap:8px}
+.s8 .soup-room .case-workspace>.night-art{display:block;flex:none;height:clamp(68px,20vw,120px);min-height:0;border-radius:12px 12px 2px 2px;background:url('/mobile/case-night.webp') center 51%/cover no-repeat}
+.s8 .soup-room .case-surface{max-height:39%;overflow:auto;margin:0;background:rgba(var(--scene-veil),.94);border-left:3px solid #9b693f;border-radius:2px 8px 8px 2px;padding:12px 14px}
+.s8 .soup-room .case-surface h2{font-size:clamp(17px,5.1vw,23px);line-height:1.3}
+.s8 .soup-room .case-surface p{font-size:15px;line-height:1.58}
+.s8 .soup-room .case-workspace>.investigation{height:auto;min-height:5.6rem;max-height:30vh;flex:0 1 auto;margin:0;padding:8px 12px;border:1px solid var(--s8-line);border-radius:8px;background:rgba(var(--scene-veil),.85);box-shadow:none}
+.s8 .soup-room .case-modes,.s8 .soup-room .soup-compose{margin:0;padding:2px 0;background:transparent}
+.s8 .soup-room .case-workspace[data-compact=yes]>.night-art{display:none}
+.s8 .soup-room .soup-compose input{min-width:0;background:#fffdf4}
+.s8 dialog.pg-invite-picker{box-sizing:border-box;width:min(calc(100% - 26px),400px);max-height:78vh;max-height:min(78dvh,585px);overflow:auto;padding:20px;border:1px solid var(--s8-line);border-radius:20px;background:var(--s8-card);color:var(--s8-ink);box-shadow:0 15px 60px #25241f45}
+.s8 dialog.pg-invite-picker::backdrop{background:#17271f66}
+.pg-invite-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.pg-invite-head h2{margin:0;font-size:23px}.s8 .pg-invite-close{border:0;background:transparent;color:var(--s8-muted);padding:8px}
+.pg-invite-game{margin:3px 0 14px;font-size:14px;color:var(--s8-muted)}
+.s8 .pg-invite-search{width:100%;min-height:44px;background:#fffcf7;border-radius:9px}
+.pg-invite-list{display:grid;gap:0;margin-top:9px}.s8 .pg-invite-friend{display:flex;align-items:center;gap:10px;min-height:55px;border:0;border-bottom:1px solid var(--s8-line);border-radius:0;background:transparent;text-align:left;padding:7px 1px;box-shadow:none}
+.pg-invite-friend .s8-photo{width:38px;height:38px;border-radius:50%}.pg-invite-friend b{flex:1;min-width:0;overflow-wrap:anywhere}
+.pg-invite-state{color:var(--s8-brand);font-size:13px;font-weight:bold}.pg-invite-feedback:empty{display:none}.pg-invite-feedback{font-size:14px;color:var(--s8-ink)}
+
+
+.s8 .pg-open-invite:before{content:"＋";display:inline-grid;place-items:center;width:23px;height:23px;margin-inline-end:6px;border:1px solid currentColor;border-radius:50%;line-height:1}
+.s8 [data-game=riddles] .pg-open-invite:before,.s8 [data-game=soup] .pg-open-invite:before{float:left;margin:6px 0 0 5px}
+/* Only the six games get illustrated entry tiles. Other toolbox groups keep their normal controls. */
+.s8 .s8-grid.s8-grid-play{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.s8 .s8-grid-play .s8-tool{justify-content:flex-start;text-align:left;padding:4px 8px 4px 4px;min-height:65px;line-height:1.35;background:rgba(var(--scene-veil),.86);border:1px solid var(--s8-line)}
+.s8 .s8-grid-play .s8-tool img{width:46px;height:53px;border-radius:8px;flex:none}
+.s8 [data-game=quiz] .s81-hero-quiz{height:158px;background:#f4ddaa}
+.s8 [data-game=quiz] .s81-game-caption{color:#412e1d}
+.s8 [data-game=quiz] .s81-game-rules{padding:11px 5px;border-block:1px solid var(--s8-line);background:rgba(var(--scene-veil),.86);border-radius:5px}
+.s8 [data-game=quiz] .s8-play-panel{padding:10px 12px;background:rgba(var(--scene-veil),.84);border-radius:12px}
+.s8 [data-game=riddles] .s81-game-paper,.s8 .riddle-room .slip-paper{border:1px solid #cbbb92;border-left:4px solid #829157;border-radius:3px 12px 12px 3px;background:repeating-linear-gradient(0deg,transparent 0 27px,#9a94631b 28px),#fff9e9;color:#3e392b;box-shadow:2px 4px 0 #78683820}
+.s8 [data-game=riddles] .s81-game-decks button{border-radius:4px 10px 10px 4px;min-height:58px;border-left:3px solid var(--s8-brand);background:rgba(var(--scene-veil),.90)}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-scroll{background:transparent}
+.s8 .riddle-room .slip-paper{padding:15px;min-width:0}
+.s8 .riddle-room .riddle-tabs,.s8 .riddle-room .riddle-decks{background:rgba(var(--scene-veil),.87);border-radius:10px;margin:3px 0}
+.s8 .riddle-room .riddle-tabs button,.s8 .riddle-room .riddle-decks button{min-height:39px}
+.s8 .s8-direct-tool.garden-app[data-dest=soup],.s8 .s8-direct-tool.garden-app[data-dest=riddles]{height:auto;min-height:0;overflow:visible;display:block}
+.s8 .s8-direct-tool[data-dest=soup]+button,.s8 .s8-direct-tool[data-dest=riddles]+button{display:block;position:static;margin:12px 0;min-height:42px}
+.s8 .soup-room .case-fold{box-sizing:border-box;width:100%;margin:0;padding:7px 9px;min-height:40px;background:rgba(var(--scene-veil),.94);border:1px solid var(--s8-line);border-radius:7px}
+@media(min-width:760px){.s8 .s8-grid.s8-grid-play{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){.s8 .s8-grid-play .s8-tool{font-size:13px;gap:4px}.s8 .s8-grid-play .s8-tool img{width:36px;height:46px}}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-room>.room-nav{display:none}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-scroll{overflow:visible}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip{display:block;margin:4px 0 8px;background:transparent;box-shadow:none}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{height:107px;max-height:15vh;min-height:62px;background-position:50% 53%;border-radius:10px 10px 0 0}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:21px;line-height:1.4;margin:7px 0 10px}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper textarea{min-height:48px}
+@media(max-height:680px){.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{height:64px}.s8 .s8-direct-tool[data-dest=riddles] .slip-paper{padding:10px 12px}.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:18px}}
+
+/* Give the six games equal room; preserve the selected garden behind the shelf. */
+.s8 .s8-grid.s8-grid-play{gap:10px}
+.s8 .s8-grid-play .s8-tool{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:8px;min-height:72px;padding:8px;align-items:center;text-align:left;border:1px solid var(--s8-line);border-radius:12px;background:rgba(var(--scene-veil),.92)}
+.s8 .s8-grid-play .s8-tool img{width:48px;height:48px;object-fit:cover;border-radius:9px}
+.s8 .s8-game-card-name{display:grid;gap:2px;align-content:center}.s8 .s8-game-card-name small{font-size:11px;color:var(--s8-muted)}
+.s8 .s8-grid-play .s8-tool b{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:350px){.s8 .s8-grid.s8-grid-play{gap:6px}.s8 .s8-grid-play .s8-tool{grid-template-columns:34px minmax(0,1fr);gap:5px;padding:6px;min-height:58px}.s8 .s8-grid-play .s8-tool img{height:34px;width:34px}.s8 .s8-grid-play .s8-tool b{font-size:14px}}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-tabs{display:flex;justify-content:flex-start;gap:18px;background:none;border:0;border-bottom:1px solid var(--s8-line);border-radius:0;padding:0 2px;margin:0}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 5px;min-height:39px;font-size:15px;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-tabs button[aria-pressed=true]{border-bottom-color:var(--s8-brand);font-weight:bold;color:var(--s8-brand)}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-decks{display:flex;align-items:center;justify-content:flex-start;gap:3px;margin:8px 0;padding:0 2px;background:none}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-decks:before{content:"难度";font-size:12px;color:var(--s8-muted);padding-right:5px}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-decks button{min-height:36px;padding:3px 13px;background:rgba(var(--scene-veil),.88);border-radius:5px;font-size:13px}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-decks button[aria-pressed=true]{background:var(--s8-brand);color:#fff}
+
+/* A loose vignette and the answer lines share the garden scene, with no enclosing form card. */
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip{
+  position:relative;isolation:isolate;margin:8px 0 16px;padding:0 15px 14px;overflow:visible;
+  border:0;background:transparent;box-shadow:none;border-radius:0
+}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip:before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;inset:-9px -6px -9px;
+  background:radial-gradient(ellipse closest-side at 48% 46%,rgba(var(--scene-veil),.98) 0%,rgba(var(--scene-veil),.96) 48%,rgba(var(--scene-veil),.70) 77%,rgba(var(--scene-veil),0) 100%);
+}
+.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{
+  position:absolute;z-index:1;top:-6px;right:6px;width:132px;height:84px;max-height:none;min-height:0;
+  background:transparent url('/client/riddle-picnic-friend.webp') right center/contain no-repeat;mask-image:none;border:0;border-radius:0
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper{padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper:after{display:none}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper>small{display:flex;align-items:center;min-height:79px;margin-right:125px;font-size:13px;font-weight:650;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{
+  display:block;position:relative;margin:0 0 18px;padding:1px 2px 3px 0;font-size:22px;line-height:1.57;font-weight:700;letter-spacing:.025em;
+  color:var(--s8-ink);line-break:strict;overflow-wrap:break-word;text-wrap:pretty;text-shadow:0 1px 3px rgba(var(--scene-veil),1),0 0 6px rgba(var(--scene-veil),1)
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper form{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:14px 12px 6px;margin-inline:-6px;border:0
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper form:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:#fff8e6;
+  background:linear-gradient(111deg,#fff9e7 5%,#fff9ec 60%,rgba(var(--scene-veil),.92));
+  clip-path:polygon(1% 6%,10% 3.6%,26% 4%,45% 2.6%,64% 3.4%,82% 1.2%,98.5% 1%,99.4% 12%,99% 32%,99.8% 52%,99.1% 73%,99.6% 94%,94% 96.7%,76% 96%,62% 98%,43% 96.8%,25% 98.4%,9% 97%,.6% 99%,1.4% 85%,.5% 65%,1.3% 44%,.3% 26%)
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper form label{grid-column:1/-1;font-size:13px;line-height:1.5;color:var(--s8-ink)}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper textarea{
+  height:59px;min-height:52px;padding:3px 2px;margin:3px 0;resize:vertical;
+  background:repeating-linear-gradient(0deg,transparent 0px,transparent 25px,#b6a47b88 25.5px,transparent 26.5px) left bottom/100% 27px;
+  color:var(--s8-ink);line-height:27px;font-size:16px;border:0;border-radius:0;box-shadow:none
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper .play-primary{
+  grid-row:2;grid-column:2;align-self:center;min-height:44px;width:auto;padding:6px 14px;margin:0;
+  border:0;border-radius:42% 28% 34% 20% / 18% 24% 15% 22%;color:white;background:var(--s8-brand);font-weight:650;box-shadow:none
+}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-paper .play-primary:disabled{opacity:1;color:#82796b;background:#e5dbca}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-links{grid-row:2;grid-column:1;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:0 10px}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-links button{min-height:44px;margin:0;padding:3px 0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--s8-brand);font-size:12px;white-space:nowrap}
+.s8 .s8-direct-tool[data-dest=riddles] .slip-result{background:rgba(var(--scene-veil),.91);padding:10px;border-radius:13px 5px 12px 7px}
+@media(max-width:350px){
+  .s8 .s8-direct-tool[data-dest=riddles] .riddle-slip{padding-inline:9px}
+  .s8 .s8-direct-tool[data-dest=riddles] .riddle-slip .picnic-art{height:70px;width:110px;top:-6px}
+  .s8 .s8-direct-tool[data-dest=riddles] .slip-paper>small{min-height:65px}
+  .s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:19px;margin-bottom:12px}
+  .s8 .s8-direct-tool[data-dest=riddles] .slip-paper .play-primary{font-size:14px;padding-inline:10px}
+}
+.s8 .soup-room .case-workspace{gap:10px}
+.s8 .soup-room .case-workspace>.night-art{height:60px;flex:none;background-position:50% 46%}
+.s8 .soup-room .case-workspace>.case-surface{max-height:48%;padding:14px 16px;background:#fffaec;border:1px solid #cfb890;border-left:3px solid #82633c;border-radius:2px 8px 8px 2px;text-align:left}
+.s8 .soup-room .case-surface h2{color:#403526;font-size:21px;line-height:1.45;letter-spacing:.015em}
+.s8 .soup-room .case-surface p{font-size:16px;line-height:1.7;color:#3e392e;white-space:pre-line;line-break:strict;overflow-wrap:break-word;text-wrap:pretty}
+.s8 .soup-room .case-workspace[data-compact=yes]>.case-surface{max-height:38%;padding:9px 13px}
+@media(max-width:350px){.s8 .s8-direct-tool[data-dest=riddles] .slip-paper h2{font-size:19px;margin-bottom:11px}.s8 .s8-direct-tool[data-dest=riddles] .riddle-slip{padding-inline:12px}.s8 .s8-direct-tool[data-dest=riddles] .slip-paper textarea{height:53px}}
+
+.s8 .s8-grid.s8-grid-play{gap:0;border-block:1px solid var(--s8-line);background:rgba(var(--scene-veil),.87);padding:0 10px}
+.s8 .s8-grid.s8-grid-play .s8-tool{padding:10px 5px;min-height:66px;border:0;border-radius:0;box-shadow:none;background:transparent;outline:0;border-bottom:1px solid var(--s8-line)}
+.s8 .s8-grid.s8-grid-play .s8-tool:nth-last-child(-n+2){border-bottom:0}
+.s8 .s8-grid.s8-grid-play .s8-tool:focus-visible{outline:2px solid var(--s8-brand);outline-offset:-2px}
+.s8 .s8-grid.s8-grid-play .s8-tool:hover{background:var(--s8-tint)}
+.s8 .soup-room .case-workspace>.case-surface,.s8 .soup-room .case-workspace>.investigation{box-sizing:border-box;margin-inline:0;padding-inline:13px;border:1px solid #d1bfa1;border-radius:6px}
+.s8 .soup-room .case-workspace>.case-surface{border-top:2px solid #987044}
+.s8 .soup-room .case-surface .case-heading,.s8 .soup-room .investigation .case-heading,.s8 .soup-room .case-surface p,.s8 .soup-room .investigation .case-entries{margin-inline:0;padding-inline:0}
+.s8 .soup-room .case-workspace>.investigation{background:rgba(var(--scene-veil),.92)}
+@media(max-width:350px){.s8 .s8-grid.s8-grid-play{padding:0 6px}.s8 .s8-grid.s8-grid-play .s8-tool{padding:8px 3px;min-height:56px}}
+@media(min-width:760px){.s8 .s8-grid.s8-grid-play .s8-tool:nth-last-child(-n+3){border-bottom:0}}
+
+/* Keep lobby information on the chosen garden scene. Each game keeps its own reading surface. */
+.s8 .s81-game-lobby{align-content:start;gap:13px}
+.s8 .s81-game-lobby .s81-game-note{line-height:1.7;overflow-wrap:break-word;line-break:strict}
+.s8 .s81-game-lobby .s81-game-actions{display:flex;align-items:stretch;justify-content:flex-start;gap:9px}
+.s8 .s81-game-lobby .s81-game-actions button{min-width:0;padding:7px 11px;line-height:1.4}
+.s8 .s81-game-lobby .s81-game-actions .pg-open-invite:before{float:none;display:none}
+.s8 .s81-game-lobby .s81-game-actions button:only-child{flex:0 1 auto;min-width:9em;min-height:44px}
+.s8 [data-game=quiz] .s81-hero-quiz{
+  height:156px;background:transparent;border:0;border-radius:0;box-shadow:none;isolation:isolate;
+}
+.s8 [data-game=quiz] .s81-hero-quiz>img{
+  width:59%;object-fit:contain;object-position:center right;mix-blend-mode:multiply;
+  mask-image:radial-gradient(ellipse 70% 75% at 63% 50%,#000 54%,transparent 96%)
+}
+.s8 [data-game=quiz] .s81-game-caption{max-width:47%;left:0;bottom:23%;padding-left:3px}
+.s8 [data-game=quiz] .s81-game-caption small,.s8 [data-game=quiz] .s81-game-caption h2{color:var(--s8-ink);text-shadow:0 0 4px var(--s8-paper)}
+.s8 [data-game=quiz] .s81-game-rules{display:flex;text-align:left;align-items:center;padding:9px 6px;gap:0;border-radius:0;border:0;border-block:1px solid var(--s8-line);background:linear-gradient(90deg,rgba(var(--scene-veil),.86),rgba(var(--scene-veil),.55))}
+.s8 [data-game=quiz] .s81-game-rules>div{flex:1;min-width:0;padding-inline:9px}
+.s8 [data-game=quiz] .s8-play-panel{background:transparent;border:0;border-radius:0;padding:2px 0;box-shadow:none}
+.s8 [data-game=quiz] .s8-play-person{background:linear-gradient(90deg,rgba(var(--scene-veil),.80),rgba(var(--scene-veil),.55));padding-inline:8px}
+.s8 [data-game=gomoku] .s81-hero-gomoku{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;align-items:center;gap:10px}
+.s8 [data-game=gomoku] .s81-line-head{grid-column:1/-1;margin:0}
+.s8 [data-game=gomoku] .s81-chess-tray{padding:15px 10px 22px;border-radius:9px 6px 12px 6px}
+.s8 [data-game=gomoku] .s81-chess-board{width:125px;width:min(35vw,155px)}
+.s8 [data-game=gomoku] .s81-game-seats{display:grid;justify-content:start;align-content:center;gap:7px;padding:5px 4px;margin:0;border:0;border-radius:0;background:transparent;text-shadow:0 0 4px var(--s8-paper);line-height:1.4}
+.s8 [data-game=gomoku] .s81-game-seats>span{font-size:12px}
+.s8 [data-game=gomoku] .s81-game-note{padding:7px 10px;background:rgba(var(--scene-veil),.85);border-inline-start:2px solid #a58653}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;padding:10px 0;border-block:1px solid var(--s8-line)}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools label{display:grid;gap:5px;font-size:13px;font-weight:650}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools select{width:100%;min-height:44px;font-size:16px;background:rgba(var(--scene-veil),.94)}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools~.bot-actions button:first-child{background:var(--s8-brand);color:#fff;min-height:44px;min-width:8em;border-radius:8px}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools~.bot-actions button:last-child{display:none}
+.s8 [data-game=riddles] .s81-hero-riddles{height:91px;margin:0;background:transparent;border:0;border-radius:0;text-align:right}
+.s8 [data-game=riddles] .s81-hero-riddles img{width:auto;max-width:65%;height:100%;object-fit:contain;mix-blend-mode:normal;mask-image:none}
+.s8 [data-game=riddles] .s81-game-paper{margin:-4px 0 0;padding:12px 10px 9px;max-width:100%;background:linear-gradient(92deg,rgba(var(--scene-veil),.92),rgba(var(--scene-veil),.83) 63%,rgba(var(--scene-veil),.05));box-shadow:none;border:0;border-radius:0}
+.s8 [data-game=riddles] .s81-game-paper p{font:700 19px/1.58 var(--serif,Georgia,serif);line-break:strict;overflow-wrap:break-word;color:var(--s8-ink)}
+.s8 [data-game=riddles] .s81-game-decks{gap:0;border-block:1px solid var(--s8-line)}
+.s8 [data-game=riddles] .s81-game-decks button{background:rgba(var(--scene-veil),.83);border:0;border-radius:0;min-height:50px;box-shadow:none}
+.s8 [data-game=riddles] .s81-game-decks button+button{border-inline-start:1px solid var(--s8-line)}
+.s8 [data-game=soup] .s81-hero-soup{border:none;box-shadow:none}
+.s8 [data-game=soup] .s81-game-paper{padding:12px 13px;background:linear-gradient(100deg,#fff8e6f5,#fff8e5df 66%,#fff8e54d);border:0;border-radius:2px 8px 10px 3px;box-shadow:none}
+.s8 [data-game=soup] .s81-game-paper h3{font:700 20px/1.4 var(--serif,Georgia,serif)}
+.s8 [data-game=soup] .s81-game-paper p{line-height:1.65;overflow-wrap:break-word;line-break:strict}
+.s8 dialog.pg-invite-picker{padding:16px 17px 12px;border-radius:16px;max-width:390px}
+.s8 .pg-invite-head{padding-bottom:5px}.s8 .pg-invite-head h2{font-size:21px;line-height:1.45}
+.s8 .pg-invite-close{min-height:44px;padding:4px 6px}.s8 .pg-invite-friend .pg-invite-state{font-weight:650;white-space:nowrap}
+.s8 .pg-invite-list{max-height:46vh;overflow:auto;overscroll-behavior:contain}.s8 .pg-invite-friend{width:100%}
+@media(max-width:350px){.s8 [data-game=quiz] .s81-hero-quiz{height:123px}.s8 [data-game=gomoku] .s81-hero-gomoku{grid-template-columns:minmax(0,1fr) 6em;gap:7px}.s8 [data-game=riddles] .s81-hero-riddles{height:78px}}
