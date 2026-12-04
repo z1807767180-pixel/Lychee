@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>荔枝小画家 · 流程看图</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f1ece1;color:#283b34;font:16px/1.55 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(14px,3.4vw,58px);background:#faf7ef;border-bottom:1px solid #d8d1c3}.brand{display:flex;align-items:center;gap:10px;font-weight:750}.brand img{width:40px;height:40px;border-radius:10px}.brand small{color:#696a58;font-size:13px;font-weight:500;margin-left:3px}.bar nav{display:flex;align-items:center;gap:7px}button,a,select{font:inherit}button,select,.link{border:1px solid #c9c4b5;border-radius:7px;color:#2e4438;background:#fffdf6;padding:7px 12px;cursor:pointer;text-decoration:none}button:hover,select:hover,.link:hover{background:#eee9dc}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b65437;outline-offset:3px}.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);align-items:start;gap:clamp(18px,5vw,68px);padding:22px clamp(12px,2.7vw,40px)}.stage{display:grid;justify-items:center;min-width:0}.frame{display:inline-block;position:relative;line-height:0;max-width:100%;border-radius:9px;overflow:hidden;box-shadow:0 5px 28px #3b38271d;background:#fbf5e4}.frame>img{display:block;width:auto;height:auto;max-height:calc(100dvh - 125px);max-width:100%}.hot{position:absolute;border:0;margin:0;padding:0;background:transparent;border-radius:5px}.hot:hover,.hot:focus-visible{background:#bbb17b26;outline:2px dashed #8d5132;outline-offset:-2px}.side{padding:clamp(4px,6.5vh,70px) 0 10px}.side h1{margin:0 0 10px;font:600 clamp(25px,3.4vw,40px)/1.25 Georgia,"Songti SC",SimSun,serif;color:#234534}.desc{margin:0 0 18px;line-height:1.8;max-width:31em}.choices{display:grid;gap:8px}.choices button{display:block;text-align:left;padding:10px 15px;min-height:43px;background:#fffdf7}.choices button:first-child{background:#355942;color:#fffaf0;border-color:#355942}.choices button:hover{filter:brightness(.94)}.jump{margin-top:25px;border-top:1px solid #d6cdbc;padding-top:16px;display:flex;gap:10px;align-items:center;font-size:14px;color:#595f51}.jump select{min-width:0;max-width:100%;flex:1}.original{display:inline-block;margin-top:13px;color:#4a594c;font-size:14px;text-underline-offset:3px}.back[disabled]{opacity:.4;cursor:auto}.sr{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}@media(max-width:690px){.bar{padding:7px 10px}.brand img{width:30px;height:30px}.brand small{display:none}.bar button{font-size:13px;padding:5px 8px}.layout{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:12px}.frame>img{max-height:min(65dvh,720px)}.side{padding:0 3px 12px}.side h1{font-size:22px;margin-bottom:4px}.desc{font-size:14px;margin-bottom:10px}.choices{display:flex;flex-wrap:wrap;gap:6px}.choices button{width:auto;min-height:37px;padding:6px 12px;font-size:14px}.jump{margin-top:15px;padding-top:10px}}
+
+#soundToggle{white-space:nowrap}#soundToggle[aria-pressed=true]{color:#36583f;background:#e6ebdb;border-color:#bbc7b0}.audition{padding-top:15px}.audition button{font-size:14px}.audition small{display:block;font-size:13px;color:#646758}.frame .scene-sound{position:absolute;left:76.92%;top:.59%;width:20.77%;height:4.74%;padding:0;line-height:1;border:0;border-radius:4px;color:#2d4639;background:#f9f4e6;font-size:0;container-type:inline-size}.scene-sound>span{display:inline-flex;justify-content:center;align-items:center;gap:4cqw;font-size:17cqw;font-weight:600;white-space:nowrap}.scene-sound svg{width:20cqw;height:20cqw}.scene-sound[hidden]{display:none}.scene-sound:focus-visible{outline:2px dashed #955e38;outline-offset:-2px}@media(max-width:690px){.bar{flex-wrap:wrap;gap:4px}.bar nav{gap:4px}.bar .brand span{white-space:nowrap}.bar nav button{font-size:12px;padding:5px 7px}.audition{padding-top:7px}}
+</style>
+<header class="bar"><div class="brand"><img src="入口/荔枝小画家-入口图标.png" alt=""><span>荔枝小画家 <small>流程看图</small></span></div><nav><button type="button" id="soundToggle" aria-label="音效开关">声音开</button><button class="back" id="back" type="button">上一步</button><button id="restart" type="button">回到入口</button></nav></header>
+<main class="layout"><section class="stage" aria-label="手机设计图"><div class="frame" id="frame"><img id="screen" alt=""><span id="hot"></span><button type="button" id="sceneSound" class="scene-sound" aria-label="音效开关" hidden></button></div></section><section class="side" aria-live="polite"><h1 id="heading"></h1><p class="desc" id="description"></p><div class="choices" id="choices"></div><div class="audition"><button id="audition" type="button">试听抓到</button> <button id="auditionMiss" type="button">试听逃脱</button><small id="audioNote">同一段鼓点，抓到时欢呼，逃脱时惋惜</small></div><label class="jump">查看页面<select id="jump"></select></label><a class="original" id="original" target="_blank" rel="noopener">打开当前单张原图</a></section></main>
+<script src="音效设计.js"></script>
+<script>
+'use strict';
+const pages={
+entry:['工具箱里的入口','入口/01-工具箱一起玩.png','打开「一起玩」里的荔枝小画家。',[['打开荔枝小画家','home',[6.6,46.8,43.4,8.2]]]],
+home:['画室首页','前半/01-首页.png','首次玩会在画纸上得到一句引导。玩过后，从同一个按钮直接开画。',[['开始作画 · 首次进入','intro',[18,86,65,12]],['开始作画 · 已玩过','fresh'],['返回一起玩','entry',[1.5,1,32,8]]]],
+intro:['第一次打开画纸','前半/02-首次引导.png','看到第一条线索就可以动笔。画笔、橡皮、填色和撤销都在原位。',[['动笔，继续听线索','paint',[3,11,94,49]],['看下一条线索','paint',[87,62,10,8]],['换一案','fresh',[86,6,13,5]],['回到画室','home',[0,0,12,6]]]],
+paint:['边听边画','前半/03-正常作画.png','你已经画出一个上窄下鼓的轮廓，可以继续翻线索，也可以现在交画。',[['交画','check',[80,0,19,6]],['听第三条线索','paintThird',[87,62,10,8]],['看首画直接抓到的示例','checkFirst'],['换一案','fresh',[86,6,13,5]],['回到画室','home',[0,0,12,6]]]],
+paintThird:['听第三条线索','前半/05-第三条线索.png','翻线索时，你刚画的轮廓和画笔原位保留。',[['交画','check',[80,0,19,6]],['回到第二条线索','paint',[66,62,15,8]],['换一案','fresh',[86,6,13,5]]]],
+check:['交画后短暂核对','后半/01-交画核对.png','刚交的初稿先停留片刻，再揭晓第一次核对的结果。',[['查看第一次核对结果','miss']]],
+miss:['第一次没抓到','后半/02-第一次没抓到.png','目击者再补一句。你可以在原画上再补一次，也可以现在看答案。',[['在原画上补一次','retry',[5,79,90,8]],['直接看答案','escape',[5,88,90,8]]]],
+retry:['保留原画补一次','后半/03-保留原画补画.png','原来的轮廓还在。根据新线索补上几笔后，再交一次画。',[['交补画','checkAgain',[80,0,19,6]],['回看原来证词','revisit',[72,64,25,8]]]],
+revisit:['补画时回看证词','后半/09-回看禾姨证词.png','核对原来的说法后，回到正在补的那张画纸。',[['继续查看原证词','revisitTwo',[85,63,13,8]],['返回我的补画','retry']]],
+revisitTwo:['回看第二条证词','后半/10-回看阿舟证词.png','查看收摊的阿舟对颜色和细杆的描述。',[['继续查看原证词','revisitThree',[85,63,13,8]],['返回我的补画','retry']]],
+revisitThree:['回看第三条证词','后半/11-回看陈伯证词.png','查看修表的陈伯对底座的描述。',[['重新查看第一条','revisit',[85,63,13,8]],['返回我的补画','retry']]],
+checkFirst:['首画直接抓到 · 交画核对','后半/08-补画交画核对.png','在这个例子中，玩家第一稿就画出了向下的光线，交画后直接核对。',[['揭晓真身','winFirst']]],
+checkAgain:['第二次交画核对','后半/08-补画交画核对.png','这次交的是补过的画。核对结束后直接揭晓真身。',[['查看补画抓到','win'],['查看补画后逃脱','escapeAgain']]],
+win:['补画抓到','后半/04-抓到与真身.png','把你交的补稿和真身摆在一起。',[['画下一案','fresh',[5,79,90,8]],['回到画室','home',[5,88,90,8]]]],
+winFirst:['首画直接抓到','后半/04-抓到与真身.png','首次核对就抓到时，直接用初稿和真身比对。',[['画下一案','fresh',[5,79,90,8]],['回到画室','home',[5,88,90,8]]]],
+escape:['这次直接看答案','后半/05-逃脱与真身.png','这条分支展示你第一次提交的画，旁边就是真身。',[['画下一案','fresh',[5,79,90,8]],['回到画室','home',[5,88,90,8]]]],
+escapeAgain:['补画后仍然逃脱','后半/06-补画后逃脱.png','即使没抓到，最后展示的也应是你刚交的补稿。',[['画下一案','fresh',[5,79,90,8]],['回到画室','home',[5,88,90,8]]]],
+fresh:['普通新案 · 空白画纸','前半/04-普通新案.png','换案、画下一案和以后再玩，都会拿到一张空白画纸，从新案第一条线索开始。',[['回看《夜市的亮光》作画示例','paint'],['回到画室','home',[0,0,12,6]]]]
+};
+const by=id=>document.getElementById(id);
+let current='',trail=[];
+const choice=(title,destination)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.addEventListener('click',()=>go(destination));return b;};
+function go(id,record=true){if(!Object.hasOwn(pages,id))return;const interacted=!!current;if(record&&current&&current!==id)trail.push(current);current=id;PainterAudio.enter(id,interacted);showSound();history.replaceState(null,'','#'+id);const [name,src,description,options]=pages[id];by('heading').textContent=name;by('description').textContent=description;by('screen').src=src;by('screen').alt=name+'的手机设计图';by('original').href=src;by('choices').replaceChildren();by('hot').replaceChildren();for(const [label,next,area] of options){by('choices').append(choice(label,next));if(area){const b=choice(label,next);b.className='hot';b.textContent='';b.setAttribute('aria-label',label);b.title=label;const [x,y,w,h]=area;b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';by('hot').append(b);}}by('jump').value=id;by('back').disabled=trail.length===0;}
+function showSound(){
+  const enabled=PainterAudio.enabled,label=enabled?'声音开':'声音关';
+  by('soundToggle').textContent=label;by('soundToggle').setAttribute('aria-pressed',String(enabled));
+  by('soundToggle').setAttribute('aria-label',label+'，点击切换');
+  const scene=by('sceneSound');scene.hidden=!PainterAudio.supports(current);
+  scene.setAttribute('aria-pressed',String(enabled));scene.setAttribute('aria-label',label+'，点击切换');
+  const speaker='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/>';
+  const mark=enabled?'<path d="M15.5 8a6 6 0 010 8m3-10.5a9.5 9.5 0 010 13"/>':'<path d="m16 9 5 6m0-6-5 6"/>';
+  scene.innerHTML='<span>'+speaker+mark+'</svg>'+label+'</span>';
+  by('audition').textContent=enabled?'试听抓到':'开声音试听抓到';
+  by('auditionMiss').textContent=enabled?'试听逃脱':'开声音试听逃脱';
+  by('audioNote').textContent='同一段鼓点，抓到时欢呼，逃脱时惋惜';
+}
+by('soundToggle').addEventListener('click',PainterAudio.toggle);
+by('sceneSound').addEventListener('click',PainterAudio.toggle);
+by('audition').addEventListener('click',()=>PainterAudio.preview('win'));
+by('auditionMiss').addEventListener('click',()=>PainterAudio.preview('miss'));
+window.addEventListener('painter-audio-change',showSound);
+window.addEventListener('painter-audio-error',e=>{by('audioNote').textContent=e.detail+'，可打开同目录的 WAV 试听。';});
+for(const [id,[title]] of Object.entries(pages)){const opt=document.createElement('option');opt.value=id;opt.textContent=title;by('jump').append(opt);}
+by('jump').addEventListener('change',e=>go(e.target.value));by('restart').addEventListener('click',()=>{trail=[];go('entry',false);});by('back').addEventListener('click',()=>{if(trail.length)go(trail.pop(),false);});go(Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'entry',false);
+</script></html>
