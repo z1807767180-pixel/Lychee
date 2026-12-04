@@ -26,13 +26,23 @@
       url.searchParams.set(name, edition);
     location.replace(url.href);
   }
-  function chooseNative() { if (isLycheeAndroid()) run('android'); }
+  function chooseNative() {
+    if (!isLycheeAndroid()) return;
+    var version = window.lycheeAndroidShellVersion;
+    if (!version) return;
+    var match = /^(\d{1,2})\.(\d{1,2})\.\d{1,2}$/.exec(version);
+    var current = match && (+match[1] > 8 || +match[1] === 8 && +match[2] >= 3);
+    run(current ? 'android-current' : 'android');
+  }
   window.addEventListener('lychee:android-ready', chooseNative);
   chooseNative();
   // The A8.2.8 recovery callback recognizes lychee-launch after onPageFinished.
   // Other Android webviews have no Lychee bridge and continue to the website.
   window.addEventListener('load', function () {
-    setTimeout(function () { run(isLycheeAndroid() ? 'android' : 'web'); }, 1200);
+    setTimeout(function () {
+      chooseNative();
+      run(isLycheeAndroid() ? 'android' : 'web');
+    }, 1200);
   });
 }());
 </script>

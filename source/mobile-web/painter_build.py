@@ -10,15 +10,20 @@ FILES = ('painter-judge.py', 'painter-lamp.webp', 'painter-bell.webp', 'painter-
 
 
 def mobile_painter(files):
-    """Enable the verified app entrance on the published mobile web client."""
+    """Include the Painter entrance and assets in the mobile and desktop clients."""
     script = files['client/social-v8.js'].decode('utf8')
     edits = (
         ("new Set(['drawModes'", "new Set(['painter','drawModes'"),
         ("const toolLinks=[[", "const toolLinks=[['painter','荔枝小画家','/client/painter-assets/icon.webp'],["),
         ("  function mount(root,account,access,initialGroup){", """  function mount(root,account,access,initialGroup){
-    const painterEnabled=()=>!window.lycheeAndroidShellVersion&&!window.lycheeShellSettings&&
-      window.Capacitor?.getPlatform?.()!=='android'&&
-      !window.webkit?.messageHandlers?.lycheeAPI;"""),
+    function painterEnabled(){
+      if(window.webkit?.messageHandlers?.lycheeAPI)return false;
+      const reported=window.lycheeAndroidShellVersion;
+      const shell=reported?/^(\\d{1,2})\\.(\\d{1,2})\\.\\d{1,2}$/.exec(reported):
+        /(?:^|\\s)LycheeFriends\\/(\\d{1,2})\\.(\\d{1,2})\\.\\d{1,2}(?:\\s|$)/.exec(navigator.userAgent);
+      if(shell)return Number(shell[1])>8||Number(shell[1])===8&&Number(shell[2])>=3;
+      return !reported&&!window.lycheeShellSettings&&window.Capacitor?.getPlatform?.()!=='android';
+    }"""),
         ("    function go(view,params={},replace=false){", """    function go(view,params={},replace=false){
       if(view==='painter'&&!painterEnabled())return;
       const painterUrl=new URL(location.href);
