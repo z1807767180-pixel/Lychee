@@ -12,7 +12,7 @@ Windows、安卓和手机网页都可以到「荔枝园 → 画里有话」给�
 
 | 设备 | 使用入口 | 开发入口 |
 | --- | --- | --- |
-| Windows 电脑 | 已安装荔枝可在「我 → 设置 → 检查更新」升到 W8.2.4。[首次安装](https://lychee-link-check.onrender.com/windows-update/download.html) | [Windows 工程](source/desktop/) |
+| Windows 电脑 | 已安装荔枝可在「我 → 设置 → 检查更新」升到 W8.2.5。[首次安装](https://lychee-link-check.onrender.com/windows-update/download.html) | [Windows 工程](source/desktop/) |
 | 安卓手机 | 打开「我 → 设置 → 检查安卓更新」升到 A8.2.4，按系统提示确认。[首次安装](https://lychee-link-check.onrender.com/android-update/download.html) | [安卓说明](source/android/FRIENDS.md) |
 | 手机及 iPhone 主屏幕网页版 V8.2.4 | [打开原手机网页](https://lychee-link-check.onrender.com/mobile/)，重新打开或刷新即可。 | [网页发布说明](source/mobile-web/README.md) |
 | iOS 原生试验版 | 当前源码 7.0.0，历史 6.4.7 有未签名构建。7.0.0 待 Mac 编译和 Apple 真机签名。当前供朋友使用的入口是上一行的网页版。 | [iOS 原生工程](source/ios/) |

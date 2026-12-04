@@ -1,0 +1,62 @@
+{
+  "version": "8.2.5",
+  "previousVersion": "8.2.4",
+  "verifiedAt": "2026-12-04T03:25:58.045791+00:00",
+  "githubRelease": {
+    "commit": "70b5f2114c339cde74148c4af48602e56374c29c",
+    "tag": "windows-v8.2.5",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.5",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 24160256,
+        "sha256": "c52c74958c0f6e3530baddc51a24cf250cac34531f4e1ff03462d989f2a37dd9",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.5/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 23707648,
+        "sha256": "0bcc48a1fda998af14bca3444d8e97e064740fadf3ed66d5b8003f40ac7ab6d9",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.5/Lychee.msi"
+      }
+    ]
+  },
+  "productionWebCommit": "d6ed121fff5b80c70601b69c21194ee0ce466b1e",
+  "officialDownloads": {
+    "verifiedAt": "2026-12-04T03:25:58.045791+00:00",
+    "feed": "https://lychee-link-check.onrender.com/windows-update/stable.json",
+    "version": "8.2.5",
+    "manifestSha256": "b318739145c6ce50cdaf4822a6ce1b5ef2c3947b4806b326b257cbfacb0ad04c",
+    "assets": [
+      {
+        "path": "/windows-update/windows-v8.2.5/Lychee.exe",
+        "length": 24160256,
+        "sha256": "c52c74958c0f6e3530baddc51a24cf250cac34531f4e1ff03462d989f2a37dd9",
+        "status": 200
+      },
+      {
+        "path": "/windows-update/windows-v8.2.5/Lychee.msi",
+        "length": 23707648,
+        "sha256": "0bcc48a1fda998af14bca3444d8e97e064740fadf3ed66d5b8003f40ac7ab6d9",
+        "status": 200
+      }
+    ]
+  },
+  "isolatedTests": {
+    "previousShell": "8.1.10",
+    "freshDamagedRuntimeFixture": {
+      "testBuildVersion": "8.2.4",
+      "sameRuntimeRepairSource": "fd9a3c6ea034d6470b85cb798333dedc30f7c25f",
+      "exeAndMsiRestoredRuntime": true,
+      "existingAccountAndDataRetained": true
+    },
+    "previousFailedMsiRollback": {
+      "downloaded": "exe",
+      "openedVersion": "8.2.5",
+      "sameInstallationDirectory": true,
+      "dataRetained": true,
+      "msiRegistrationRepaired": false
+    }
+  },
+  "limits": "软件内升级使用隔离测试身份。旧 MSI 回退登记仍未修复。负责人原机结果待反馈。"
+}
