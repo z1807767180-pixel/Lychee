@@ -4,6 +4,8 @@ import {drawingSchema} from './drawing-social.mjs';
 import {playSchema} from './social-play.mjs';
 
 const schema=[
+  "CREATE TABLE IF NOT EXISTS mc_chat_recall_revision(topic TEXT PRIMARY KEY,revision INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS mc_chat_recall_state(entry TEXT PRIMARY KEY,recalled INTEGER NOT NULL)",
   'CREATE TABLE IF NOT EXISTS mc_v815_group_media(garden TEXT NOT NULL,kind TEXT NOT NULL,revision TEXT NOT NULL,jpeg TEXT NOT NULL,PRIMARY KEY(garden,kind))',
   'CREATE TABLE IF NOT EXISTS mc_v813_dm_photo(entry TEXT PRIMARY KEY,jpeg TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS mc_v81_post_photo(post TEXT PRIMARY KEY,jpeg TEXT NOT NULL)',

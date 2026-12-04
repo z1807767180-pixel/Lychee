@@ -47,6 +47,38 @@
     const match=/^【一起玩】(限时猜画|传画接龙|真假画名)\n好友画室：([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i.exec(body);
     return match?{mode:drawingModes[match[1]],id:match[2]}:null;
   }
+  function gameCard(body){
+    const draw=drawingInvitation(body);
+    if(draw)return {kind:'drawing',title:body.split('】')[1].split('\n')[0],params:draw};
+    const play=invitation(body);
+    return play?{kind:'play',title:titles[play.dest],params:play}:null;
+  }
+  async function enterInvitation(ui,card,received,button){
+    if(button.disabled)return;
+    button.disabled=true;button.setAttribute('aria-busy','true');
+    try{
+      const p=card.params;
+      if(card.kind==='drawing'){
+        if(!ui.drawingEnabled)throw Error('当前客户端暂不能打开画室。');
+        if(received)await ui.api.write('drawJoin',{id:p.id});
+        await ui.go('drawRoom',p);
+      }else{
+        if(received){
+          const room=await ui.api.read('playMatch',{id:p.match});
+          if(room.game!==p.dest)throw Error('这张邀请与对局不符。');
+          if(room.status==='pending'&&room.side===1)await ui.api.write('playRespond',{id:p.match,decision:'accept'});
+          else if(!['pending','active'].includes(room.status))throw Error('这场对局已经结束。');
+        }
+        await ui.go('tool',p);
+      }
+    }catch(error){ui.notice(error.message||'暂时无法进房，请重试。');}
+    finally{button.disabled=false;button.removeAttribute('aria-busy');}
+  }
+  function inviteButton(ui,card,received,label){
+    const button=ui.btn(label||(received?'接受并进入房间':'回到房间'),()=>enterInvitation(ui,card,received,button),'pg-invite-message');
+    button.setAttribute('aria-label',(label||button.textContent)+' · '+card.title);
+    return button;
+  }
   // A native dialog keeps keyboard focus and the Android back/cancel action inside the picker.
   function friendPicker(ui,{game,load,invite,openSent}){
     const {h,btn}=ui,dialog=h('dialog',null,'pg-invite-picker');
@@ -381,5 +413,5 @@
     else direct();
     return ()=>{disposed=true;clear();};
   }
-  window.LycheeSocialTools={mount,invitation,drawingInvitation,friendPicker,loadRuntime,scopedWindow,title:dest=>titles[dest]};
+  window.LycheeSocialTools={mount,invitation,drawingInvitation,gameCard,inviteButton,friendPicker,loadRuntime,scopedWindow,title:dest=>titles[dest]};
 })();

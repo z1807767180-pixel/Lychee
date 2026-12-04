@@ -217,3 +217,24 @@
 .dg-chat form button{font:inherit;min-height:42px;padding:0 12px}.dg-chat [role=status]{display:block;margin-bottom:6px}
 .s8 .dg-chat-preview:not([hidden]){position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px)) auto;z-index:14;display:grid;gap:2px;max-width:min(84vw,340px);padding:7px 12px;border:1px solid #c7cbb7;border-radius:12px;background:#fffdf7;color:#314235;text-align:left;box-shadow:0 2px 8px #26382924;font:inherit;font-size:13px;line-height:1.4}
 .dg-chat-preview span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+/* The room keeps one line of conversation in its original chat slot, even while drawing. */
+.s8 .dg-room-strip{position:sticky;top:0;z-index:3;padding:0 8px;box-sizing:border-box;min-height:44px;background:var(--s8-surface,#fffdf3)}
+.s8 .dg-room-strip .dg-chat-browse,.s8 .dg-room-strip form{display:flex;align-items:center;gap:4px;height:42px;margin:0}
+.s8 .dg-room-strip [hidden]{display:none!important}
+.dg-chat-line{min-width:0;flex:1;display:grid;align-content:center;line-height:1.15}
+.dg-chat-line>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--s8-brand,inherit)}
+.dg-chat-line>span{overflow:auto;white-space:nowrap;scrollbar-width:none;font-size:14px;padding:2px 0}
+.s8 .dg-room-strip button{background:none;border:0;color:var(--s8-ink,inherit);font:inherit;padding:0 5px;box-shadow:none;min-height:34px}
+.s8 .dg-room-strip .dg-chat-write,.s8 .dg-room-strip form button[type=submit]{min-height:30px;padding:3px 9px;border:1px solid currentColor;border-radius:8px;font-size:13px;font-weight:700}
+.s8 .dg-room-strip .dg-chat-prev,.s8 .dg-room-strip .dg-chat-next,.s8 .dg-room-strip .dg-chat-cancel{font-size:20px;min-width:28px}
+.s8 .dg-room-strip input{background:transparent;color:inherit;border:0;border-bottom:1px solid var(--s8-line,#b9afa1);border-radius:0;height:35px}
+.s8 .dg-room-strip .dg-chat-line:has(.dg-chat-retry){grid-template-columns:minmax(0,1fr) auto}
+.dg-chat-line .dg-chat-retry{grid-column:2;grid-row:1/3;font-size:12px;min-height:28px}
+.dg-room-strip .dg-chat-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.s8 .dg-stage .dg-exit-room{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:7px;min-height:37px;padding:5px 12px;font-weight:700}
+.dp-viewport{overflow:hidden;position:relative;touch-action:none}
+.dp-viewport canvas{transform-origin:0 0;display:block}
+.dp-viewport.is-panning canvas,.dp-viewport:active:not(:has(.dp-writable)){cursor:grab}
+.s8 .dp-view-controls{display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;margin:2px 0;max-width:100%}
+.s8 .dp-view-controls button{min-height:32px;min-width:29px;padding:2px 5px;border-radius:5px;font:inherit;font-size:12px}
+.s8 .dp-view-controls button[aria-pressed=true]{outline:2px solid var(--dg-accent,currentColor);outline-offset:-2px}

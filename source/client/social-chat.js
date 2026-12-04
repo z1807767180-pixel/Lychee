@@ -33,6 +33,93 @@
       throw Error('图片较大，请裁剪后重试');
     }finally{URL.revokeObjectURL(url);}
   }
+  let activePhoto=null;
+  function openChatPhoto(ui,src,trigger){
+    if(activePhoto)return;
+    const {h,btn,main}=ui;
+    const viewer=h('dialog',null,'s8-image-preview chat-photo-viewer');
+    viewer.setAttribute('aria-label','聊天图片预览');
+    const stage=h('div',null,'chat-photo-stage'),picture=h('img');
+    picture.alt='聊天原图';picture.draggable=false;
+    const bar=h('div',null,'chat-photo-bar'),zoom=h('div',null,'chat-photo-zoom');
+    const close=btn('关闭',requestClose,'chat-photo-close');
+    const less=btn('−',()=>zoomAt(scale/1.3)),more=btn('＋',()=>zoomAt(scale*1.3));
+    const reset=btn('100%',()=>{scale=1;x=0;y=0;paint();},'chat-photo-percent');
+    less.setAttribute('aria-label','缩小图片');more.setAttribute('aria-label','放大图片');reset.setAttribute('aria-label','恢复适应屏幕');
+    const status=h('p','正在载入图片…','chat-photo-status');
+    zoom.append(less,reset,more);bar.append(close);stage.append(picture,status);viewer.append(bar,stage,zoom);
+    const scroller=main.closest('.s8-scroll'),scrollTop=scroller?.scrollTop;
+    const points=new Map(),token=Date.now().toString(36)+Math.random().toString(36).slice(2);
+    let x=0,y=0,scale=1,baseW=0,baseH=0,hasHistory=false,leaving=false;
+    function paint(){
+      const limitX=Math.max(0,(baseW*scale-stage.clientWidth)/2),limitY=Math.max(0,(baseH*scale-stage.clientHeight)/2);
+      x=Math.max(-limitX,Math.min(limitX,x));y=Math.max(-limitY,Math.min(limitY,y));
+      picture.style.transform='translate(-50%, -50%) translate('+x+'px,'+y+'px) scale('+scale+')';
+      reset.textContent=Math.round(scale*100)+'%';less.disabled=scale<=1;more.disabled=scale>=8;
+      stage.classList.toggle('can-pan',scale>1);
+    }
+    function fit(){
+      if(!picture.naturalWidth||!stage.clientWidth||!stage.clientHeight)return;
+      const ratio=Math.min(stage.clientWidth/picture.naturalWidth,stage.clientHeight/picture.naturalHeight);
+      baseW=picture.naturalWidth*ratio;baseH=picture.naturalHeight*ratio;
+      picture.style.width=baseW+'px';picture.style.height=baseH+'px';paint();
+    }
+    function zoomAt(next,anchor={x:0,y:0},dest=anchor){
+      if(!baseW)return;
+      next=Math.max(1,Math.min(8,next));
+      x=dest.x-(anchor.x-x)*next/scale;y=dest.y-(anchor.y-y)*next/scale;
+      scale=next;paint();
+    }
+    function point(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2};}
+    function pair(){
+      const [a,b]=points.values();
+      return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};
+    }
+    stage.onpointerdown=e=>{
+      if(e.button!==0||points.size>=2)return;
+      e.preventDefault();points.set(e.pointerId,point(e));stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove=e=>{
+      const old=points.get(e.pointerId);if(!old)return;
+      const next=point(e),both=points.size===2?pair():null;
+      points.set(e.pointerId,next);
+      if(both){const now=pair();if(both.d>0)zoomAt(scale*now.d/both.d,both,now);}
+      else if(scale>1){x+=next.x-old.x;y+=next.y-old.y;paint();}
+    };
+    stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>points.delete(e.pointerId);
+    stage.addEventListener('wheel',e=>{
+      e.preventDefault();const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
+      zoomAt(scale*Math.exp(-Math.max(-600,Math.min(600,delta))*.002),point(e));
+    },{passive:false});
+    function dismiss(){
+      if(!viewer.isConnected)return;
+      window.removeEventListener('popstate',pop,true);window.removeEventListener('keydown',key,true);window.removeEventListener('resize',fit);
+      window.removeEventListener('pagehide',dismiss);observer?.disconnect();activePhoto=null;
+      if(viewer.open&&viewer.close)viewer.close();viewer.remove();
+      if(trigger?.isConnected)trigger.focus({preventScroll:true});
+      if(scroller?.isConnected&&scrollTop!==undefined)scroller.scrollTop=scrollTop;
+    }
+    function pop(e){if(history.state?.lycheeChatPhoto===token)return;e.stopImmediatePropagation();dismiss();}
+    function requestClose(){
+      if(leaving)return true;
+      leaving=true;
+      if(hasHistory&&history.state?.lycheeChatPhoto===token){history.back();}
+      else dismiss();
+      return true;
+    }
+    function key(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();requestClose();}}
+    viewer.oncancel=e=>{e.preventDefault();requestClose();};
+    document.body.append(viewer);
+    if(typeof viewer.showModal==='function')viewer.showModal();else viewer.setAttribute('open','');
+    activePhoto=requestClose;
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(fit):null;observer?.observe(stage);
+    window.addEventListener('resize',fit);window.addEventListener('pagehide',dismiss);
+    window.addEventListener('popstate',pop,true);window.addEventListener('keydown',key,true);
+    try{history.pushState({...history.state,lycheeChatPhoto:token},'');hasHistory=true;}catch{}
+    picture.onload=()=>{status.hidden=true;fit();};
+    picture.onerror=()=>{status.textContent='图片暂时无法打开';};
+    picture.src=src;paint();close.focus({preventScroll:true});
+  }
   function display(ui,view,id,data,drafts,keepComposer){
     const {h,btn,home,main,header,avatar,notice}=ui,group=view==='group',me=home.me.id;
     const meInGroup=group&&data.members.find(m=>m.id===me),key=view+':'+id;
@@ -60,7 +147,6 @@
     }
     let menu;
     function closeMenu(){if(menu)menu.remove();menu=null;}
-    function showImage(src){const overlay=h('div',null,'s8-image-preview');overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','聊天原图');const photo=h('img');photo.alt='聊天原图';photo.src=src;const close=btn('关闭',()=>overlay.remove());overlay.append(photo,close);main.append(overlay);close.focus();}
     function safePhoto(msg){
       if(!msg.imageUrl)return false;
       if(group&&msg.imageUrl.startsWith(endpoint+'?image='))return true;
@@ -76,6 +162,17 @@
     const friendsById=group?new Map(home.friends.map(f=>[f.id,f])):null;
     for(const msg of items)messages.set(msg.id,msg);
     const shell=main.closest('.s8');
+    // This room draft belongs to the mounted account and is discarded at sign-out.
+    const originals=draft.recalledText??=new Map();
+    const recalled=msg=>msg.recalled==null?msg.body==='消息已撤回':!!msg.recalled;
+    function editAgain(messageId){
+      const original=originals.get(messageId),composer=shell.querySelector('.s8-composer'),area=composer?.querySelector('textarea');
+      if(!original||composer.dataset.roomKey!==key||!area)return;
+      const value=area.value+(area.value&&!area.value.endsWith('\n')?'\n':'')+original;
+      if(value.length>area.maxLength){notice('当前草稿放不下这条原文，请先保存或发送已有草稿。');return;}
+      area.value=value;area.setSelectionRange(value.length,value.length);
+      area.dispatchEvent(new Event('input'));area.focus({preventScroll:true});
+    }
     function menuState(msg){
       return JSON.stringify([key,msg.id,msg.body,msg.authorId,group&&data.group.role,data.pin?.id===msg.id]);
     }
@@ -90,24 +187,30 @@
       row.dataset.message=msg.id;
       const member=group&&membersById.get(msg.authorId);
       const person=mine?home.me:(group?member||friendsById.get(msg.authorId):data.friend);
+      if(recalled(msg)){
+        const line=h('div',null,'s8-recall-note');line.dataset.message=msg.id;
+        line.append(h('span',(mine?'你':person?.name||msg.name||'园友')+'撤回了一条消息'));
+        if(mine&&originals.has(msg.id))line.append(btn('重新编辑',()=>editAgain(msg.id),'s8-recall-edit'));
+        log.append(line);continue;
+      }
       if(person&&person.id===msg.authorId){
         const chip=btn('',()=>ui.openPerson(person.id,member?id:undefined),'s8-chat-person');
         chip.setAttribute('aria-label','查看'+person.name+'的资料');chip.append(avatar(person));row.append(chip);
       }else row.append(avatar(msg));
       row.append(h('small',person?.name||msg.name||'园友','s8-sender'));
       if(msg.mentionedMe)row.append(h('b','有人 @ 你','s8-mention-flag'));
-      if(msg.replyTo&&msg.body!=='消息已撤回'){
+      if(msg.replyTo&&!recalled(msg)){
         const target=messages.get(msg.replyTo);
         row.append(h('blockquote',target?(target.name+'：'+(target.body||'[图片]')):'引用的较早消息','s8-quote'));
       }
       if(safePhoto(msg)){
-        const button=btn('',()=>showImage(msg.imageUrl),'s8-photo-button');const im=h('img');im.src=msg.imageUrl;im.alt='聊天图片';im.loading='lazy';button.append(im);row.append(button);
+        const button=btn('',e=>openChatPhoto(ui,msg.imageUrl,e.currentTarget),'s8-photo-button');const im=h('img');im.src=msg.imageUrl;im.alt='聊天图片';im.loading='lazy';button.append(im);row.append(button);
       }
-      const invite=!group&&window.LycheeSocialTools?.invitation(msg.body);
-      const drawing=!group&&ui.drawingEnabled&&window.LycheeSocialTools?.drawingInvitation(msg.body);
-      if(invite||drawing){
-        row.append(h('p',msg.body.split('\n')[0]));
-        row.append(btn(drawing?'查看画室邀请':'查看游戏邀请',()=>drawing?ui.go('drawRoom',drawing):ui.go('tool',invite),'pg-invite-message'));
+      const invitation=!group&&window.LycheeSocialTools?.gameCard(msg.body);
+      if(invitation){
+        const card=h('div',null,'pg-chat-invitation');
+        card.append(h('small','一起玩 · 好友邀请'),h('b',invitation.title),window.LycheeSocialTools.inviteButton(ui,invitation,!mine));
+        row.append(card);
       }else if(msg.body&&(!msg.imageUrl||msg.body!=='[图片]'))row.append(h('p',msg.body));
       if(group&&/^【头脑王者】/.test(msg.body||''))row.append(btn('查看对局',()=>ui.legacyGame(id,(msg.body.match(/对局编号：([\da-f-]{36})/i)||[])[1])));
       row.tabIndex=0;log.append(row);
@@ -128,21 +231,23 @@
       menu.append(panel);menu.onclick=e=>{if(e.target===menu)closeMenu();};
       menu.onkeydown=e=>{if(e.key==='Escape'){closeMenu();row.focus();}};
       const add=(label,action,cls)=>panel.append(btn(label,()=>{closeMenu();return action();},cls));
-      if(msg.body!=='消息已撤回')add('引用',()=>{
+      if(!recalled(msg))add('引用',()=>{
         draft.quote={id:msg.id,label:(msg.name||'园友')+'：'+(msg.body||'[图片]')};
         redrawDraft();main.closest('.s8').querySelector('.s8-composer textarea')?.focus();
       });
-      if(group&&data.group.role==='owner'&&msg.body!=='消息已撤回'){
+      if(group&&data.group.role==='owner'&&!recalled(msg)){
         const remove=msg.id===data.pin?.id;
         add(remove?'取消置顶':'置顶',async()=>{try{await ui.mutate('pinGroupMessage',{groupId:id,messageId:msg.id,remove});await ui.repaint();}catch(e){notice(e.message);}});
       }
       if(msg.body&&navigator.clipboard)add('复制',async()=>{try{await navigator.clipboard.writeText(msg.body);}catch{notice('未能复制，可以选中文字复制。');}});
-      if(msg.authorId===me&&msg.body!=='消息已撤回')add('撤回',async()=>{
+      if(msg.authorId===me&&!recalled(msg))add('撤回',async()=>{
+        const textOnly=msg.body&&!msg.imageUrl&&!window.LycheeSocialTools?.invitation(msg.body)&&!window.LycheeSocialTools?.drawingInvitation(msg.body);
+        if(textOnly)originals.set(msg.id,msg.body);
         try{
           if(group)await scoped({type:'recall',id:msg.source==='legacy'?msg.id:'chat.'+meInGroup.slot+'.'+msg.id});
           else await ui.mutate('recallDm',{friendId:id,messageId:msg.id});
-          await ui.refreshChat(view,id);
-        }catch(e){notice(e.message);}
+        }catch(e){originals.delete(msg.id);notice(e.message);return;}
+        try{await ui.refreshChat(view,id);}catch(e){notice(e.message);}
       },'s8-destructive');
       if(panel.childElementCount){
         shell.append(menu);
@@ -329,5 +434,5 @@
     }
     bar.append(area,palette,plus,send);composer.append(context,attachment,picker,bar,tray,file);shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
   }
-  window.LycheeSocialChat={display,compress:jpeg};
+  window.LycheeSocialChat={display,compress:jpeg,closePhoto:()=>activePhoto?.()||false};
 })();
