@@ -1,0 +1,57 @@
+{
+  "webCandidate": "8.3.0",
+  "webCommit": "c655ff7f9f52509d3b1021cd0a144df04cab11dd",
+  "sourceCommit": "345c1f70a51d803a9378b64828960be9cdcd5f04",
+  "phase": "local-candidate",
+  "nativeVersions": {
+    "android": "8.2.8",
+    "windows": "8.2.8"
+  },
+  "normalBuildAndInstaller": {
+    "version": "8.3.0",
+    "installedModuleCount": 39,
+    "checks": [
+      "正式构建的服务模块经启动安装器复制，部署入口可导入，版本与匿名接口正确",
+      "旧 Windows 客户端的工作区和荔圈接口能读，同账号不会误收网页版本公告",
+      "正常手机网页注册、重新登录，小消息、留画、小画家首案入口均可达；小画家首页有小消息，实际作画隐藏，双指放大不落笔并回全图，离开画布恢复",
+      "普通 Android 内置网页环境含 wv，仍按浏览器入口打开小画家",
+      "荔枝 Android APK 应用身份和实际启动回调模式均选择旧 V8.2.8；手动重开仍取旧版、旧公告/顶栏/留画，未载入小画家"
+    ],
+    "publicEndpoints": {
+      "/api/client-capabilities": 200,
+      "/api/v640/workspace": 401,
+      "/api/v8/social?view=home": 401,
+      "/api/v8/painter": 401,
+      "/mobile/version.txt": 200
+    },
+    "browserErrors": [],
+    "pass": true
+  },
+  "androidWebsiteBaselineAudit": {
+    "officialBaseline": "4c97bc9d21fb0fdbdf115e15b6bd97a072f4a739",
+    "files": 299,
+    "changed": [
+      {
+        "path": "assets-8.2.8/client/drawing-party.js",
+        "sha256": "731b8b972db63c602ec045faf00b44c2674864e28887b90914c4940a35b40009"
+      },
+      {
+        "path": "assets-8.2.8/client/garden.js",
+        "sha256": "daae261505a37f4390c20d55ac224489416ab4dfe56dd1d78e9e13b9b45a029e"
+      },
+      {
+        "path": "assets-8.2.8/client/social-v8-api.js",
+        "sha256": "ea652ca39cd81ec4bd3798917873e7267d4737972f28c913cfc8a0b31facca4a"
+      }
+    ]
+  },
+  "featureEvidence": {
+    "orchard": "双账号触控与隔离存储，旧安卓桥接模拟验证手动揭晓、无无效日期、旧角标不计留画。",
+    "inbox": "园页私聊 201ms，Windows 尺寸群详情旧群聊 169ms，大厅群聊 42ms。两轮画室、图片、草稿、断线、换账号已验。",
+    "painter": "使用真实触摸验证首案、补画、完整原图、画册、四主题、音效；补案使用模拟供应商。"
+  },
+  "limits": [
+    "旧 Android 分流使用 APK 可辨身份和真实桥接回调形态复演，未执行 Android 真机 APK。",
+    "未发布 8.3.0 原生安装件；生产环境模型、额度配置与手机使用体验待确认。"
+  ]
+}
