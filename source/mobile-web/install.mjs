@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { copyFile, cp, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // These are the public 6.4.7 server modules whose original behavior is extended in 7.0.
@@ -12,9 +12,6 @@ const previous = {
   'domains.mjs':'f7b0fd83695861270aa1d2ffc22527789a0064c0356be4a1e43d627f8e07c284',
   'ai-quota.mjs':'ea64213e2f3a334b65c8a7c24ccec4ce9361b07222ff25f837b1f505234cf0ec',
 };
-const additions = ['circle-puzzles.json','soup-categories.mjs','diet-store.mjs','diet-vision.mjs','diet-vision-result.mjs',
-  'notification-source.mjs','notify-push.mjs','notify-push-transport.mjs','quiz-game.mjs','quiz-rounds.mjs','quiz-bank.json',
-  'social.mjs','social-wake.mjs','social-store.mjs','social-history.mjs','social-play.mjs','drawing-game.mjs','drawing-words.mjs','drawing-social.mjs'];
 const digest = data => createHash('sha256').update(data.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
 const oldRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/g/')";
 const v7Routes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname.startsWith('/g/')";
@@ -48,7 +45,13 @@ export async function installService(folder) {
   }
   const routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
   const changes = [];
-  for (const name of [...Object.keys(previous),...additions]) {
+  // build.py stages the reviewed server files in a fresh server-v7 directory.
+  const bundled = await readdir(new URL('./server-v7/',import.meta.url), {withFileTypes:true});
+  if (bundled.some(item=>!item.isFile() || !/^[a-z][a-z0-9-]*\.(mjs|json)$/.test(item.name)) ||
+      Object.keys(previous).some(name=>!bundled.some(item=>item.name===name))) {
+    throw Error('Invalid mobile service bundle.');
+  }
+  for (const {name} of bundled) {
     const file = join(folder,'lychee-v640','server',name);
     const next = await readFile(new URL('./server-v7/'+name,import.meta.url));
     const current = await readFile(file).catch(error=>{
