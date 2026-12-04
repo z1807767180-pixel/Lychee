@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荔枝</title>
+<style>body{margin:0;background:#faf8ee;color:#344c3c;font:16px/1.5 system-ui,sans-serif}#lychee-launch{display:grid;min-height:100vh;place-content:center;text-align:center}h1,p{margin:4px 0}</style>
+<section id="lychee-launch" aria-label="启动荔枝"><h1>荔枝</h1><p role="status">正在打开荔枝…</p></section>
+<script>
+(function () {
+  var selected = false, name = 'lychee_mobile_edition';
+  function isLycheeAndroid() {
+    var bridge = window.Capacitor;
+    return Boolean(window.lycheeShellSettings && window.lycheeAndroidShellVersion ||
+      bridge && typeof bridge.getPlatform === 'function' && bridge.getPlatform() === 'android' &&
+      (bridge.Plugins && bridge.Plugins.LycheeAlerts ||
+       typeof bridge.isPluginAvailable === 'function' && bridge.isPluginAvailable('LycheeAlerts')));
+  }
+  function run(edition) {
+    if (selected) return;
+    selected = true;
+    document.cookie = name + '=' + edition + '; Path=/; SameSite=Lax; Secure; Max-Age=31536000';
+    var url = new URL(location.href);
+    url.searchParams.set(name, edition);
+    location.replace(url.href);
+  }
+  function chooseNative() { if (isLycheeAndroid()) run('android'); }
+  window.addEventListener('lychee:android-ready', chooseNative);
+  chooseNative();
+  // The A8.2.8 recovery callback recognizes lychee-launch after onPageFinished.
+  // Other Android webviews have no Lychee bridge and continue to the website.
+  window.addEventListener('load', function () {
+    setTimeout(function () { run(isLycheeAndroid() ? 'android' : 'web'); }, 1200);
+  });
+}());
+</script>
+</html>

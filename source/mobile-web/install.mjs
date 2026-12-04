@@ -45,7 +45,14 @@ export async function installService(folder) {
   if (matches.length!==1 || entry.split(matches[0]).length!==2 || !entry.includes('lychee-v640/server/coexist.mjs')) {
     throw Error('Mobile 7.0: unrecognized service router. Keep the prior release.');
   }
-  const routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
+  const imported="import {mobileClientPath,mobileVary} from './lychee-v640/server/mobile-client.mjs';";
+  const files=" const file=resolve(root,'.'+page);";
+  const selection=" if(page.startsWith('/mobile/'))res.setHeader('Vary',mobileVary);\n const file=resolve(root,'.'+mobileClientPath(page,url,req.headers));";
+  let routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
+  if(!routed.includes(imported)){
+    if(routed.split(files).length!==2)throw Error('Unrecognized outer mobile file resolution.');
+    routed=imported+'\n'+routed.replace(files,selection);
+  }
   const changes = [];
   // build.py stages the reviewed server files in a fresh server-v7 directory.
   const bundled = await readdir(new URL('./server-v7/',import.meta.url), {withFileTypes:true});
@@ -141,6 +148,7 @@ export async function install(webRoot) {
     if (error.code !== 'EEXIST') throw error;
   }
   await cp(mobile, target, { recursive: true, filter: source => !source.endsWith('app.webmanifest') });
+  await cp(new URL('./www/mobile-android-8.2.8/',import.meta.url),join(webRoot,'mobile-android-8.2.8'),{recursive:true});
   if (process.env.RENDER === 'true') {
     await cp(new URL('./www/windows-update/', import.meta.url), join(webRoot, 'windows-update'), {
       recursive: true, errorOnExist: true, force: false,

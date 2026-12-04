@@ -13,6 +13,7 @@ import {createWebPush} from './notify-push.mjs';
 import {createQuizGames} from './quiz-game.mjs';
 import {createSocial,accountToolsGarden} from './social.mjs';
 import {createPainterGame} from './painter-game.mjs';
+import {androidWebVersion,androidWebAudience,mobileClientPath,mobileNoticeAudience,mobileVary} from './mobile-client.mjs';
 
 const project=dirname(dirname(fileURLToPath(import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
@@ -24,6 +25,7 @@ const business=new Set(['/api/camp','/api/phone','/api/phone/circles']);
 const publicInfo=Object.freeze({protocol:1,version:'6.4.0',accountApi:'v640',privateGardens:true,accountNotices:true});
 const accountCatalog=[...mobileNotices,...notices];
 const mobileNoticeIds=new Set(mobileNotices.map(n=>n.id));
+const androidNotices=new Set(mobileNotices.slice(mobileNotices.findIndex(n=>n.id===androidWebAudience)).map(n=>n.id));
 
 // Private tools reuse the original per-member storage but never register a
 // garden, group membership or invite code. Only these personal operations can
@@ -66,7 +68,7 @@ async function accountRequest(accounts,domains,url,request,ctx){
       {headers:response.headers});
   }
   if(!response.ok || url.pathname!=='/api/workspace')return response;
-  const audience=url.searchParams.get('client');
+  const audience=mobileNoticeAudience(url,request.headers);
   const state=await response.json();
   state.notices=state.notices.filter(n=>{
     if(n.id.startsWith('windows-')){
@@ -74,7 +76,8 @@ async function accountRequest(accounts,domains,url,request,ctx){
       if(url.searchParams.get('history')!=='1')return audience===n.id;
       return notices.findIndex(item=>item.id===n.id)>=Math.max(0,notices.findIndex(item=>item.id===audience));
     }
-    return !mobileNoticeIds.has(n.id) || audience==='mobile-web';
+    if(!mobileNoticeIds.has(n.id)||audience==='mobile-web')return true;
+    return audience===androidWebAudience&&androidNotices.has(n.id);
   });
   return Response.json(state,{status:response.status,headers:response.headers});
 }
@@ -173,6 +176,7 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
 
 export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(project,'public'),legacyDir=join(project,'legacy'),legacyWebRoot,origin,testProviderOrigin}){
   const web=await realpath(webRoot);
+  const splitMobile=!!await stat(join(web,'mobile-android-'+androidWebVersion,'index.html')).catch(()=>null);
   const oldWeb=legacyWebRoot?await realpath(legacyWebRoot):null;
   const oldManifest=await readLegacyRelease(oldWeb);
   if(origin&&new URL(origin).origin!==origin)throw Error('LYCHEE_ORIGIN must be an exact origin');
@@ -244,8 +248,13 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
     if(path==='/app-version.json'&&oldManifest)
       return new Response(request.method==='HEAD'?null:oldManifest,{headers:{'content-type':'application/json','cache-control':'no-store'}});
     const fixedOld=['/card','/card/','/app-version.json','/windows.release','/lychee-countdown.exe'];
+    const selected=splitMobile?mobileClientPath(entry,url,request.headers):entry;
     const staticResponse=fixedOld.includes(path)?await staticFile(oldWeb,path.startsWith('/card')?'/index.html':path,request.method):
-      await staticFile(web,entry,request.method)??await staticFile(oldWeb,entry,request.method);
+      await staticFile(web,selected,request.method)??(selected===entry?await staticFile(oldWeb,entry,request.method):null);
+    if(splitMobile&&entry.startsWith('/mobile/')&&staticResponse){
+      staticResponse.headers.set('vary',mobileVary);
+      if(['/mobile/index.html','/mobile/version.txt'].includes(entry))staticResponse.headers.set('cache-control','no-store');
+    }
     return staticResponse??deny(404,'没有找到此页面');
   }
   return {handle,close:stores.close};

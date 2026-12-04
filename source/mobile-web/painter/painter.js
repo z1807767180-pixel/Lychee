@@ -180,7 +180,13 @@
       hero.append(top,text,footer);install(hero);
     }
     function install(...items){
+      const activePlay=items.some(item=>item.matches('.painter-workspace,.painter-check,.painter-hint'));
+      ui.gameActive?.(activePlay);
       root.replaceChildren(...items);
+      if(!activePlay){
+        const actions=root.querySelector('.painter-home-top,.painter-top-actions');
+        if(actions)ui.attachInbox?.(actions);
+      }
       status=h('p',warning,'painter-status');status.setAttribute('role','status');root.append(status);
     }
     function top(label,onBack,action=null){
