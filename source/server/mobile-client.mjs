@@ -12,8 +12,9 @@ const chosen=headers=>(valueFor(headers,'cookie')||'').split(';').map(part=>part
 
 export function mobileClientPath(page,url,headers){
   if(!page.startsWith('/mobile/')||page.startsWith('/mobile/lychee-run/'))return page;
-  if(page.startsWith('/mobile/assets-'+androidWebVersion+'/'))return old+page.slice('/mobile/'.length);
   const entry=page==='/mobile/index.html';
+  if(!entry&&(page.startsWith('/mobile/assets-'+androidWebVersion+'/')||url.searchParams.get('v')===androidWebVersion))
+    return old+page.slice('/mobile/'.length);
   const explicit=entry&&url.searchParams.get(selection);
   const preference=explicit==='web'||explicit==='android'?explicit:chosen(headers);
   const native=appRequest(headers)||preference==='android';

@@ -20,7 +20,10 @@
     selected = true;
     document.cookie = name + '=' + edition + '; Path=/; SameSite=Lax; Secure; Max-Age=31536000';
     var url = new URL(location.href);
-    url.searchParams.set(name, edition);
+    if (document.cookie.split(';').some(function (part) { return part.trim() === name + '=' + edition; }))
+      url.searchParams.delete(name);
+    else
+      url.searchParams.set(name, edition);
     location.replace(url.href);
   }
   function chooseNative() { if (isLycheeAndroid()) run('android'); }

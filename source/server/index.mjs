@@ -25,7 +25,8 @@ const business=new Set(['/api/camp','/api/phone','/api/phone/circles']);
 const publicInfo=Object.freeze({protocol:1,version:'6.4.0',accountApi:'v640',privateGardens:true,accountNotices:true});
 const accountCatalog=[...mobileNotices,...notices];
 const mobileNoticeIds=new Set(mobileNotices.map(n=>n.id));
-const androidNotices=new Set(mobileNotices.slice(mobileNotices.findIndex(n=>n.id===androidWebAudience)).map(n=>n.id));
+const androidNoticeStart=mobileNotices.findIndex(n=>n.id===androidWebAudience);
+const androidNotices=new Set(androidNoticeStart<0?[]:mobileNotices.slice(androidNoticeStart).map(n=>n.id));
 
 // Private tools reuse the original per-member storage but never register a
 // garden, group membership or invite code. Only these personal operations can
