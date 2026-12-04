@@ -38,4 +38,11 @@ def stage_android_web(out):
     if script.count(state) != 1:
         raise ValueError("Unexpected Android drawing status")
     drawing.write_bytes(script.replace(state, 'p.revealed?"已经揭晓":"等待揭晓"').encode("utf8"))
+    social = client / "social-v8-api.js"
+    script = social.read_bytes()
+    returned = b"throw error}return data}"
+    if script.count(returned) != 1:
+        raise ValueError("Unexpected Android social response parser")
+    social.write_bytes(script.replace(returned,
+        b'throw error}if(params.view==="home"&&data.unread)data.unread.garden-=data.unread.drawing||0;return data}'))
     (out / "mobile/android-entry.html").write_bytes((HERE / "android-entry.html").read_bytes())
