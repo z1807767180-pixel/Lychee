@@ -1,9 +1,14 @@
 // Add the mobile files after the existing service has unpacked its release.
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
+if (process.env.RENDER === 'true') {
+  const workers = new URL('./painter-python/', import.meta.url);
+  await access(workers);
+  process.env.LYCHEE_PAINTER_PYTHON_PATH = fileURLToPath(workers);
+}
 const bootstrap = process.env.LYCHEE_TEST_PAGE;
 const launch = 'await import(pathToFileURL(join(folder,"server.mjs")).href);';
 if (!bootstrap || bootstrap.split(launch).length !== 2) {

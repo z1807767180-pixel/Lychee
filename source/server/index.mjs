@@ -12,11 +12,12 @@ import {handleDietEntries} from './diet-store.mjs';
 import {createWebPush} from './notify-push.mjs';
 import {createQuizGames} from './quiz-game.mjs';
 import {createSocial,accountToolsGarden} from './social.mjs';
+import {createPainterGame} from './painter-game.mjs';
 
 const project=dirname(dirname(fileURLToPath(import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon',
-  '.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wasm':'application/wasm','.zip':'application/zip','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
+  '.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.zip':'application/zip','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
   '.release':'application/octet-stream','.exe':'application/octet-stream'};
 const deny=(status,error)=>Response.json({error},{status,headers:{'cache-control':'private, no-store'}});
 const business=new Set(['/api/camp','/api/phone','/api/phone/circles']);
@@ -146,8 +147,9 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
       const domains=createTursoDomains({...turso,legacyDir,testProviderOrigin});
       const execute=(sql,args)=>client.execute({sql,args});
       const push=createWebPush({execute,domains});
+      const painter=createPainterGame({execute,quotaConfig:{turso,legacyDir}});
       const social=await createSocial({client,domains,publish:originalChat(domains,push)});
-      return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{client.close();}}};
+      return {accounts,domains,push,social,painter,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();await painter.close();}finally{client.close();}}};
     }catch(error){client.close();throw error;}
   }
   if(storage!=='sqlite')throw Error('Unsupported LYCHEE_STORAGE');
@@ -164,8 +166,9 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
     return statement.columns().length?{rows:statement.all(...args)}:{rows:[],rowsAffected:statement.run(...args).changes};
   };
   const push=createWebPush({domains,execute});
+  const painter=createPainterGame({execute,quotaConfig:{quotaFile:join(data,'accounts.sqlite')}});
   const social=await createSocial({dataDir:data,domains,publish:originalChat(domains,push)});
-  return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{db.close();}}};
+  return {accounts,domains,push,social,painter,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();await painter.close();}finally{db.close();}}};
 }
 
 export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(project,'public'),legacyDir=join(project,'legacy'),legacyWebRoot,origin,testProviderOrigin}){
@@ -188,6 +191,10 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
     if(path==='/api/v8/social'){
       const session=await accounts.resolveSession(request);
       return session?stores.social.handle(request,session):deny(401,'请先登录');
+    }
+    if(path==='/api/v8/painter'){
+      const session=await accounts.resolveSession(request);
+      return session?stores.painter.handle(request,session.accountId,accountToolsGarden(session.accountId)):deny(401,'请先登录');
     }
     if(path==='/api/v7/diet/recognize'||path==='/api/v7/diet/entries'||path==='/api/v7/push'||path==='/api/v7/quiz'){
       const session=await accounts.resolveSession(request);
