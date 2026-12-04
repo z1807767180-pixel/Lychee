@@ -1,0 +1,103 @@
+{
+  "version": "8.2.8",
+  "checkedAt": "2026-12-04T08:14:44.432Z",
+  "origin": "https://lychee-link-check.onrender.com/mobile/",
+  "commit": "79fbbd44126b4c71810a9ef30e7388a05572ac7a",
+  "invitationDelivery": "网页与安卓前台按收件账号等待新邀请并从既有首页读取经过鉴权的卡片，常规轮询兜底。",
+  "publicReads": [
+    {
+      "path": "/mobile/",
+      "length": 5228,
+      "sha256": "117bd6cc2e75647a75fdbfc02d40329033f5ae8855b4c241733d984dc28b7a50"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "length": 6,
+      "sha256": "5d120d984396a16324e0aca8747fd68b1a2c7a03c96de577667de5167b9f7172"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/drawing-scenes.js",
+      "length": 16694,
+      "sha256": "dc73fb4a7c299358d2879353cf034173d3eeca10186e81caf0390de15b3f899d"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/drawing-party.js",
+      "length": 17572,
+      "sha256": "a22b67f3b4a8eeceb9110ffc673f9da15d2eda6467f4727913ea8c08278d9603"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/drawing-board.js",
+      "length": 7117,
+      "sha256": "58311bfb82d93ec9b93ce8cd153ce5f4d1eeb119cc88a59b47ddf1697a62513b"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/drawing-party.css",
+      "length": 31296,
+      "sha256": "4fac376404689d3db609abdf62d135d703ddc2979379362d456b48ef10a6ac37"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/social-v8.js",
+      "length": 41787,
+      "sha256": "fc3185c6f8e8fca06ddbd45f835bc7e8433455f25b871e374914ccb5da76927a"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/social-tools.js",
+      "length": 23020,
+      "sha256": "c5800ef77947069bdc5a7da055d679c295033ee18fa57c0af67ebca1b41f9c4f"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/social-chat.js",
+      "length": 28618,
+      "sha256": "885113da98c7342950ae65776479c1244ccf5cf9fde65af48c04fabfa4fba427"
+    },
+    {
+      "path": "/mobile/assets-8.2.8/client/social-v8.css",
+      "length": 36379,
+      "sha256": "24a9662f554203ed89bb0b02e37f562a09c5ff76c7180aaf81a92eac3747c0ed"
+    }
+  ],
+  "recall": [
+    {
+      "view": "group",
+      "count": 5,
+      "sequenceAndTimePreserved": true,
+      "peerUnread": 0,
+      "lastMessage": "到时候见！",
+      "privateOriginal": true,
+      "appendedToDraftWithoutSend": true
+    },
+    {
+      "view": "dm",
+      "count": 5,
+      "sequenceAndTimePreserved": true,
+      "peerUnread": 0,
+      "lastMessage": "到时候见！",
+      "privateOriginal": true,
+      "appendedToDraftWithoutSend": true
+    }
+  ],
+  "imagePreview": [
+    {
+      "view": "手机群聊",
+      "ok": true,
+      "scroll": 0,
+      "draftPreserved": true
+    },
+    {
+      "view": "Windows 桌面页面私聊",
+      "ok": true,
+      "scroll": 0,
+      "draftPreserved": true
+    }
+  ],
+  "roomFeatures": {
+    "verification": "已构建并从线上核对发布资源，功能由负责人试玩",
+    "scope": [
+      "三模式局内聊天与画板缩放",
+      "原有四主题内嵌参考版式",
+      "定向的好友私聊邀请及深链",
+      "全员准备，由房主开局",
+      "离房、关闭旧房与失效邀请"
+    ]
+  }
+}

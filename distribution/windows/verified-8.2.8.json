@@ -1,0 +1,54 @@
+{
+  "version": "8.2.8",
+  "checkedAt": "2026-12-04T08:14:44.432Z",
+  "release": {
+    "commit": "ed5aa78ffa49035017096db9cc8c26734a101d9a",
+    "tag": "windows-v8.2.8",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.8",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 24172032,
+        "sha256": "3c4ff31d2268594dbd5ee3b6443de2f6b351bd3c3c1c3b4803ba5fa4859e4e95",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.8/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 23719936,
+        "sha256": "3fba64ab9da7af3ad642fa18f43b605b95e9004b32a826372ccae1a8d213c7a2",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.8/Lychee.msi"
+      }
+    ]
+  },
+  "invitationDelivery": "Windows W8.2.8 前台与网页共用账号级邀请提醒。窗口未聚焦时沿用原生任务栏提醒。",
+  "officialFeed": {
+    "schema": 1,
+    "version": "8.2.8",
+    "assets": [
+      {
+        "kind": "exe",
+        "name": "Lychee.exe",
+        "length": 24172032,
+        "sha256": "3c4ff31d2268594dbd5ee3b6443de2f6b351bd3c3c1c3b4803ba5fa4859e4e95"
+      },
+      {
+        "kind": "msi",
+        "name": "Lychee.msi",
+        "length": 23719936,
+        "sha256": "3fba64ab9da7af3ad642fa18f43b605b95e9004b32a826372ccae1a8d213c7a2"
+      }
+    ]
+  },
+  "officialDownloads": [
+    {
+      "path": "/windows-update/windows-v8.2.8/Lychee.exe",
+      "length": 24172032,
+      "sha256": "3c4ff31d2268594dbd5ee3b6443de2f6b351bd3c3c1c3b4803ba5fa4859e4e95"
+    },
+    {
+      "path": "/windows-update/windows-v8.2.8/Lychee.msi",
+      "length": 23719936,
+      "sha256": "3fba64ab9da7af3ad642fa18f43b605b95e9004b32a826372ccae1a8d213c7a2"
+    }
+  ]
+}

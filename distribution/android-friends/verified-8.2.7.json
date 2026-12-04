@@ -1,0 +1,23 @@
+{
+  "version": "8.2.7",
+  "scope": "GitHub 正式安装件及公开字节核对；官网稳定源保持 8.2.6，随后直接切换为 8.2.8。",
+  "release": {
+    "commit": "c0deb6ad4299622186d90106dbff5f68e8ea89f3",
+    "tag": "android-friends-v8.2.7",
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.7",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.7/Lychee-Friends-V8.2.7.apk",
+      "size": 3011913,
+      "sha256": "87283ba37b6c6a6e067316cee319518ca7ae69ca9d1d4425d8f202bbcf7de9a6"
+    },
+    "githubChannel": {
+      "version": "8.2.7",
+      "note": "画室支持边画边聊、画板缩放和点邀请直接进房。全员准备后由房主开局，退出返回大厅，房主离开会关房。群聊和私聊可放大图片、回到原位置，撤回文字后可重新编辑。",
+      "sha256": "87283ba37b6c6a6e067316cee319518ca7ae69ca9d1d4425d8f202bbcf7de9a6"
+    },
+    "buildRun": 47290276936,
+    "certificate": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+    "verifiedAt": "2026-12-04T07:56:20.577Z",
+    "scope": "发布文件与渠道读回，本轮按要求未运行设备或功能验收"
+  }
+}

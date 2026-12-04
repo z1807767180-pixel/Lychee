@@ -6,6 +6,8 @@
 
 Windows、安卓和手机网页都可以到「荔枝园 → 画里有话」给好友留画、附上提示，也可以到「工具箱 → 一起玩 → 你画我猜」开房玩限时猜画、传画接龙、真假画名。[打开画里有话](https://lychee-link-check.onrender.com/mobile/?drawing=garden) · [打开你画我猜](https://lychee-link-check.onrender.com/mobile/?drawing=games)
 
+8.2.8 可在画室边画边聊、缩放画板，点击好友邀请进房，全员准备后房主开局，离房后回大厅。普通聊天可以放大图片并回到原位置。撤回消息就地显示，发送者还能把刚撤回的文字取回草稿。
+
 8.2.6 支持三个画室边玩边聊、画手三档选题与新计分，普通群聊与私聊可连发并单独重试失败消息。
 
 8.2.4 新增房间内好友邀请。点画室空位或在支持约战的游戏中点「邀请好友」，可搜索自己的好友。对方从私聊确认后即可进入同一个房间。
@@ -14,9 +16,9 @@ Windows、安卓和手机网页都可以到「荔枝园 → 画里有话」给�
 
 | 设备 | 使用入口 | 开发入口 |
 | --- | --- | --- |
-| Windows 电脑 | 已安装荔枝可在「我 → 设置 → 检查更新」升到 W8.2.6。[首次安装](https://lychee-link-check.onrender.com/windows-update/download.html) | [Windows 工程](source/desktop/) |
-| 安卓手机 | 打开「我 → 设置 → 检查安卓更新」升到 A8.2.6，按系统提示确认。[首次安装](https://lychee-link-check.onrender.com/android-update/download.html) | [安卓说明](source/android/FRIENDS.md) |
-| 手机及 iPhone 主屏幕网页版 V8.2.6 | [打开原手机网页](https://lychee-link-check.onrender.com/mobile/)，重新打开或刷新即可。 | [网页发布说明](source/mobile-web/README.md) |
+| Windows 电脑 | 已安装荔枝可在「我 → 设置 → 检查更新」升到 W8.2.8。[首次安装](https://lychee-link-check.onrender.com/windows-update/download.html) | [Windows 工程](source/desktop/) |
+| 安卓手机 | 打开「我 → 设置 → 检查安卓更新」升到 A8.2.8，按系统提示确认。[首次安装](https://lychee-link-check.onrender.com/android-update/download.html) | [安卓说明](source/android/FRIENDS.md) |
+| 手机及 iPhone 主屏幕网页版 V8.2.8 | [打开原手机网页](https://lychee-link-check.onrender.com/mobile/)，重新打开或刷新即可。 | [网页发布说明](source/mobile-web/README.md) |
 | iOS 原生试验版 | 当前源码 7.0.0，历史 6.4.7 有未签名构建。7.0.0 待 Mac 编译和 Apple 真机签名。当前供朋友使用的入口是上一行的网页版。 | [iOS 原生工程](source/ios/) |
 
 ## 从 main 接手

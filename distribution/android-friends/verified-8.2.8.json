@@ -1,0 +1,41 @@
+{
+  "version": "8.2.8",
+  "checkedAt": "2026-12-04T08:14:44.432Z",
+  "feed": {
+    "version": "8.2.8",
+    "note": "收到好友游戏邀请时，点提醒可直接进入原对局。画室下方可切换聊天和游戏，群聊与私聊支持放大看图和撤回后重新编辑。",
+    "sha256": "1833a05fff4948b9cf799b2ed4e3fa801d3e245f77edf3509260591eef599107"
+  },
+  "officialDownloads": [
+    {
+      "path": "/android-update/android-friends-v8.2.8/Lychee-Friends-A8.2.8.apk",
+      "length": 3011913,
+      "sha256": "1833a05fff4948b9cf799b2ed4e3fa801d3e245f77edf3509260591eef599107"
+    },
+    {
+      "path": "/android-update/android-friends-v8.2.8/Lychee-Friends-V8.2.8.apk",
+      "length": 3011913,
+      "sha256": "1833a05fff4948b9cf799b2ed4e3fa801d3e245f77edf3509260591eef599107"
+    }
+  ],
+  "release": {
+    "commit": "a3d134f90fc0c5f5a5797656f6ef3e8d5bc78dc4",
+    "tag": "android-friends-v8.2.8",
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.8",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.8/Lychee-Friends-V8.2.8.apk",
+      "size": 3011913,
+      "sha256": "1833a05fff4948b9cf799b2ed4e3fa801d3e245f77edf3509260591eef599107"
+    },
+    "githubChannel": {
+      "version": "8.2.8",
+      "note": "收到好友游戏邀请时，点提醒可直接进入原对局。画室下方可切换聊天和游戏，群聊与私聊支持放大看图和撤回后重新编辑。",
+      "sha256": "1833a05fff4948b9cf799b2ed4e3fa801d3e245f77edf3509260591eef599107"
+    },
+    "buildRun": 47294562132,
+    "certificate": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+    "verifiedAt": "2026-12-04T08:10:54.788Z",
+    "scope": "发布文件与渠道读回，本轮按要求未运行设备或功能验收"
+  },
+  "invitationDelivery": "安卓朋友版从原官网载入前台账号级邀请提醒，已公开签名安装包的字节保持一致。"
+}
