@@ -97,18 +97,28 @@ export function play(s,me,p,now){
     if(log.length>80)log.shift();
     return;
   }
-  if(p.op==='start'||p.op==='again'){
-    if(me!==s.host||!(p.op==='start'?s.phase==='waiting':['finished','album'].includes(s.phase)))reject(409,'现在不能开局');
+  if(p.op==='ready'){
+    if(s.phase!=='waiting'||typeof p.ready!=='boolean')reject(409,'请在等候房里准备');
+    const ids=new Set(s.lobbyReady||[]);
+    if(p.ready)ids.add(me);else ids.delete(me);
+    s.lobbyReady=[...ids];return;
+  }
+  if(p.op==='again')reject(409,'这局已结束，请退出后新建房间');
+  if(p.op==='start'){
+    if(me!==s.host||s.phase!=='waiting')reject(409,'现在不能开局');
     if(s.players.length<(s.mode==='timed'?2:3))reject(409,'还需要好友加入');
-    s.turn=0;s.history=[];s.offered=[];for(const player of s.players)player.score=0;
+    const pending=s.players.filter(u=>!(s.lobbyReady||[]).includes(u.id));
+    if(pending.length)reject(409,'还在等'+pending.map(u=>u.name).join('、')+'准备；看不到准备按钮的好友可先更新荔枝。');
+    s.lobbyReady=[];s.lobbyNotice='';s.turn=0;s.history=[];s.offered=[];for(const player of s.players)player.score=0;
     if(s.mode==='relay'){s.books=s.players.map(()=>[]);s.entries={};s.ready={};s.boardVersions={};phase(s,'phrase',now);}else newTurn(s,now);
     return;
   }
   if(p.serial!==s.serial)reject(409,'已进入下一阶段，请刷新');
   if(s.phase==='album'&&p.op==='like'){
     if(s.likes[me]!==undefined)return;
-    if(!Number.isInteger(p.index)||!s.books[p.index]||s.players[p.index].id===me)reject(400,'请选择其他好友的画册');
-    s.likes[me]=p.index;s.players[p.index].score++;return;
+    const owner=(s.completedPlayers||s.players)[p.index];
+    if(!Number.isInteger(p.index)||!s.books[p.index]||!owner||owner.id===me)reject(400,'请选择其他好友的画册');
+    s.likes[me]=p.index;owner.score++;return;
   }
   if(s.mode==='relay'&&['phrase','caption','illustrate'].includes(s.phase)){
     if(s.ready[me])return;
@@ -147,12 +157,37 @@ export function play(s,me,p,now){
   }
   reject(409,'当前阶段无法执行这个操作');
 }
+// A relay book and a bluff ballot both belong to their original seats. If a
+// departure would change those assignments, keep the room and start fresh.
+export function leaveSeat(s,me,now){
+  const index=s.players.findIndex(player=>player.id===me),who=s.players[index];
+  if(!who)return;
+  const finished=['finished','album'].includes(s.phase);
+  if(finished&&!s.completedPlayers)s.completedPlayers=s.players.map(player=>({...player}));
+  const wasArtist=artist(s)===me;
+  s.players.splice(index,1);
+  s.lobbyReady=(s.lobbyReady||[]).filter(id=>id!==me);
+  if(s.phase==='waiting'||finished)return;
+  if(s.mode==='timed'&&!wasArtist&&s.players.length>=2){
+    if(index<s.turn)s.turn--;
+    s.correct=(s.correct||[]).filter(id=>id!==me);
+    if(s.phase==='draw'&&s.correct.length===s.players.length-1)next(s,now);
+    return;
+  }
+  const waiting=makeRoom(s.mode,s.players[0],now);
+  const roster=s.players.map(u=>({...u,score:0})),chat=s.chat,serial=s.serial;
+  const {id,host,created}=s;
+  for(const key of Object.keys(s))delete s[key];
+  Object.assign(s,waiting,{id,host,created,players:roster,chat:chat||[],serial:serial+1,lobbyReady:[],
+    lobbyNotice:who.name+'已离开，本局回到等候房，请重新准备。'});
+}
 export function roomView(s,me,now){
   const index=s.players.findIndex(p=>p.id===me);
   const v={id:s.id,mode:s.mode,host:s.host,phase:s.phase,serial:s.serial,deadline:s.deadline,now,turn:s.turn,players:s.players,member:index>=0,me};
   if(index<0)return v;
   v.chat=s.chat||[];
-  if(s.phase==='waiting')return v;
+  if(s.phase==='waiting'){v.ready=s.lobbyReady||[];v.lobbyNotice=s.lobbyNotice||'';return v;}
+  if(s.completedPlayers)v.players=s.completedPlayers;
   if(s.mode==='relay'){
     if(s.phase==='album'){v.books=s.books;v.likes=s.likes;return v;}
     const book=s.books[(index-s.turn+s.players.length)%s.players.length];

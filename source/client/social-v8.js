@@ -78,18 +78,18 @@
     }
     function watchChat(view,params,details){
       if(document.hidden||!window.AbortController)return;
-      if(chatWatch){chatWatch.through=Math.max(chatWatch.through,details.through||0);return;}
-      const watch={through:details.through||0,controller:new AbortController()};
+      if(chatWatch){chatWatch.through=Math.max(chatWatch.through,details.through||0);chatWatch.revision=Math.max(chatWatch.revision,details.revision||0);return;}
+      const watch={through:details.through||0,revision:details.revision||0,controller:new AbortController()};
       chatWatch=watch;
       const current=()=>chatWatch===watch&&shell.isConnected&&!document.hidden&&route.view===view&&route.params.id===params.id;
       (async()=>{
         while(current()){
           const cursor=watch.through;
           try{
-            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor},watch.controller.signal);
+            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor,revision:watch.revision},watch.controller.signal);
             if(!current())break;
-            if(next.unchanged||next.through<=watch.through)continue;
-            watch.through=next.through;activeData=next;
+            if(next.unchanged||next.through<watch.through||next.through===watch.through&&(next.revision||0)<=watch.revision)continue;
+            watch.through=next.through;watch.revision=next.revision||0;activeData=next;
             appearance.apply(home,view==='group'?next:null,true);
             drawScreen(view,params,next,true,false);
           }catch(error){
@@ -100,9 +100,47 @@
         }
       })();
     }
+    let inviteWatch=null,inviteUnavailable=false,lastNotifiedInvite=-1;
+    function showIncoming(latest){
+      if(!foreground()||!window.LycheeSocialPersonal.enabled(account.id))return;
+      const revision=latest.inviteRevision??0;
+      if(revision!==home.inviteRevision){
+        if(revision===lastNotifiedInvite)return;
+        lastNotifiedInvite=revision;
+      }
+      incoming(latest);
+    }
+    function watchInvitations(){
+      if(inviteWatch||inviteUnavailable||!home||document.hidden||!window.AbortController)return;
+      const controller=new AbortController();inviteWatch=controller;
+      const watching=()=>shell.isConnected&&!controller.signal.aborted&&!document.hidden;
+      (async()=>{
+        let after=home.inviteRevision||0;
+        while(watching()){
+          try{
+            const next=await api.read('inviteChanges',{after},controller.signal);
+            if(!watching())break;
+            if(!Number.isSafeInteger(next.revision)){inviteUnavailable=true;break;}
+            if(next.revision!==after){
+              // Don't rebuild the open game or its canvas just to show a new invitation.
+              const latest=await api.read('home',{},controller.signal);
+              if(!watching())break;
+              after=latest.inviteRevision??next.revision;
+              showIncoming(latest);
+              if(route.view==='home')void refresh(false);
+            }
+          }catch(error){
+            if(!watching())break;
+            if([400,401,403,404].includes(error.status)){inviteUnavailable=true;break;}
+            await new Promise(ok=>setTimeout(ok,1400));
+          }
+        }
+      })().finally(()=>{if(inviteWatch===controller)inviteWatch=null;});
+    }
     document.addEventListener('visibilitychange',function onVisibility(){
-      if(!shell.isConnected){stopChatWatch();document.removeEventListener('visibilitychange',onVisibility);return;}
-      if(document.hidden){stopChatWatch();return;}
+      if(!shell.isConnected){stopChatWatch();inviteWatch?.abort();document.removeEventListener('visibilitychange',onVisibility);return;}
+      if(document.hidden){stopChatWatch();inviteWatch?.abort();inviteWatch=null;return;}
+      watchInvitations();
       if(['dm','group'].includes(route.view))void refresh(false);
     });
     function go(view,params={},replace=false){
@@ -114,6 +152,10 @@
       if(route.view==='style')appearance.refresh(true);
       shell.querySelector('.s8-room-pin')?.remove();
       shell.querySelector('.s8-composer')?.remove();
+      if(route.view==='drawRoom'&&view==='drawLobby'&&replace){
+        for(let i=stack.length-1;i>=0;i--)if(stack[i].view==='drawRoom'&&stack[i].params.id===route.params.id)stack.splice(i,1);
+        if(stack.at(-1)?.view==='drawLobby'&&stack.at(-1).params.mode===params.mode)stack.pop();
+      }
       if(!replace)stack.push(route);route={view,params};sequence++;snapshot='';scroll.scrollTop=0;notice('');
       return refresh(true,true);
     }
@@ -174,9 +216,18 @@
       if(!force&&signature===snapshot)return;
       snapshot=signature;
       const position=scroll.scrollTop,atEnd=chat&&scroll.scrollHeight-position-scroll.clientHeight<60;
+      const oldLog=main.querySelector('.s8-log');
+      const prior=chat&&!force&&oldLog?Array.from(oldLog.querySelectorAll('[data-message]')):[];
+      const sameTail=prior.length&&prior.at(-1).dataset.message===details.messages.at(-1)?.id;
+      const anchor=sameTail?prior.find(el=>el.getBoundingClientRect().bottom>scroll.getBoundingClientRect().top):null;
+      const offset=anchor?.getBoundingClientRect().top;
       render(view,params,details,chat&&!force&&!!shell.querySelector('.s8-composer'));
       appearance.refresh();
-      if(chat)scroll.scrollTop=force||atEnd?scroll.scrollHeight:position;
+      if(anchor){
+        const restored=main.querySelector('[data-message="'+CSS.escape(anchor.dataset.message)+'"]');
+        if(restored)scroll.scrollTop+=restored.getBoundingClientRect().top-offset;
+        else scroll.scrollTop=position;
+      }else if(chat)scroll.scrollTop=force||atEnd?scroll.scrollHeight:position;
       else if(!force)scroll.scrollTop=position;
     }
     async function refresh(force=false,navigation=false){
@@ -188,7 +239,7 @@
         const details=!force&&['notices','groupEdit','groupArt'].includes(view)?activeData:await loadData(view,params);
         if(!current())return;
         // Chat details have already passed the server's membership check. Let people read or type while the unread counters catch up.
-        if(chat&&chatWatch&&details.through<chatWatch.through)return;
+        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
         if(home&&(navigation||chat)){
           appearance.apply(home,details?.group?details:null,chat);drawNav();
           drawScreen(view,params,details,chat,navigation);painted=true;
@@ -203,9 +254,9 @@
           const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
           if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
         }
-        if(home&&!force&&foreground()&&window.LycheeSocialPersonal.enabled(account.id))incoming(latest);
-        if(chat&&chatWatch&&details.through<chatWatch.through)return;
-        home=latest;activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
+        if(home&&!force)showIncoming(latest);
+        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
+        home=latest;watchInvitations();activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
         if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
@@ -232,9 +283,21 @@
       f.addEventListener('submit',calling(async ev=>{ev.preventDefault();if(busy)return;busy=true;b.disabled=true;try{await run();}finally{busy=false;b.disabled=false;}}));return f;
     }
     function input(type,limit,value=''){const i=h('input');i.type=type;i.value=value;if(limit)i.maxLength=limit;return i;}
+    function circleQuizCard(invite){return {kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:invite.gardenId,match:invite.id}};}
     function incoming(latest){
+      const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==home.groups.find(old=>old.id===g.id)?.quizInvite?.id);
+      if(circle){
+        alert.replaceChildren(h('span',circle.quizInvite.hostName+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
+        return;
+      }
       const changed=(collection,old)=>collection.find(c=>c.unread>(old.find(p=>p.id===c.id)?.unread||0));
       const group=changed(latest.groups,home.groups),friend=changed(latest.friends,home.friends);
+      const invited=latest.friends.find(f=>f.unreadInvite && f.unreadInvite.id!==home.friends.find(old=>old.id===f.id)?.unreadInvite?.id);
+      const game=invited&&window.LycheeSocialTools.gameCard(invited.unreadInvite.body);
+      if(game&&!(route.view==='dm'&&route.params.id===invited.id)){
+        alert.replaceChildren(h('span',invited.name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'),btn('关闭',()=>notice('')));
+        return;
+      }
       let title,open;
       if(group&&!(route.view==='group'&&route.params.id===group.id)){title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>go('group',{id:group.id});}
       else if(friend&&!(route.view==='dm'&&route.params.id===friend.id)){title=friend.name+' 发来新消息';open=()=>go('dm',{id:friend.id});}
@@ -268,9 +331,21 @@
       chats.sort((a,b)=>(b.lastMessage?.created||0)-(a.lastMessage?.created||0)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
       for(const c of chats){
         const last=c.lastMessage,kind=c.group?'群聊':'私聊';
-        const summary=last?(c.group&&last.name?last.name+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
+        const gameSummary=last&&!c.group&&window.LycheeSocialTools.gameCard(last.body);
+        const summary=gameSummary?'[游戏邀请] '+gameSummary.title:last?(c.group&&last.name?last.name+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
         const b=row(c.name,(c.mentioned?'[有人 @ 你] ':'')+summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
         if(!c.group)b.firstChild.replaceWith(appearance.avatar(c));b.dataset.conversation=c.id;threads.append(b);
+        for(const invite of c.quizInvites||(c.quizInvite?[c.quizInvite]:[])){
+          const panel=h('div',null,'pg-home-invitation');
+          panel.append(h('span',invite.hostName+' 邀你在本群答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(invite),true,'进入圈内对局'));
+          threads.append(panel);
+        }
+        const game=c.unreadInvite&&window.LycheeSocialTools.gameCard(c.unreadInvite.body);
+        if(game){
+          const invitation=h('div',null,'pg-home-invitation');
+          invitation.append(h('span',c.name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'));
+          threads.append(invitation);
+        }
       }
       if(!chats.length)main.append(h('p','还没有会话。可以添加好友或创建群聊。','s8-panel'));
     }
@@ -531,10 +606,10 @@
       }
       if(!androidShell()||!shell.isConnected)return false;
       const picker=shell.querySelector('dialog.pg-invite-picker[open]');if(picker){picker.close();return true;}
-      const overlay=shell.querySelector('.s8-image-preview');
-      if(overlay){overlay.remove();return true;}
+      if(window.LycheeSocialChat.closePhoto())return true;
       const menu=shell.querySelector('.s8-menu-scrim');
       if(menu){menu.remove();return true;}
+      if(route.view==='drawRoom'&&bar.querySelector('.s8-back')){bar.querySelector('.s8-back').click();return true;}
       if(!stack.length&&route.view==='home')return false;
       back();return true;
     }

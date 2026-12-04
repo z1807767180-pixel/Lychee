@@ -23,7 +23,7 @@
     function person(s,id){return s.players.find(p=>p.id===id)?.name||'好友';}
     function avatar(p){const a=ui.avatar({id:p.id,name:p.name});a.classList.add('dg-avatar');return a;}
     function activity(s,p){
-      if(s.phase==='waiting')return p.id===s.host?'房主':'已入席';
+      if(s.phase==='waiting')return (p.id===s.host?'房主 · ':'')+((s.ready||[]).includes(p.id)?'已准备':'未准备');
       if(s.phase==='album')return '画册作者';
       if(s.mode==='relay'){
         if(s.responded?.includes(p.id))return '已交棒';
@@ -99,6 +99,7 @@
       const key=window.LycheeSocialApi.requestId();
       stage.append(btn('开个房间',async()=>{const r=await ui.mutate('drawCreate',{mode,key});nav('drawRoom',{id:r.id,mode});}));
       const label=el('h3','dg-section-title','好友的房间');stage.append(label);
+      rows=rows.filter(r=>!['finished','album'].includes(r.phase));
       if(!rows.length){stage.append(stack('dg-empty',el('span','dg-empty-symbol','✎'),text('还没有人开房。你开房后，好友就能在这里加入。')));return;}
       for(const r of rows){
         const owner=r.players.find(p=>p.id===r.host)||r.players[0];
@@ -110,15 +111,22 @@
       stage.append(top(s.mode,'好友房间',info.place,info.rule));
       const table=stack('dg-table',stack('dg-seating-head',el('h3','dg-section-title',info.enter),el('span','dg-occupancy',s.players.length+' / 6 人')),players(s,true));
       const actions=stack('dg-wait-actions');
-      if(s.member)table.append(text(needed?'再来 '+needed+' 位好友就能开局。':s.host===s.me?'人到齐了，可以开始。':'等房主开始游戏。'));
+      if(s.lobbyNotice)table.append(text(s.lobbyNotice));
+      const ready=s.ready||[],waiting=s.players.filter(p=>!ready.includes(p.id));
+      if(s.member)table.append(text(needed?'还差 '+needed+' 位好友。':waiting.length?'等待准备 · '+waiting.map(p=>p.name).join('、'):'全员已准备，等房主开局。'));
       if(!s.member)actions.append(btn(s.players.length>=6?'房间已满':'加入房间',async()=>{await ui.mutate('drawJoin',{id:s.id});await refresh(true);},'dg-primary',s.players.length>=6));
       else {
         if(s.players.length<6)actions.append(btn('邀请好友',()=>openFriends(s),needed?'dg-primary':'dg-secondary'));
-        if(s.me===s.host)actions.append(btn('开始游戏',()=>send('start'),needed?'dg-secondary':'dg-primary',needed>0));
+        const mine=ready.includes(s.me);
+        actions.append(btn(mine?'取消准备':'准备',()=>send('ready',{ready:!mine}),mine?'dg-secondary':'dg-primary'));
+        if(s.me===s.host)actions.append(btn('开始游戏',()=>send('start'),'dg-primary',needed>0||waiting.length>0));
       }
       table.append(actions);
-      if(s.member)table.append(stack('dg-wait-links',share(s),btn('退出房间',async()=>{await ui.mutate('drawLeave',{id:s.id});nav('drawLobby',{mode:s.mode});},'dg-quiet')));
+      if(s.member)table.append(stack('dg-wait-links',share(s),exitButton(s)));
       stage.append(table);
+    }
+    function exitButton(s,end=false){
+      return btn(end?'退出房间，回到大厅':'退出房间',()=>context.leave(s),'dg-secondary dg-exit-room');
     }
     function results(stage,s){
       let best=Math.max(...s.players.map(p=>p.score));const sorted=s.players.slice().sort((a,b)=>b.score-a.score),winners=sorted.filter(p=>p.score===best);
@@ -126,8 +134,7 @@
       stage.append(text(modes[s.mode].rule));
       const list=el('ol','dg-ranks');let position=0,prior=null;
       sorted.forEach((p,i)=>{if(p.score!==prior)position=i+1;prior=p.score;const li=el('li',position===1?'first':'');li.append(el('b','dg-rank',String(position)),avatar(p),el('strong','dg-row-copy',p.name),el('b','dg-score',p.score+' 分'));list.append(li);});stage.append(list);
-      if(s.me===s.host)stage.append(btn('再玩一局',()=>send('again')));
-      stage.append(btn('回到大厅',()=>nav('drawLobby',{mode:s.mode}),'dg-secondary'));
+      stage.append(exitButton(s,true));
     }
     function roleTitle(kicker,title){return stack('dg-role-head',el('p','dg-kicker',kicker),heading(title));}
     function drawingSheet(contents,tag,style='desk'){
@@ -194,7 +201,7 @@
         const count=s.players[album].score;gallery.append(el('p','dg-like-count',count+' 人喜欢这本画册'));
         if(owner.id!==s.me&&s.likes[s.me]===undefined)gallery.append(btn('喜欢这本',()=>send('like',{index:album}),'dg-secondary'));
         else if(s.likes[s.me]===album)gallery.append(statusLine('你已喜欢这本画册'));
-        if(s.me===s.host)gallery.append(btn('再玩一局',()=>send('again'),'dg-quiet'));
+        gallery.append(exitButton(s,true));
       }
       redraw();
     }
@@ -245,7 +252,7 @@
       if(s.mode==='timed')timed(stage,s,media);
       if(s.mode==='relay')relay(stage,s,media);
       if(s.mode==='bluff')exhibit(stage,s,media);
-      stage.append(players(s));rosterKey=JSON.stringify([s.players,s.correct,s.responded]);
+      stage.append(players(s),exitButton(s));rosterKey=JSON.stringify([s.players,s.correct,s.responded]);
     }
     return {room,lobby,updatePlayers,dispose:()=>{if(closePicker)closePicker();}};
   }

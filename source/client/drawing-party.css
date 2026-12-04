@@ -217,3 +217,30 @@
 .dg-chat form button{font:inherit;min-height:42px;padding:0 12px}.dg-chat [role=status]{display:block;margin-bottom:6px}
 .s8 .dg-chat-preview:not([hidden]){position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px)) auto;z-index:14;display:grid;gap:2px;max-width:min(84vw,340px);padding:7px 12px;border:1px solid #c7cbb7;border-radius:12px;background:#fffdf7;color:#314235;text-align:left;box-shadow:0 2px 8px #26382924;font:inherit;font-size:13px;line-height:1.4}
 .dg-chat-preview span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+/* A separate room module below the current play controls; only its message list scrolls. */
+.s8 .dg-room-conversation{box-sizing:border-box;margin:9px 0 8px;padding:3px 9px 7px;border:0;border-top:1px solid var(--dg-line,#c7b59d);background:var(--s8-surface,#fff9ed);border-radius:5px;color:var(--s8-ink,#3e4033);text-align:left}
+.s8 .dg-room-conversation [hidden]{display:none!important}
+.dg-room-tabs{display:flex;gap:12px;align-items:center;min-height:31px}
+.s8 .dg-room-tabs button{min-height:29px;border:0;border-radius:0;padding:4px 0;background:none;color:inherit;line-height:1.2;font-family:inherit;font-size:13px;font-weight:600;box-shadow:none}
+.s8 .dg-room-tabs button[aria-selected=true]{color:var(--dg-accent,#4f6447);box-shadow:0 2px 0 var(--dg-accent,#4f6447)}
+.dg-member-count{margin-left:auto;white-space:nowrap;font-size:12px}
+.s8 .dg-room-messages,.s8 .dg-activity-log{display:block;list-style:none;margin:7px 0 5px;padding:0;height:clamp(69px,10.7vh,102px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.s8 .dg-activity-log{height:clamp(107px,16vh,144px)}
+.s8 .dg-activity-log li,.s8 .dg-chat-empty{margin:0;padding:4px 0;color:inherit;font-size:13px}
+.s8 .dg-room-message{display:flex;align-items:flex-start;gap:8px;margin:0 0 5px;padding:0;line-height:1.28}
+.s8 .dg-room-avatar{height:29px;width:29px;min-width:29px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-size:14px}
+.dg-room-message>div{min-width:0}.dg-room-message b,.dg-room-message span:not(.dg-room-avatar){display:block;overflow-wrap:anywhere;font-family:inherit}
+.dg-room-message b{font-size:12px;opacity:.78}.dg-room-message>div>span{font-size:14px}
+.s8 .dg-room-chat-form{display:flex;gap:5px;align-items:stretch;margin:0}
+.s8 .dg-room-chat-form input{min-width:0;flex:1;height:36px;border:1px solid var(--dg-line,#c0b399);border-radius:6px;padding:5px 9px;background:var(--s8-paper,#fffaf0);color:inherit;font:inherit;font-size:14px}
+.s8 .dg-room-chat-form button{min-height:36px;padding:4px 11px;border-radius:6px;border:0;background:var(--dg-accent,#635342);color:#fffaf0;font:inherit;font-weight:700}
+.s8 .dg-chat-retry{border:0;background:transparent;color:var(--dg-accent,inherit);padding:2px 0;font:inherit;font-size:12px;text-decoration:underline}
+.dg-room-chat-panel .dg-chat-status:empty{display:none}.dg-room-chat-panel .dg-chat-status{font-size:12px}
+@media(max-height:680px){.s8 .dg-room-conversation{margin:5px 0;padding-top:0}.s8 .dg-room-messages{height:65px}.dg-room-message>div>span{font-size:13px}.dg-room-tabs{min-height:29px}}
+.s8 .dg-stage .dg-exit-room{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;border-radius:7px;min-height:37px;padding:5px 12px;font-weight:700}
+.dp-viewport{overflow:hidden;position:relative;touch-action:none}
+.dp-viewport canvas{transform-origin:0 0;display:block}
+.dp-viewport.is-panning canvas,.dp-viewport:active:not(:has(.dp-writable)){cursor:grab}
+.s8 .dp-view-controls{display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap;margin:2px 0;max-width:100%}
+.s8 .dp-view-controls button{min-height:32px;min-width:29px;padding:2px 5px;border-radius:5px;font:inherit;font-size:12px}
+.s8 .dp-view-controls button[aria-pressed=true]{outline:2px solid var(--dg-accent,currentColor);outline-offset:-2px}

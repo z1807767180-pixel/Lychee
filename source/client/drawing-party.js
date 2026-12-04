@@ -17,8 +17,8 @@
     const field=(placeholder,submit,label)=>{const form=h('form',null,'dp-form'),input=h('input'),b=h('button',label,'dp-button');input.placeholder=placeholder;input.maxLength=40;input.autocomplete='off';input.required=true;input.setAttribute('aria-label',placeholder);b.type='submit';form.append(input,b);form.onsubmit=async e=>{e.preventDefault();if(busy||!input.value.trim())return;busy=true;b.disabled=true;status.textContent='';try{await submit(input.value.trim());}catch(error){if(live)status.textContent=error.message;}finally{busy=false;b.disabled=false;}};return form;};
     const panel=()=>h('article',null,'dp-panel');
     const label=(s)=>h('p',s,'dp-copy');
-    const boardFor=(data,edit=false,fn)=>window.LycheeDrawingBoard(ui,data,edit,fn);
-    const scenes=window.LycheeDrawingScenes.create(ui,{action,field,boardFor,send,nav,refresh,notify:msg=>{status.textContent=msg;}});
+    const boardFor=(data,edit=false,fn)=>window.LycheeDrawingBoard(ui,data,edit,fn,route==='drawRoom');
+    const scenes=window.LycheeDrawingScenes.create(ui,{action,field,boardFor,send,nav,refresh,leave,notify:msg=>{status.textContent=msg;}});
     const heading=(title,extra)=>ui.header(title,extra);
     function title(which){content.append(art(pictures[which],which==='garden'?'画里有话':'你画我猜','dp-title'));}
     function paintFeed(data){
@@ -38,6 +38,19 @@
       }
       content.append(card(top,true));for(const p of posts.filter(x=>x!==top))content.append(card(p,false));
     }
+    async function leave(s){
+      if(s?.member) {
+        try { await ui.mutate('drawLeave',{id:s.id}); }
+        catch(error){ if(![403,404,410].includes(error.status))throw error; }
+      }
+      if(!live)return;
+      const link=new URL(location.href);
+      if(link.searchParams.get('room')===params.id){
+        for(const k of ['room','mode','drawing'])link.searchParams.delete(k);
+        window.history.replaceState(window.history.state,'',link.href);
+      }
+      return ui.go('drawLobby',{mode},true);
+    }
     async function send(op,fields={}){
       const serial=room.serial;await ui.mutate('drawPlay',{id:params.id,op,serial,...fields});if(live)await refresh(true);
     }
@@ -50,43 +63,58 @@
       board=editable;sendInk=flush;return editable.root;
     }
     function observe(data,rev){watch=boardFor(data);watchRev=rev;return watch.root;}
-    let chatBox,chatList,chatToggle,chatInput,chatStatus,chatRequest,chatTimer,chatCursor=null,seenChat=null;
-    let history=[],sendQueue=Promise.resolve(),chatPreview,previewTimer;
-    function previewMessages(incoming){
-      const bounds=chatList.getBoundingClientRect();
-      if(!incoming.length||(chatBox.open&&bounds.top>=0&&bounds.bottom<=innerHeight))return;
-      if(!chatPreview){
-        chatPreview=h('button',null,'dg-chat-preview');chatPreview.type='button';chatPreview.setAttribute('aria-label','查看房间新消息');
-        root.append(chatPreview);chatPreview.onclick=()=>{chatPreview.hidden=true;chatBox.open=true;chatBox.scrollIntoView({block:'start'});};
-      }
-      for(const m of incoming)chatPreview.append(h('span',m.name+'：'+m.text));
-      while(chatPreview.children.length>2)chatPreview.firstChild.remove();
-      chatPreview.hidden=false;clearTimeout(previewTimer);previewTimer=setTimeout(()=>{chatPreview.hidden=true;chatPreview.replaceChildren();},4200);
-    }
+    let chatBox,chatList,chatInput,chatStatus,chatRequest,chatTimer,chatCursor=null;
+    let activities,activityTab,chatTab,headCount,chatPanel,previousRoom=null;
+    let history=[],sendQueue=Promise.resolve(),tab='chat',followChat=true;
     const pending=new Map();
     const chatId=m=>m.by+'/'+m.key;
+    function messages(){return history.concat([...pending.values()].filter(m=>!history.some(r=>chatId(r)===chatId(m))));}
     function paintChat(){
       if(!chatBox)return;
-      const nearEnd=chatList.scrollHeight-chatList.scrollTop-chatList.clientHeight<24;
-      const messages=history.concat([...pending.values()].filter(m=>!history.some(r=>chatId(r)===chatId(m))));
-      const visible=new Map([...chatList.children].map(el=>[el.dataset.id,el]));
-      let position=0;
-      for(const message of messages){
-        const id=chatId(message),label=message.failed?'未发出，重试':message.pending?'发送中':'';
-        let line=visible.get(id);
-        if(!line){line=h('li');line.dataset.id=id;line.append(h('b',message.name),h('span',message.text),h('small'));chatList.append(line);}
-        if(chatList.children[position]!==line)chatList.insertBefore(line,chatList.children[position]||null);
-        position++;visible.delete(id);
-        const state=line.lastChild;
-        if(state.dataset.label!==label){
-          state.dataset.label=label;state.replaceChildren();
-          if(message.failed)state.append(ui.btn(label,()=>queueChat(message)));
-          else state.textContent=label;
+      const oldTop=chatList.scrollTop,wasFollowing=followChat;
+      const lines=document.createDocumentFragment();
+      for(const m of messages()){
+        const row=h('li',null,'dg-room-message');
+        const face=ui.avatar({id:m.by,name:m.name});face.classList.add('dg-room-avatar');
+        const body=h('div'),name=h('b',m.name),line=h('span',m.text);
+        body.append(name,line);
+        if(m.failed)body.append(ui.btn('未发出，重试',()=>queueChat(m),'dg-chat-retry'));
+        else if(m.pending)name.append(h('small',' · 发送中'));
+        row.append(face,body);lines.append(row);
+      }
+      if(!lines.childNodes.length)lines.append(h('li','还没有消息，一起聊两句吧。','dg-chat-empty'));
+      chatList.replaceChildren(lines);
+      if(tab==='chat'){
+        if(wasFollowing)chatList.scrollTop=chatList.scrollHeight;
+        else chatList.scrollTop=oldTop;
+      }
+    }
+    function switchChatTab(value){
+      tab=value;
+      const show=value==='chat';
+      chatPanel.hidden=!show;activities.hidden=show;
+      chatTab.setAttribute('aria-selected',String(show));activityTab.setAttribute('aria-selected',String(!show));
+      if(show&&followChat)chatList.scrollTop=chatList.scrollHeight;
+    }
+    function roomActivity(s){
+      headCount.textContent=s.players.length+' 人在场';
+      const artist=s.players.find(p=>p.id===s.artist)?.name||'画手';
+      const stage={waiting:'等候好友准备',choose:artist+'正在选题',draw:artist+'正在作画',fakes:'大家正在给作品起名',vote:'正在匿名投票',reveal:'本轮已经揭晓',phrase:'大家正在写开场词',illustrate:'大家正在接棒作画',caption:'大家正在给收到的作品写一句话',album:'画册已经完成',finished:'本局已经结束'}[s.phase];
+      const events=[];
+      if(!previousRoom||s.phase!==previousRoom.phase||s.turn!==previousRoom.turn){
+        if(stage)events.push(stage);
+      }
+      if(previousRoom){
+        for(const p of s.players)if(!previousRoom.players.some(old=>old.id===p.id))events.push(p.name+'入座了');
+        for(const p of previousRoom.players)if(!s.players.some(next=>next.id===p.id))events.push(p.name+'已离开');
+        if(s.phase==='waiting'&&previousRoom.phase==='waiting')for(const p of s.players){
+          const now=(s.ready||[]).includes(p.id),before=(previousRoom.ready||[]).includes(p.id);
+          if(now!==before)events.push(p.name+(now?'已准备':'取消了准备'));
         }
       }
-      for(const line of visible.values())line.remove();
-      if(chatBox.open){seenChat=chatCursor;if(nearEnd)chatList.scrollTop=chatList.scrollHeight;}
-      chatToggle.textContent='房间聊天'+(!chatBox.open&&chatCursor&&chatCursor!==seenChat?' · 有新消息':'');
+      previousRoom=s;
+      for(const event of events)activities.prepend(h('li',event));
+      while(activities.children.length>24)activities.lastChild.remove();
     }
     function queueChat(message){
       message.pending=true;message.failed=false;pending.set(message.key,message);paintChat();
@@ -110,9 +138,7 @@
         const data=await ui.api.read('drawChat',{id:params.id,...(chatCursor!==null?{after:chatCursor}:{})},request.signal);
         if(!live||request.signal.aborted)return;
         if(!data.unchanged){
-          const seen=new Set(history.map(chatId));
-          const incoming=data.chat.filter(m=>m.by!==room.me&&!seen.has(chatId(m)));
-          history=data.chat;chatCursor=data.cursor;previewMessages(incoming);
+          history=data.chat;chatCursor=data.cursor;
           for(const r of history)if(r.by===room.me)pending.delete(r.key);
           paintChat();
         }
@@ -122,19 +148,29 @@
     }
     function updateChat(s){
       if(!s.member){chatRequest?.abort();chatBox?.remove();chatBox=null;return;}
-      if(chatBox)return;
-      history=s.chat||[];const last=history[history.length-1];chatCursor=last?chatId(last):'';seenChat=chatCursor;
-      chatBox=h('details',null,'dg-chat');chatToggle=h('summary','房间聊天');chatList=h('ol');chatList.setAttribute('aria-label','房间消息');chatList.setAttribute('aria-live','polite');
-      const form=h('form'),submit=h('button','发送'),tip=h('small','全房可见，猜词请用作答区。');
-      chatStatus=h('small','');chatStatus.setAttribute('role','status');
-      chatInput=h('input');chatInput.maxLength=160;chatInput.placeholder='说个提示，或聊两句';chatInput.setAttribute('aria-label','房间聊天消息');
-      submit.type='submit';form.append(chatInput,submit);chatBox.append(chatToggle,tip,chatList,form,chatStatus);
-      root.insertBefore(chatBox,content);chatBox.ontoggle=()=>{paintChat();if(chatBox.open)chatList.scrollTop=chatList.scrollHeight;};
+      if(chatBox){roomActivity(s);return;}
+      history=s.chat||[];const last=history[history.length-1];chatCursor=last?chatId(last):'';
+      chatBox=h('section',null,'dg-room-conversation');chatBox.setAttribute('aria-label','画室交流');
+      const tabs=h('div',null,'dg-room-tabs');tabs.setAttribute('role','tablist');
+      activityTab=ui.btn('房间动态',()=>switchChatTab('activity'));
+      chatTab=ui.btn('房间聊天',()=>switchChatTab('chat'));
+      activityTab.setAttribute('role','tab');chatTab.setAttribute('role','tab');
+      headCount=h('small',null,'dg-member-count');tabs.append(activityTab,chatTab,headCount);
+      activities=h('ul',null,'dg-activity-log');activities.setAttribute('aria-label','房间动态');
+      chatPanel=h('div',null,'dg-room-chat-panel');
+      chatList=h('ol',null,'dg-room-messages');chatList.setAttribute('aria-label','房间消息');
+      chatList.addEventListener('scroll',()=>{if(tab==='chat')followChat=chatList.scrollHeight-chatList.scrollTop-chatList.clientHeight<20;},{passive:true});
+      const form=h('form',null,'dg-room-chat-form'),submit=h('button','发送');
+      chatInput=h('input');chatInput.maxLength=160;chatInput.placeholder='聊两句…';chatInput.setAttribute('aria-label','房间消息，与猜词分开');
+      submit.type='submit';form.append(chatInput,submit);
+      chatStatus=h('small','');chatStatus.setAttribute('role','status');chatStatus.className='dg-chat-status';
+      chatPanel.append(chatList,form,chatStatus);chatBox.append(tabs,activities,chatPanel);
+      roomActivity(s);switchChatTab('chat');
       let composing=false;chatInput.oncompositionstart=()=>{composing=true;};chatInput.oncompositionend=()=>{composing=false;};
       chatInput.onkeydown=e=>{if(e.key==='Enter'&&(composing||e.isComposing||e.keyCode===229))e.preventDefault();};
       form.onsubmit=e=>{
         e.preventDefault();const text=chatInput.value.trim();if(!text||composing)return;
-        chatStatus.textContent='';chatInput.value='';chatInput.focus();
+        chatStatus.textContent='';chatInput.value='';followChat=true;chatInput.focus({preventScroll:true});
         queueChat({key:key(),text,by:s.me,name:s.players.find(p=>p.id===s.me).name});
       };
       paintChat();void listenChat();
@@ -146,7 +182,8 @@
         if(watch&&s.rev!==watchRev){watch.set(s.board||[]);watchRev=s.rev;}
         scenes.updatePlayers(content,s);tick();return;
       }
-      const oldField=content.querySelector('input:focus');
+      const restoreChat=chatInput&&document.activeElement===chatInput;
+      const oldField=restoreChat?null:content.querySelector('input:focus');
       const oldText=oldField?.value,oldLabel=oldField?.placeholder;
       signature=mark;watch=null;board=null;sendInk=null;
       clearTimeout(inkTimer);inkTimer=0;clock=h('b','','dg-time');
@@ -155,9 +192,16 @@
         watch:()=>observe(s.board||[],s.rev),
         get:()=>board?.get()||[]
       },clock);
+      const stage=content.querySelector('.dg-stage');
+      if(chatBox&&stage&&s.member){
+        const roster=Array.from(stage.children).find(node=>node.classList.contains('dg-players')||node.classList.contains('dg-exit-room'));
+        stage.insertBefore(chatBox,roster||null);
+        if(tab==='chat'&&followChat)chatList.scrollTop=chatList.scrollHeight;
+        if(restoreChat)chatInput.focus({preventScroll:true});
+      }
       tick();
       if(oldField){
-        const input=content.querySelector('input');
+        const input=[...content.querySelectorAll('input')].find(el=>el!==chatInput&&el.placeholder===oldLabel);
         if(input&&input.placeholder===oldLabel){input.value=oldText;input.focus();}
       }
     }
@@ -179,7 +223,7 @@
       }catch(e){
         if(live&&serial===lastLoad){
           status.textContent=e.message;
-          if(route==='drawRoom'&&(e.status===403||e.status===404)){
+          if(route==='drawRoom'&&[403,404,410].includes(e.status)){
             roomUnavailable=true;chatRequest?.abort();clearTimeout(chatTimer);chatBox?.remove();scenes.dispose();clearTimeout(poll);
             content.replaceChildren(label('这份房间邀请已不可用。'),action('回到大厅',()=>nav('drawLobby',{mode})));
           }
@@ -200,6 +244,14 @@
     }else{
       heading(route==='drawFeed'?'荔枝园':route==='drawRoom'?names[mode]||'好友画室':'你画我猜',route==='drawFeed'?action('✎ 我也画一张',()=>nav('drawCompose'),'dp-pencil'):undefined);
 
+      if(route==='drawRoom'){
+        const back=ui.main.closest('.s8')?.querySelector('.s8-back');
+        back?.addEventListener('click',e=>{
+          if(!room?.member)return;
+          e.preventDefault();e.stopImmediatePropagation();
+          if(!busy){busy=true;leave(room).catch(err=>{if(live)status.textContent=err.message;}).finally(()=>{busy=false;});}
+        },true);
+      }
       void refresh();
     }
     // Sleep on a quiet lobby and after the game. Only active play needs frequent updates.
@@ -216,7 +268,7 @@
     const wake=()=>{if(document.hidden){chatRequest?.abort();clearTimeout(chatTimer);}else if(chatBox)void listenChat();if(!document.hidden&&live&&['drawRoom','drawLobby','drawFeed'].includes(route))void refresh();};
     document.addEventListener('visibilitychange',wake);
     const seconds=route==='drawRoom'?setInterval(()=>{if(!document.hidden)tick();},500):0;
-    return ()=>{scenes.dispose();if(sendInk)void sendInk();live=false;clearTimeout(previewTimer);chatRequest?.abort();clearTimeout(chatTimer);clearTimeout(poll);clearInterval(seconds);clearTimeout(inkTimer);document.removeEventListener('visibilitychange',wake);};
+    return ()=>{scenes.dispose();if(sendInk)void sendInk();live=false;chatRequest?.abort();clearTimeout(chatTimer);clearTimeout(poll);clearInterval(seconds);clearTimeout(inkTimer);document.removeEventListener('visibilitychange',wake);};
   }
   window.LycheeDrawing={mount};
 })();

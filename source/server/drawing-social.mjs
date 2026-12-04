@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {reject} from './accounts.mjs';
-import {advance,makeRoom,modes,normalized,phrase,play,roomView,sketch} from './drawing-game.mjs';
+import {advance,leaveSeat,makeRoom,modes,normalized,phrase,play,roomView,sketch} from './drawing-game.mjs';
 
 export const drawingSchema=[
   'CREATE TABLE IF NOT EXISTS mc_draw_post(id TEXT PRIMARY KEY,owner TEXT NOT NULL,created INTEGER NOT NULL,answer TEXT NOT NULL,board TEXT NOT NULL,request TEXT NOT NULL,UNIQUE(owner,request))',
@@ -10,13 +10,14 @@ export const drawingSchema=[
   'CREATE TABLE IF NOT EXISTS mc_draw_room(id TEXT PRIMARY KEY,host TEXT NOT NULL,mode TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,request TEXT NOT NULL,UNIQUE(host,request))',
   'CREATE TABLE IF NOT EXISTS mc_draw_pulse(room TEXT PRIMARY KEY,version TEXT NOT NULL,deadline INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS mc_draw_invite(room TEXT NOT NULL,guest TEXT NOT NULL,sender TEXT NOT NULL,entry TEXT NOT NULL,PRIMARY KEY(room,guest,sender))',
+  'CREATE TABLE IF NOT EXISTS mc_draw_departed(room TEXT NOT NULL,person TEXT NOT NULL,PRIMARY KEY(room,person))',
   'CREATE TABLE IF NOT EXISTS mc_draw_member(room TEXT NOT NULL,person TEXT NOT NULL,PRIMARY KEY(room,person))',
   'CREATE INDEX IF NOT EXISTS mc_draw_member_person ON mc_draw_member(person,room)'
 ];
 const lifetime=12*60*60*1000;
 const friends=(a,b)=>`EXISTS(SELECT 1 FROM mc_v8_friends f WHERE f.accepted=1 AND ((f.lo=${a} AND f.hi=${b}) OR (f.lo=${b} AND f.hi=${a})))`;
 const visiblePost='(p.owner=(SELECT me FROM actor) OR '+friends('p.owner','(SELECT me FROM actor)')+')';
-const visibleRoom='(EXISTS(SELECT 1 FROM mc_draw_member m WHERE m.room=r.id AND m.person=(SELECT me FROM actor)) OR '+friends('r.host','(SELECT me FROM actor)')+')';
+const visibleRoom='(EXISTS(SELECT 1 FROM mc_draw_member m WHERE m.room=r.id AND m.person=(SELECT me FROM actor)) OR (json_extract(r.state,\'$.phase\')=\'waiting\' AND NOT EXISTS(SELECT 1 FROM mc_draw_departed d WHERE d.room=r.id AND d.person=(SELECT me FROM actor)) AND '+friends('r.host','(SELECT me FROM actor)')+'))';
 // A forwarded link or a copied chat message cannot grant access. The recorded invitation,
 // original message, seated sender and current friendship must all still exist.
 const invitedRoom=`EXISTS(SELECT 1 FROM mc_draw_invite i JOIN mc_draw_member m ON m.room=i.room AND m.person=i.sender
@@ -94,7 +95,7 @@ export async function getDrawing(q,me,view,params){
     return {sent:rows.map(r=>r.guest),members:room.players.map(p=>p.id),available:room.phase==='waiting'&&room.players.length<6};
   }
   if(view==='drawLobby'){
-    const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT r.id,r.host,json_extract(r.state,'$.phase') AS phase,json_extract(r.state,'$.players') AS roster FROM mc_draw_room r WHERE ${visibleRoom} AND r.mode=? ORDER BY r.created DESC LIMIT 36`,me,params.get('mode')||'timed');
+    const rows=await q.all(`WITH actor(me) AS (VALUES(?)) SELECT r.id,r.host,json_extract(r.state,'$.phase') AS phase,json_extract(r.state,'$.players') AS roster FROM mc_draw_room r WHERE ${accessibleRoom} AND r.mode=? ORDER BY r.created DESC LIMIT 36`,me,params.get('mode')||'timed');
     return {rooms:rows.map(row=>({...row,players:JSON.parse(row.roster)})).filter(s=>s.phase==='waiting'||s.players.some(p=>p.id===me)).map(s=>({id:s.id,phase:s.phase,players:s.players,host:s.host,member:s.players.some(p=>p.id===me)}))};
   }
   reject(400,'未知画室');
@@ -150,15 +151,20 @@ export async function changeDrawing(q,me,p){
   if(p.action==='drawJoin'){
     if(!s.players.some(p=>p.id===me)){
       if(s.phase!=='waiting'||s.players.length>=6)reject(409,'已经开局或房间已满');
-      s.players.push({...await player(q,me),score:0});await q.run('INSERT INTO mc_draw_member VALUES(?,?)',s.id,me);
+      s.players.push({...await player(q,me),score:0});await q.run('DELETE FROM mc_draw_departed WHERE room=? AND person=?',s.id,me);await q.run('INSERT INTO mc_draw_member VALUES(?,?)',s.id,me);
     }
   }else if(p.action==='drawLeave'){
     if(!s.players.some(player=>player.id===me))reject(403,'你尚未加入这个房间');
-    if(s.phase!=='waiting')reject(409,'开局后可以离开页面，稍后回来');
+    if(me===s.host||s.players.length<=1){
+      for(const table of ['mc_draw_invite','mc_draw_member','mc_draw_departed','mc_draw_pulse'])
+        await q.run('DELETE FROM '+table+' WHERE room=?',s.id);
+      await q.run('DELETE FROM mc_draw_room WHERE id=?',s.id);
+      return {id:s.id,closed:true};
+    }
     await q.run('DELETE FROM mc_draw_invite WHERE room=? AND (guest=? OR sender=?)',s.id,me,me);
-    s.players=s.players.filter(p=>p.id!==me);await q.run('DELETE FROM mc_draw_member WHERE room=? AND person=?',s.id,me);
-    if(!s.players.length){await q.run('DELETE FROM mc_draw_pulse WHERE room=?',s.id);await q.run('DELETE FROM mc_draw_room WHERE id=?',s.id);return {ok:true};}
-    if(s.host===me){s.host=s.players[0].id;await q.run('UPDATE mc_draw_room SET host=? WHERE id=?',s.host,s.id);}
+    await q.run('DELETE FROM mc_draw_member WHERE room=? AND person=?',s.id,me);
+    await q.run('INSERT OR IGNORE INTO mc_draw_departed VALUES(?,?)',s.id,me);
+    leaveSeat(s,me,now);
   }else if(p.action==='drawPlay'){
     play(s,me,p,now);
     if(p.op==='chat'){await q.run("UPDATE mc_draw_room SET state=json_set(state,'$.chat',json(?)) WHERE id=?",JSON.stringify(s.chat),s.id);return {id:s.id,message:s.chat.find(m=>m.key===p.key&&m.by===me)};}

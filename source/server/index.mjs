@@ -102,17 +102,17 @@ async function readLegacyRelease(root){
   return JSON.stringify(manifest);
 }
 
-function gardenQuiz(execute, domains, push) {
+function gardenQuiz(execute, domains, social) {
   return createQuizGames(execute,{
     names:(request,member)=>gardenNames(domains,request.url,member),
-    async announce(request,member,id,guestName) {
+    async announce(request,member,id,guestName,guestSlot) {
       const origin=new URL(request.url).origin;
       const announcement=await domains.handle(new Request(new URL('/api/camp',origin),{
         method:'POST',headers:{origin,'content-type':'application/json'},
         body:JSON.stringify({type:'note',key:id,name:member.username.slice(0,14),avatar:0,
           body:`【头脑王者】邀请 ${guestName} 答五题\n对局编号：${id}`}),
       }),member);
-      if (announcement.ok) void push.signal(member.gardenId);
+      if (announcement.ok) await social.circleQuizInvite(member,id,guestSlot);
       return announcement.ok;
     },
   });
@@ -143,7 +143,7 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
       const execute=(sql,args)=>client.execute({sql,args});
       const push=createWebPush({execute,domains});
       const social=await createSocial({client,domains,publish:originalChat(domains,push)});
-      return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,push),async close(){try{await push.close();await domains.close();await social.close();}finally{client.close();}}};
+      return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{client.close();}}};
     }catch(error){client.close();throw error;}
   }
   if(storage!=='sqlite')throw Error('Unsupported LYCHEE_STORAGE');
@@ -161,7 +161,7 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
   };
   const push=createWebPush({domains,execute});
   const social=await createSocial({dataDir:data,domains,publish:originalChat(domains,push)});
-  return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,push),async close(){try{await push.close();await domains.close();await social.close();}finally{db.close();}}};
+  return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{db.close();}}};
 }
 
 export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(project,'public'),legacyDir=join(project,'legacy'),legacyWebRoot,origin,testProviderOrigin}){

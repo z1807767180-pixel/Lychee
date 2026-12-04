@@ -95,9 +95,10 @@ export function socialHistory(dataDir){
         const since=Math.floor((Date.now()+28800000)/86400000)*86400000-28800000;
         const details=t.details?' LEFT JOIN '+t.details+' d ON d.note_id=n.id':'';
         const body=t.details?"CASE WHEN d.recalled=1 THEN '消息已撤回' ELSE n.body END":'n.body';
+        const recalled=t.details?'COALESCE(d.recalled,0)':'0';
         const photo=t.pictures?'EXISTS(SELECT 1 FROM '+t.pictures+' p WHERE p.note_id=n.id)':'0';
         const filter=messageId?'n.id=?':'n.created>=?';
-        const rows=await all('SELECT n.id,n.name,n.rowid AS ordinal,'+photo+' AS photo,'+body+" AS body,n.created FROM "+t.notes+" n"+details+" WHERE n.id GLOB 'chat.*' AND "+filter+" ORDER BY n.created,n.rowid",messageId||since);
+        const rows=await all('SELECT n.id,n.name,n.rowid AS ordinal,'+photo+' AS photo,'+recalled+' AS recalled,'+body+" AS body,n.created FROM "+t.notes+" n"+details+" WHERE n.id GLOB 'chat.*' AND "+filter+" ORDER BY n.created,n.rowid",messageId||since);
         if(!rows.length)return [];
         const mapped=await q.all('SELECT account,slot FROM mc_members WHERE garden=? UNION SELECT account,slot FROM mc_retired_slots WHERE garden=?',garden,garden);
         const bindings=t.binding?await all('SELECT slot,account FROM '+t.binding):[];

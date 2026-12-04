@@ -27,6 +27,8 @@ const schema = [
    END`,
 ];
 
+export const circleQuizTables=schema.slice(0,2);
+
 let bank;
 export function loadBank() {
   return bank ??= readFile(new URL('./quiz-bank.json', import.meta.url),'utf8').then(JSON.parse)
@@ -137,7 +139,7 @@ export function createQuizGames(execute, {clock = Date.now, getBank = loadBank, 
         // The UUID doubles as the chat idempotency key: retrying cannot create two cards.
         if (view.status === 'pending') {
           const profiles = names ? await names(request,member) : new Map();
-          view.chatDelivered = Boolean(profiles && await announce(request,member,body.id,profiles.get(body.guest) || guest.name));
+          view.chatDelivered = Boolean(profiles && await announce(request,member,body.id,profiles.get(body.guest) || guest.name,body.guest));
         }
         return reply(view);
       }
