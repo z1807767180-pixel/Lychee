@@ -19,6 +19,7 @@ const schema=[
   ...playSchema,...drawingSchema,
   'CREATE TABLE IF NOT EXISTS mc_v8_friends(lo TEXT NOT NULL,hi TEXT NOT NULL,sender TEXT NOT NULL,accepted INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(lo,hi),CHECK(lo<hi))',
   'CREATE INDEX IF NOT EXISTS mc_v8_friends_hi ON mc_v8_friends(hi,accepted)',
+  'CREATE TABLE IF NOT EXISTS mc_friend_remarks(owner TEXT NOT NULL,friend TEXT NOT NULL,remark TEXT NOT NULL,PRIMARY KEY(owner,friend))',
   'CREATE TABLE IF NOT EXISTS mc_v8_goals(id TEXT PRIMARY KEY,account TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,due INTEGER NOT NULL,created INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS mc_v8_goals_owner ON mc_v8_goals(account,due)',
   'CREATE TABLE IF NOT EXISTS mc_v8_goal_choice(account TEXT PRIMARY KEY,goal TEXT NOT NULL)',

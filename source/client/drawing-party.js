@@ -24,7 +24,7 @@
     function title(which){content.append(art(pictures[which],which==='garden'?'画里有话':'你画我猜','dp-title'));}
     function author(p){
       const head=h('div',null,'dp-author'),avatar=ui.avatar({id:p.owner,name:p.name}),who=h('div');
-      avatar.classList.add('dp-avatar');who.append(h('strong',p.name),h('small',stamp(p.created)+' 留画'));head.append(avatar,who);
+      avatar.classList.add('dp-avatar');who.append(h('strong',ui.displayName(p.owner,p.name)),h('small',stamp(p.created)+' 留画'));head.append(avatar,who);
       if(p.unread)head.append(h('span','未读','s8-badge'));
       return head;
     }
@@ -34,7 +34,7 @@
       for(const [index,p] of posts.entries()){
         const card=panel(),preview=action('',()=>nav('drawPost',{id:p.id}),'dp-mini');
         card.classList.add(index===0?'dp-feature':'dp-small');
-        preview.setAttribute('aria-label','查看'+p.name+'的留画原画');
+        preview.setAttribute('aria-label','查看'+ui.displayName(p.owner,p.name)+'的留画原画');
         const thumbnail=window.LycheeDrawingBoard(ui,p.board,false,null,false,index===0?520:240);
         preview.append(thumbnail.root,h('span','查看原画 ›','dp-original-label'));
         card.append(author(p),preview);
@@ -62,7 +62,7 @@
         footer.querySelector('input').focus();
       }));
       card.append(footer);
-      if(p.revealed)for(const g of p.guesses)card.append(label(g.name+'　'+g.guess+(g.correct?' ✓':'')));
+      if(p.revealed)for(const g of p.guesses)card.append(label(ui.displayName(g.person,g.name)+'　'+g.guess+(g.correct?' ✓':'')));
       if(p.mine){
         const tools=h('div',null,'dp-post-actions');
         function confirmDelete(){
@@ -129,7 +129,7 @@
       for(const m of messages()){
         const row=h('li',null,'dg-room-message');
         const face=ui.avatar({id:m.by,name:m.name});face.classList.add('dg-room-avatar');
-        const body=h('div'),name=h('b',m.name),line=h('span',m.text);
+        const body=h('div'),name=h('b',ui.displayName(m.by,m.name)),line=h('span',m.text);
         body.append(name,line);
         if(m.failed)body.append(ui.btn('未发出，重试',()=>queueChat(m),'dg-chat-retry'));
         else if(m.pending)name.append(h('small',' · 发送中'));
@@ -151,18 +151,18 @@
     }
     function roomActivity(s){
       headCount.textContent=s.players.length+' 人在场';
-      const artist=s.players.find(p=>p.id===s.artist)?.name||'画手';
+      const artist=ui.displayName(s.artist,s.players.find(p=>p.id===s.artist)?.name)||'画手';
       const stage={waiting:'等候好友准备',choose:artist+'正在选题',draw:artist+'正在作画',fakes:'大家正在给作品起名',vote:'正在匿名投票',reveal:'本轮已经揭晓',phrase:'大家正在写开场词',illustrate:'大家正在接棒作画',caption:'大家正在给收到的作品写一句话',album:'画册已经完成',finished:'本局已经结束'}[s.phase];
       const events=[];
       if(!previousRoom||s.phase!==previousRoom.phase||s.turn!==previousRoom.turn){
         if(stage)events.push(stage);
       }
       if(previousRoom){
-        for(const p of s.players)if(!previousRoom.players.some(old=>old.id===p.id))events.push(p.name+'入座了');
-        for(const p of previousRoom.players)if(!s.players.some(next=>next.id===p.id))events.push(p.name+'已离开');
+        for(const p of s.players)if(!previousRoom.players.some(old=>old.id===p.id))events.push(ui.displayName(p.id,p.name)+'入座了');
+        for(const p of previousRoom.players)if(!s.players.some(next=>next.id===p.id))events.push(ui.displayName(p.id,p.name)+'已离开');
         if(s.phase==='waiting'&&previousRoom.phase==='waiting')for(const p of s.players){
           const now=(s.ready||[]).includes(p.id),before=(previousRoom.ready||[]).includes(p.id);
-          if(now!==before)events.push(p.name+(now?'已准备':'取消了准备'));
+          if(now!==before)events.push(ui.displayName(p.id,p.name)+(now?'已准备':'取消了准备'));
         }
       }
       previousRoom=s;
