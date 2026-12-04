@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
-  const preserveOnRefresh=new Set(['drawModes','drawFeed','drawCompose','drawLobby','drawRoom','tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
+  const preserveOnRefresh=new Set(['drawModes','drawFeed','drawPost','drawCompose','drawLobby','drawRoom','tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
   const toolLinks=[['drawing','你画我猜','/client/draw-icon.webp'],['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
@@ -126,7 +126,8 @@
       homeApplied=request;
       if(bridge&&home&&!foreground()){
         const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
-        if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
+        if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0))||
+          latest.unread.drawing>(home.unread.drawing||0))bridge.postMessage('notify:attention');
       }
       if(home&&latest.chatCycle>home.chatCycle){
         for(const draft of drafts.values()){
@@ -137,7 +138,9 @@
         notice('');
       }
       showIncoming(latest);
+      const drawingsChanged=home?.drawingRevision!==latest.drawingRevision;
       home=latest;drawNav();
+      if(drawingsChanged)drawingUpdates.dispatchEvent(new Event('change'));
       return latest;
     }
     function watchMessages(){
@@ -172,6 +175,36 @@
         if(!refreshing&&home)void refresh(false);
       }
     }
+    const drawingUpdates=new EventTarget();
+    let drawingWatch,drawingSyncPending=false;
+    function syncDrawingHome(){
+      if(!shell.isConnected)return;
+      if(refreshing){drawingSyncPending=true;return;}
+      drawingSyncPending=false;void refresh(false);
+    }
+    function watchDrawings(){
+      if(drawingWatch||!Number.isSafeInteger(home?.drawingRevision)||document.hidden||!drawingEnabled())return;
+      const controller=new AbortController();drawingWatch=controller;
+      const watching=()=>shell.isConnected&&!controller.signal.aborted&&!document.hidden;
+      (async()=>{
+        let after=home.drawingRevision;
+        while(watching()){
+          try{
+            const next=await api.read('drawChanges',{after},controller.signal);
+            if(!watching()||!Number.isSafeInteger(next.revision))break;
+            if(next.revision!==after){after=next.revision;syncDrawingHome();}
+          }catch(error){
+            if(!watching()||[400,401,403,404].includes(error.status))break;
+            await new Promise(ok=>setTimeout(ok,1400));
+          }
+        }
+      })().finally(()=>{if(drawingWatch===controller)drawingWatch=null;});
+    }
+    document.addEventListener('visibilitychange',function onDrawingVisibility(){
+      if(document.hidden||!shell.isConnected){drawingWatch?.abort();drawingWatch=null;}
+      if(!shell.isConnected){document.removeEventListener('visibilitychange',onDrawingVisibility);return;}
+      if(!document.hidden&&Number.isSafeInteger(home?.drawingRevision))syncDrawingHome();
+    });
     document.addEventListener('visibilitychange',function onVisibility(){
       if(!shell.isConnected){stopChatWatch();messageWatch?.abort();document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('online',reconnect);return;}
       quick.foregroundChanged();
@@ -202,7 +235,7 @@
     function openPerson(id,groupId){if(id)go('friendProfile',{id,groupId,tab:section()});}
     function section(){
       if(route.params.tab&&['friendProfile','feed','post'].includes(route.view))return route.params.tab;
-      if(['drawFeed','drawCompose','garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
+      if(['drawFeed','drawPost','drawCompose','garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
       if(['drawModes','drawLobby','drawRoom','tools','tool','history'].includes(route.view))return route.params.tab||'tools';
       if(['me','settings','friends','friendAdd','friendRequests','friendProfile','profile','funStatus','style','wallRestore','notifications','notices'].includes(route.view))return 'me';
       return 'home';
@@ -243,7 +276,7 @@
       return true;
     }
     const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
-    ui.gameActive=active=>quick.setPlaying(active);
+    Object.assign(ui,{drawingUpdates,foreground,syncDrawingHome,gameActive:active=>quick.setPlaying(active)});
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
     const quick=window.LycheeQuickInbox(ui,shell,mark,foreground,{
       opened(kind,id){
@@ -253,7 +286,7 @@
       left(kind,id){
         if(route.view===kind&&route.params.id===id&&activeData)watchChat(kind,route.params,activeData);
       },
-      closed(){if(['group','dm'].includes(route.view))void refresh(false);},
+      closed(){if(['garden','group','dm'].includes(route.view))void refresh(false);},
       read:signal=>syncHome(signal),
       resumed(){if(home&&unannounced)showIncoming(home);}
     });
@@ -304,7 +337,7 @@
         const latest=await syncHome();
         if(!current())return;
         if(chat&&chatWatch&&olderChat(details,chatWatch))return;
-        watchMessages();activeData=details;appearance.apply(latest,details?.group?details:null,chat);
+        watchMessages();watchDrawings();activeData=details;appearance.apply(latest,details?.group?details:null,chat);
         if(!force&&(quick.isOpen()||editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
@@ -322,7 +355,7 @@
           const a=h('a','检查安卓更新','s8-upgrade');a.href='lychee-android://settings/update';main.append(h('p','此安卓版本需要升级才能打开新版荔圈。'),a);
         }
       }finally{
-        if(token===sequence){refreshing=false;clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),['group','dm'].includes(view)?4000:12000);}
+        if(token===sequence){refreshing=false;clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),['group','dm'].includes(view)?4000:12000);if(drawingSyncPending)queueMicrotask(syncDrawingHome);}
       }
     }
     function refreshDeferred(){clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),4000);}
@@ -353,6 +386,7 @@
       let title,open;
       if(group){quickRoom='group:'+group.id;title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>quick.open('group',group.id);}
       else if(friend){quickRoom='dm:'+friend.id;title=friend.name+' 发来新消息';open=()=>quick.open('dm',friend.id);}
+      else if(latest.unread.drawing>(previous.unread.drawing||0)){title='荔枝园有新留画';open=()=>tab('garden');}
       else if(latest.unread.garden>previous.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
       if(!open)return;
       alert.dataset.quickRoom=quickRoom||'';
@@ -632,7 +666,7 @@
     if(bridge){
       bridge.addEventListener('message',event=>{
         if(!shell.isConnected)return;
-        if(event.data==='notify:active')nativeActive=true;
+        if(event.data==='notify:active'){nativeActive=true;drawingUpdates.dispatchEvent(new Event('change'));}
         else if(event.data==='notify:inactive')nativeActive=false;
         else if(event.data!=='notify:poll')return;
         if(foreground()&&home&&unannounced)showIncoming(home);

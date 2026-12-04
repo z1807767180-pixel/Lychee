@@ -2,11 +2,12 @@
   'use strict';
   const palette=['#31342c','#895037','#cf504d','#df962e','#e7c540','#51844f','#509aae','#53609b','#a45b86','#ffffff'];
   const colorNames=['炭黑','棕褐','朱红','橙黄','金黄','叶绿','湖蓝','靛青','玫红','白色'];
-  function board(ui,initial,editable,onInk,navigable=false){
+  function board(ui,initial,editable,onInk,navigable=false,previewWidth=1000){
     const root=ui.h('div',null,'dp-board'),canvas=ui.h('canvas'),tools=ui.h('div',null,'dp-pens');
-    canvas.width=1000;canvas.height=640;canvas.setAttribute('aria-label',editable?'绘画画布，可用手指、触笔或鼠标作画':'好友的画');
+    canvas.width=previewWidth;canvas.height=Math.round(previewWidth*.64);canvas.setAttribute('aria-label',editable?'绘画画布，可用手指、触笔或鼠标作画':'好友的画');
     const frame=ui.h('div',null,'dp-canvas-frame');const viewport=navigable?ui.h('div',null,'dp-viewport'):frame;
     if(navigable)frame.append(viewport);viewport.append(canvas);root.append(frame);const ctx=canvas.getContext('2d');
+    if(previewWidth!==1000)ctx.setTransform(canvas.width/1000,0,0,canvas.height/640,0,0);
     let lines=structured(initial),color=palette[0],width=7,active=null,pointer=null,points=lines.reduce((n,l)=>n+(l.length-2)/2,0);
     function structured(a){return Array.isArray(a)?a.map(l=>l.slice()):[];}
     function stroke(line){

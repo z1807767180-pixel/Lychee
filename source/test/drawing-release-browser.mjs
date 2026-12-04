@@ -78,6 +78,7 @@ async function start(mode){
   await seen('开个房间');await tap('开个房间');await phase('waiting');
   const lobby=await api(owner,base(owner)+'&view=drawLobby&mode='+mode);const id=lobby.rooms[0].id;
   for(const p of users.slice(1)){await act(p,'drawJoin',{id});}
+  for(const p of users){await play(p,id,'ready',{ready:true});}
   await until(()=>b.js('[...document.querySelectorAll("button")].some(e=>e.innerText==="开始游戏"&&!e.disabled)'),'房主可开始');
   await capture(mode+'-等待好友');await tap('开始游戏');return id;
 }
@@ -101,6 +102,7 @@ try{
   await open(a,'?drawing=garden');await seen('我的画 · 旧伞');await tap('✎ 我也画一张');await seen('给好友的提示（选填）');await stroke();
   await b.js('document.querySelector("input[placeholder*=人名]").value="猜一种天气用品"');await field('雨伞','发表给好友');await seen('猜一种天气用品');
   await open(g,'?drawing=garden');await seen('提示 · 猜一种天气用品');assert.ok(!(await b.js('document.querySelector(".dp-content").textContent')).includes('我的画 · 雨伞'));
+  await tap('查看'+a.name+'的留画原画');await seen('留画原画');
   await tap('猜一猜');await capture('留画-公开提示与猜题');await field('雨伞','提交');await seen('已猜过');
   const timed=await start('timed');await phase('choose');await capture('限时-私有选词');const word=await b.js('document.querySelector(".dg-word").textContent');
   await tap(word);await phase('draw');await stroke();await until(async()=>(await room(g,timed)).board.length===2,'房间真实笔画');await capture('限时-画手画纸');
