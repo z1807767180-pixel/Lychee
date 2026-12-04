@@ -189,7 +189,7 @@
           const footer=h('div',null,'s8-play-footer');
           footer.append(button('回到游戏大厅',()=>lobby()),button('结束这场对局',()=>{if(confirm('结束双方的这场对局？'))respond('leave');}));
           main.append(footer);monitorRoom(match.id,token);
-        }else if(practice)main.append(button('返回游戏大厅',()=>lobby()));
+        }
       }catch(error){if(alive(token))fail(error,()=>direct(match,practice,deck));}
     }
     function openRunner(){
@@ -245,10 +245,11 @@
       box.append(h('small',q.label));if(q.title)box.append(h('h3',q.title));
       box.append(h('p',q.text));return box;
     }
+    function practice(deck='warmup'){ui.go('tool',{...params,practice:true,deck});}
     function lobbyActions(){
       const modes=h('div',null,'s81-game-actions');
       if(previews[dest]){
-        const solo=button('',()=>direct(null,true)),invite=button('',openFriends,true);
+        const solo=button('',()=>practice()),invite=button('',openFriends,true);
         solo.append(h('b','自己玩'),h('small',dest==='soup'?'独自问主持':'答题库里的题'));
         invite.append(h('b','邀请好友'),h('small',dest==='soup'?'一起猜汤底':'和好友互相出题'));
         modes.append(solo,invite);
@@ -296,7 +297,7 @@
       if(dest==='riddles'){
         const decks=h('div',null,'s81-game-decks');
         for(const [key,title,sub] of [['warmup','常规','换个角度'],['advanced','进阶','情境思考'],['hard','困难','逻辑推理']]){
-          const pick=button('',()=>direct(null,true,key));pick.append(h('b',title),h('small',sub));decks.append(pick);
+          const pick=button('',()=>practice(key));pick.append(h('b',title),h('small',sub));decks.append(pick);
         }
         layout.append(h('h3','练习题库'),decks);
       }
@@ -374,6 +375,7 @@
     ui.header(titles[dest]||'工具箱');
     if(!Object.hasOwn(titles,dest))main.append(panel('没有这个工具'));
     else if(dest==='runner')openRunner();
+    else if(!history&&params.practice&&Object.hasOwn(previews,dest))direct(null,true,params.deck);
     else if(!history&&Object.hasOwn(art,dest)){if(selected)enter(selected);else lobby();}
     else direct();
     return ()=>{disposed=true;clear();};

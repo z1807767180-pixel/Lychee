@@ -358,7 +358,12 @@
       for(const [label,destinations] of sections){
         if(playing&&label!=='一起玩')continue;
         const grid=h('div',null,label==='一起玩'?'s8-grid s8-grid-play':'s8-grid');main.append(heading(label),grid);
-        for(const dest of destinations){if(dest==='drawing'&&!drawingEnabled())continue;const [,title,art]=toolLinks.find(x=>x[0]===dest);const button=btn('',()=>openTool(dest),'s8-tool');button.append(photo(art),h('b',title));grid.append(button);}
+        for(const dest of destinations){if(dest==='drawing'&&!drawingEnabled())continue;const [,title,art]=toolLinks.find(x=>x[0]===dest);const button=btn('',()=>openTool(dest),'s8-tool');button.append(photo(art));
+          if(dest==='runner'){
+            const caption=h('span',null,'s8-game-card-name');caption.append(h('b','荔枝酷跑'),h('small','Demo 版'));
+            button.setAttribute('aria-label',title);button.append(caption);
+          }else button.append(h('b',title));
+          grid.append(button);}
       }
     }
     function openTool(dest){
@@ -405,6 +410,7 @@
       clock.stop();
       shell.querySelector('.s8-room-pin')?.remove();
       if(!keepComposer)shell.querySelector('.s8-composer')?.remove();
+      shell.dataset.drawingMode=['drawLobby','drawRoom'].includes(view)?params.mode||'timed':'';
       shell.dataset.playScene=String(view==='chatGames'||['drawModes','drawLobby','drawRoom'].includes(view)||view==='tool'&&['soup','riddles','quiz','gomoku'].includes(params.dest));
       main.replaceChildren();main.style.height='';shell.dataset.view=view;scroll.classList.remove('s8-has-legacy');if(view==='home')return homeView();
       if(view.startsWith('draw')){

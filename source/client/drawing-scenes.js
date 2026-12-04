@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   const modes={
-    timed:{name:'限时猜画',place:'速写画桌',min:2,rule:'轮流作画，越早猜中得分越高。',enter:'围坐画桌'},
+    timed:{name:'限时猜画',place:'速写画桌',min:2,rule:'轮流画猜，猜得越早分越高。',enter:'围坐画桌'},
     relay:{name:'传画接龙',place:'接龙画册',min:3,rule:'写一句、画一页，最后翻开每个人的画册。',enter:'围坐画册'},
     bluff:{name:'真假画名',place:'无名画展',min:3,rule:'给画取个假名，再投出你心中的真名。',enter:'参观画展'}
   };
@@ -51,17 +51,19 @@
     }
     function players(s,expanded=false){
       const row=el('div',expanded?'dg-seats':'dg-players');row.setAttribute('aria-label','玩家');
+      const seated=expanded?stack('dg-seated-list'):row,openSeats=expanded?stack('dg-open-seats'):row;
+      if(expanded)row.append(seated,openSeats);
       for(const p of s.players){
         const me=p.id===s.me,role=activity(s,p);
         const name=el('b','dg-player-name',p.name);name.title=p.name;
         const end=el('small','dg-player-meta',me?'你 · '+role:role);
         const pcard=stack('dg-player'+(me?' is-me':'')+(p.id===s.artist?' is-artist':''),avatar(p),stack('dg-player-copy',name,end));
-        row.append(pcard);
+        seated.append(pcard);
       }
       if(expanded)for(let i=s.players.length;i<6;i++){
-        if(!s.member){row.append(stack('dg-player dg-empty-seat',el('span','dg-avatar','＋'),el('span','','空位')));continue;}
+        if(!s.member){openSeats.append(stack('dg-player dg-empty-seat',el('span','dg-avatar','＋'),el('span','','空位')));continue;}
         const seat=btn('',()=>openFriends(s),'dg-player dg-empty-seat pg-empty-seat');
-        seat.append(el('span','dg-avatar','＋'),el('span','','邀请好友'));seat.setAttribute('aria-label','空位 '+(i+1)+'，邀请好友');row.append(seat);
+        seat.append(el('span','dg-avatar','＋'));seat.setAttribute('aria-label','空位 '+(i+1)+'，邀请好友');openSeats.append(seat);
       }
       return row;
     }
@@ -105,14 +107,17 @@
     }
     function waiting(stage,s){
       const info=modes[s.mode],needed=Math.max(0,info.min-s.players.length);
-      stage.append(top(s.mode,'好友房间 · '+s.players.length+'/6 人',info.place,info.rule));
-      const table=stack('dg-table',el('h3','dg-section-title',info.enter),players(s,true));
+      stage.append(top(s.mode,'好友房间',info.place,info.rule));
+      const table=stack('dg-table',stack('dg-seating-head',el('h3','dg-section-title',info.enter),el('span','dg-occupancy',s.players.length+' / 6 人')),players(s,true));
+      const actions=stack('dg-wait-actions');
       if(s.member)table.append(text(needed?'再来 '+needed+' 位好友就能开局。':s.host===s.me?'人到齐了，可以开始。':'等房主开始游戏。'));
-      if(!s.member)table.append(btn(s.players.length>=6?'房间已满':'加入房间',async()=>{await ui.mutate('drawJoin',{id:s.id});await refresh(true);},'dg-primary',s.players.length>=6));
+      if(!s.member)actions.append(btn(s.players.length>=6?'房间已满':'加入房间',async()=>{await ui.mutate('drawJoin',{id:s.id});await refresh(true);},'dg-primary',s.players.length>=6));
       else {
-        if(s.me===s.host)table.append(btn('开始游戏',()=>send('start'),'dg-primary',needed>0));
-        table.append(share(s),btn('退出房间',async()=>{await ui.mutate('drawLeave',{id:s.id});nav('drawLobby',{mode:s.mode});},'dg-quiet'));
+        if(s.players.length<6)actions.append(btn('邀请好友',()=>openFriends(s),needed?'dg-primary':'dg-secondary'));
+        if(s.me===s.host)actions.append(btn('开始游戏',()=>send('start'),needed?'dg-secondary':'dg-primary',needed>0));
       }
+      table.append(actions);
+      if(s.member)table.append(stack('dg-wait-links',share(s),btn('退出房间',async()=>{await ui.mutate('drawLeave',{id:s.id});nav('drawLobby',{mode:s.mode});},'dg-quiet')));
       stage.append(table);
     }
     function results(stage,s){

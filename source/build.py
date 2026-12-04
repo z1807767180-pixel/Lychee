@@ -97,6 +97,7 @@ def ai_tool_bundle(text):
 
 
 def soup_controls(text):
+    text = once(text, '"还没有线索，问主持第一个问题吧。"', 'ready?"还没有线索，问主持第一个问题吧。":"本局还没有调查记录。"')
     text = once(text, '\\u4E3B\\u6301\\u8FD8\\u6CA1\\u8BFB\\u5230\\u5BC6\\u94A5\\uFF0C\\u53EF\\u4EE5\\u5148\\u770B\\u9898\\u3002', '\\u4E3B\\u6301\\u6682\\u65F6\\u65E0\\u6CD5\\u56DE\\u7B54\\uFF0C\\u4F60\\u53EF\\u4EE5\\u5148\\u62BD\\u9898\\u3001\\u770B\\u6C64\\u9762\\u3002')
     start = '(0,H.jsx)("select",{value:s,"aria-label":'
     end = ',(0,H.jsx)("a",{href:"https://github.com/spoonnotfound/soupbase'
@@ -272,7 +273,7 @@ def build(out):
         files["windows/" + name] = (ROOT / "desktop" / name).read_bytes()
     files["index.html"] = b'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/mobile/">'
     for name in ("business-scope.js", "garden.js", "garden.css", "toolbox-cards.css", "responsive-text.css", "typography.css",
-                 'social-v8.js','social-v8-api.js','drawing-board.js','drawing-scenes.js','drawing-party.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.css','social-v8-garden.css','social-tools.css','drawing-party.css','draw-scene-symbols.webp',*(f'draw-frame-{mode}.webp' for mode in ('timed','relay','bluff')),*SOCIAL_ART,*(f'draw-{kind}.webp' for kind in ('header','title','timed','relay','bluff','icon','corner')),
+                 'social-v8.js','social-v8-api.js','drawing-board.js','drawing-scenes.js','drawing-party.js','social-v8-plans.js','social-garden-posts.js','social-v8-garden.js','social-appearance.js','social-chat.js','social-tools.js','social-personal.js','social-group-art.js','social-v8.css','social-v8-garden.css','social-tools.css','drawing-party.css','draw-scene-symbols.webp','riddle-picnic-friend.webp',*(f'draw-{asset}-{mode}.webp' for asset in ('frame','room') for mode in ('timed','relay','bluff')),*SOCIAL_ART,*(f'draw-{kind}.webp' for kind in ('header','title','timed','relay','bluff','icon','corner')),
                  *TOOL_SCRIPTS, *TOOL_STYLES, *TOOL_IMAGES):
         files["client/" + name] = (ROOT / "client" / name).read_bytes()
     for name in ("social-gomoku-bot.js", "social-runner.js", "runner-art.js", "runner.css", "runner-tile.webp"):
