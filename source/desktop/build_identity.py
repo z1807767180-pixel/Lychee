@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import uuid
 
-WINDOWS_VERSION = '8.2.5'
+WINDOWS_VERSION = '8.2.6'
 
 
 def guid(name, instance=None):
