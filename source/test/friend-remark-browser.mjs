@@ -86,7 +86,7 @@ try{
   await enter(newDevice);
   await click('.s8-row[data-conversation]',alias);
   await wait('document.querySelector(".s8[data-view=dm] .s8-room-name")?.textContent==='+js(alias),'私聊标题显示备注');
-  await click('.s8-nav button','荔圈');
+  await click('.s8-back');
   await click('.s8-row[data-conversation]','果园小组');
   await wait('document.querySelector(".s8[data-view=group] .s8-composer textarea")','群聊输入框');
   await wait('[...document.querySelectorAll(".s8-sender")].some(e=>e.textContent==='+js(alias)+')','群聊发信人显示备注');
@@ -99,6 +99,7 @@ try{
   assert.ok(otherView.messages.some(p=>p.body==='@'+nickname&&p.mentionedMe));
   assert.ok(!JSON.stringify(otherView).includes(alias));
 
+  await click('.s8-back');
   await openContacts();await click('.s8-row strong',alias);await heading(alias);
   await click('.s8-remark-edit','修改备注');
   await browser.js('document.querySelector(".s8-remark-dialog input").value="风姐"');
