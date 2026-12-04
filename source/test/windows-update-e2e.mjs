@@ -14,11 +14,15 @@ import {promisify} from 'node:util';
 import {createApp} from '../server/index.mjs';
 import {Browser} from './edge.mjs';
 
-const [baseDir, nextDir, instance, variant] = process.argv.slice(2);
+const [baseDir, nextDir, instance, variant, scope] = process.argv.slice(2);
+assert.ok(!scope||scope==='--portable-only');
+const portableOnly=scope==='--portable-only';
 const control = variant === '--restart-control';
 const checksOnly = variant === '--check-only';
 const officialOnly = variant === '--official-only' || variant === '--mirror-only';
-assert.ok(!variant || control || checksOnly || officialOnly, 'Unknown test mode');
+const expectRollback=variant==='--damaged-runtime-rollback', expectRepair=variant==='--damaged-runtime-repair';
+const damaged=expectRollback||expectRepair;
+assert.ok(!variant || control || checksOnly || officialOnly || damaged, 'Unknown test mode');
 if (process.platform !== 'win32' || !baseDir || !nextDir || !instance) throw Error('Pass two Windows QA build paths and their QA UUID.');
 const python = process.env.LYCHEE_QA_PYTHON || 'python';
 const scriptPath = file => fileURLToPath(new URL(file, import.meta.url));
@@ -40,6 +44,16 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const hashFile = async file => digest(await readFile(file));
 const oldExe = join(base, 'Lychee.exe'), newExe = join(next, 'Lychee.exe');
 const oldHash = await hashFile(oldExe), newHash = await hashFile(newExe);
+let component;
+if(damaged){
+  // Read the trusted candidate's embedded metadata without running it.
+  const cmd="$a=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($env:LYCHEE_QA_CANDIDATE));"+
+    "$s=$a.GetManifestResourceStream('Microsoft.Web.WebView2.Core.dll');"+
+    "@{module=$a.ManifestModule.ModuleVersionId.ToString('N');hash=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($s))).Replace('-','').ToLower()}|ConvertTo-Json -Compress";
+  const {stdout}=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',cmd],{windowsHide:true,env:{...process.env,LYCHEE_QA_CANDIDATE:newExe}});
+  component=JSON.parse(stdout);assert.match(component.module,/^[0-9a-f]{32}$/);assert.match(component.hash,/^[0-9a-f]{64}$/);
+  report.mode=variant.slice(2);
+}
 if (!checksOnly) assert.notEqual(oldHash, newHash);
 const assetData = {}, assets = [];
 for (const kind of ['exe', 'msi']) {
@@ -166,6 +180,12 @@ async function testWindow(kind, exe, other) {
   const fixture = await localServer(kind), port = await freePort();
   const privateTmp = join(root, 'profile-' + kind);
   await mkdir(privateTmp);
+  let damagedFile;
+  if(damaged){
+    const dir=join(privateTmp,'Lychee-Windows-QA','Runtime',component.module);
+    await mkdir(dir,{recursive:true});damagedFile=join(dir,'Microsoft.Web.WebView2.Core.dll');
+    await writeFile(damagedFile,'incomplete test cache',{flag:'wx'});
+  }
   let launcher = startHost(exe, fixture.origin, port, privateTmp), browser, replacement;
   const outcome = {nativeShell: false, sourceExe: exe};
   report.scenarios[kind] = outcome;
@@ -220,6 +240,7 @@ async function testWindow(kind, exe, other) {
       fixture.mode = 'good';
       launcher = startHost(exe, fixture.origin, port, privateTmp); await launcher.started();
     } else {
+    if(!damaged){
     await click(browser,'检查更新'); await panel(browser,'已是最新版本，暂时无需更新');
       assert.ok(fixture.requests.some(r => r.mode === 'current'));
       outcome.noNewVersion = true;
@@ -231,8 +252,20 @@ async function testWindow(kind, exe, other) {
       await click(browser,'立即更新'); await panel(browser,'重试');
       assert.ok(fixture.requests.some(r => r.mode === 'bad' && r.path.endsWith('Lychee.' + kind)));
       assert.equal(await hashFile(exe), oldHash); outcome.badHashPreservedOld = true;
-      fixture.mode = 'good'; await click(browser,'重试');
+      }
+      fixture.mode = 'good'; await click(browser,damaged?'检查更新':'重试');
       await panel(browser,'立即更新'); await click(browser,'立即更新');
+      if(expectRollback){
+        replacement=(await connect(port,fixture.origin,initial.id)).browser;
+        await panel(replacement,'新版未能完成更新，荔枝已恢复到原版本。');
+        assert.equal(await replacement.js("document.body.dataset.clientBuild"),oldInfo.version);
+        assert.equal(await hashFile(exe),oldHash);
+        assert.notEqual(await hashFile(damagedFile),component.hash);
+        const saved=await atPage(replacement,async()=>({marker:localStorage.getItem('lychee-update-qa-marker'),user:(await(await fetch('/api/v640/workspace')).json()).account.id}));
+        assert.equal(saved.user,workspace.account);assert.equal(saved.marker,marker);
+        outcome.recoveryNotice=true;outcome.restoredOriginalHash=true;outcome.accountRetained=true;outcome.passed=true;
+        return;
+      }
       if(kind==='msi'){
         // Observe the restarted application before opening the installed file.
         // Repeated hash reads during InstallFiles can block Windows Installer's write.
@@ -290,6 +323,11 @@ async function testWindow(kind, exe, other) {
     outcome.accountRetained = after.garden === workspace.garden && after.account === workspace.account;
     outcome.userDataRetained = after.hasData === true || outcome.userDataAfterFreshLogin === true;
     outcome.relaunchedVersion = after.version;
+    if(expectRepair){
+      assert.equal(await hashFile(damagedFile),component.hash);
+      assert.ok(outcome.afterRelaunch.profileMarker);
+      outcome.restoredEmbeddedComponent=true;
+    }
     if (!control) {
       assert.ok(fixture.requests.some(r => r.mode === 'good' && r.path.endsWith('Lychee.' + kind)));
       assert.ok(!fixture.requests.some(r => r.path.endsWith('Lychee.' + (kind === 'exe'?'msi':'exe'))));
@@ -335,7 +373,7 @@ let lock;
 let attemptedInstall = false;
 const lockPath = join(tmpdir(), 'lychee-update-msi-' + instance + '.lock');
 try {
-  if (!control && !checksOnly) {
+  if (!control && !checksOnly && !portableOnly) {
     lock = await open(lockPath, 'wx');
     for (const file of [oldMsi, newMsi]) assert.equal((await msiInfo('state', file)).productState, -1, 'Use a fresh QA instance.');
     try {
@@ -351,9 +389,10 @@ try {
   if (installed && !report.msiInstallFailure) {
     await testWindow('msi', installedExe, portableExe);
     report.installedAfter = await msiInfo('state', newMsi);
-    assert.equal((await msiInfo('state', oldMsi)).productState, -1);
-    assert.equal(report.installedAfter.productState, 5);
-    assert.equal(resolve(report.installedAfter.exePath).toLowerCase(), installedExe.toLowerCase());
+    const previous=await msiInfo('state',oldMsi);
+    assert.equal(previous.productState,expectRollback?5:-1);
+    assert.equal(report.installedAfter.productState,expectRollback?-1:5);
+    assert.equal(resolve((expectRollback?previous:report.installedAfter).exePath).toLowerCase(),installedExe.toLowerCase());
   }
 } catch (e) {report.error=e.message;}
 finally {
@@ -364,7 +403,7 @@ finally {
     }
   }
   if (lock) {await lock.close(); await unlink(lockPath);}
-  report.pass = !report.error && !report.cleanupError && !!report.scenarios.exe?.passed && (checksOnly || control || !!report.scenarios.msi?.passed);
+  report.pass = !report.error && !report.cleanupError && !!report.scenarios.exe?.passed && (checksOnly || control || portableOnly || !!report.scenarios.msi?.passed);
   await writeFile(join(root, 'result.json'), JSON.stringify(report,null,2));
   console.log(JSON.stringify(report,null,2));
   if (!report.pass) process.exitCode=1;

@@ -254,6 +254,7 @@ internal static class WindowsUpdateFeed {
             using (var output=new FileStream(pending,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
                 await Copy(client,address,true,output,asset.Length,timeout.Token).ConfigureAwait(false);
             }
+            if (progress!=null) progress.Report("安装包已下载，正在核对文件摘要和版本…");
             if (Hash(pending) != asset.Sha256) throw new InvalidDataException("更新包摘要校验失败，请重新检查。");
             if (!MatchesVersion(pending,kind,latest.Version)) throw new InvalidDataException("更新包内部版本与清单不符。");
             string verified = Path.Combine(dir,asset.Name);

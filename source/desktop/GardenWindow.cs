@@ -61,18 +61,29 @@ internal static class Program {
             using(var input=typeof(Program).Assembly.GetManifestResourceStream(dll))
             using(var sha=SHA256.Create()) {
                 var expected=sha.ComputeHash(input);input.Position=0;
-                if(!File.Exists(dest)) {
-                    string tmp=dest+"."+Guid.NewGuid().ToString("N")+".tmp";
+                if(RuntimeFileMatches(dest,expected))continue;
+                string tmp=dest+"."+Guid.NewGuid().ToString("N")+".tmp";
+                try {
+                    using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){input.CopyTo(file);}
+                    if(!RuntimeFileMatches(tmp,expected))throw new IOException("未能完整写入荔枝运行组件。");
                     try {
-                        using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){input.CopyTo(file);}
-                        try {File.Move(tmp,dest);} catch(IOException){if(!File.Exists(dest))throw;}
-                    } finally {if(File.Exists(tmp))File.Delete(tmp);}
-                }
-                using(var read=File.OpenRead(dest))if(!sha.ComputeHash(read).SequenceEqual(expected))
-                    throw new IOException("荔枝运行组件校验失败，请重新安装。");
+                        if(File.Exists(dest))File.Replace(tmp,dest,null);
+                        else File.Move(tmp,dest);
+                    } catch(IOException) {
+                        // A concurrently starting window may already have published the same component.
+                        if(!RuntimeFileMatches(dest,expected))throw;
+                    }
+                    if(!RuntimeFileMatches(dest,expected))throw new IOException("荔枝运行组件校验失败。");
+                } finally {if(File.Exists(tmp))File.Delete(tmp);}
             }
         }
         return dir;
+    }
+    static bool RuntimeFileMatches(string path,byte[] expected) {
+        try {
+            using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete))
+            using(var sha=SHA256.Create())return sha.ComputeHash(input).SequenceEqual(expected);
+        } catch(FileNotFoundException) {return false;}
     }
 }
 
@@ -229,7 +240,7 @@ internal sealed class GardenWindow : Window {
     }
     async Task InstallUpdate() {
         if(!updatesEnabled||!updateView||checking||installing||closing||offered==null)return;
-        installing=true;var release=offered;
+        installing=true;var release=offered;bool verified=false;
         UpdateStatus("downloading","正在下载并校验更新包…");
         try {
             string exe;
@@ -241,6 +252,10 @@ internal sealed class GardenWindow : Window {
             var progress=new Progress<string>(text=>{if(installing&&!closing)UpdateStatus("downloading",text);});
             var package=await WindowsUpdateFeed.DownloadWithProgress(release,kind,testFeed,progress);
             try {
+                verified=true;
+                if(closing)return;
+                UpdateStatus("downloading","安装包校验通过，正在交给更新助手。窗口将关闭并重新打开。");
+                await Dispatcher.Yield(DispatcherPriority.Background);
                 if(closing)return;
                 WindowsUpdateApply.Start(package.Path,package.Sha256,release.Version.ToString(),kind,exe,testFeed!=null,
                                          testFeed==null?null:testFeed.AbsoluteUri);
@@ -256,6 +271,7 @@ internal sealed class GardenWindow : Window {
             if(!closing)UpdateStatus("error","当前 W"+WindowsInstallationIdentity.Version+"。"+
                 (err is WindowsUpdateApply.OtherInstanceOpenException?err.Message:
                 err is InvalidDataException?"更新包未通过校验，请重试。":
+                verified?"安装包已校验，更新助手未能接手。当前版本仍可使用。":
                 err is System.Net.Http.HttpRequestException||err is OperationCanceledException||err is IOException?
                 WindowsUpdateFeed.CheckErrorMessage(err):"无法完成安装。你可以继续使用当前版本，或重试。"));
         } finally {installing=false;}
