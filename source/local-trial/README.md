@@ -14,3 +14,7 @@ Windows 10 或 11 x64 上，先完整解压压缩包，再双击同一目录里�
 在 Windows 开发机使用 Python 3.10+、Pillow、已验证的 Windows x64 Node 24.18.0 和同版本 Node 许可。运行 `python <项目>/source/local-trial/package.py --site <手机网页构建目录> --node-license <Node许可>`。网页目录中应含 `mobile/index.html` 及完整移动静态资源。打包器把本地服务、旧业务模块、必要题库、浏览器资源和许可证列入压缩包，并在旁边写出 SHA-256。
 
 运行测试时可传 `启动荔枝.cmd --no-open --data-dir "一个独立测试目录"`，以便使用临时账号库并自行打开浏览器。
+
+## 画猜与聊天专项试玩
+
+在仓库根目录运行 `python -B source/local-trial/prepare-drawing.py`，再运行 `node source/local-trial/drawing-trial.mjs`。打开[本机入口](http://127.0.0.1:48536/)后，可以分别用青禾、小满、阿桃三个身份打开画室或普通聊天。试玩使用隔离测试账号，数据在此检出的 `.trial/friends`。关闭启动窗口或按 Ctrl+C 结束。

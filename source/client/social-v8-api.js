@@ -11,11 +11,12 @@
   }
   function connect(accountId) {
     if (!accountId) throw Error('请先登录荔枝');
-    async function send(params, body) {
+    async function send(params, body, signal) {
       const query = new URLSearchParams(params);
       query.set('accountId', accountId);
       const options = {method:body ? 'POST' : 'GET', credentials:'same-origin', cache:'no-store',
         headers:{Accept:'application/json'}};
+      if(signal)options.signal=signal;
       if (body) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
@@ -30,7 +31,7 @@
       return data;
     }
     return {
-      read(view, params) { return send(Object.assign({view}, params)); },
+      read(view,params,signal) { return send(Object.assign({view},params),undefined,signal); },
       write(action, fields) { return send({}, Object.assign({action}, fields)); }
     };
   }

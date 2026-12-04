@@ -72,18 +72,19 @@ export async function runChatInteractions({app,a,b,primary,js,click,client,api,q
     for(const m of photos.slice(-2)){
       const r=await fetch(app.url+m.imageUrl,{headers:{cookie:b.cookie}});assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/jpeg');assert.ok((await r.arrayBuffer()).byteLength>10);
     }
-    // Drop the first successful response after the server commits. The retry
-    // must keep the same client ID and release the next queued message.
-    const first='丢失回执 '+view,next='在它之后 '+view;
-    await js('(()=>{const fetchOnce=window.fetch;window.fetch=async function(url,opts){const p=opts?.body&&JSON.parse(opts.body);const response=await fetchOnce.apply(this,arguments);if(p?.action==="message"&&p.body==='+JSON.stringify(first)+'){window.fetch=fetchOnce;throw TypeError("同步断开");}return response;};return true;})()');
+    const first='单条失败 '+view,next='在它之后 '+view;
+    await js('(()=>{const original=window.fetch;window.fetch=function(url,opts){const p=opts?.body&&JSON.parse(opts.body);if(p?.action==="message"&&p.body==='+JSON.stringify(first)+'){window.fetch=original;throw TypeError("发送前断开");}return original.apply(this,arguments);};return true;})()');
     await type(first);await key();await type(next);await key();
-    await until(()=>js('document.querySelector(".s8-outbox")?.innerText.includes("发送失败")'),'反馈发送失败');
-    assert.equal((await read(b,view,peerView)).messages.filter(m=>m.body===first).length,1);
-    assert.equal((await read(b,view,peerView)).messages.filter(m=>m.body===next).length,0);
-    await click('.s8-outbox button','重试');
-    await until(async()=>(await read(b,view,peerView)).messages.some(m=>m.body===next),'后续队列继续');
-    assert.equal((await read(b,view,peerView)).messages.filter(m=>m.body===first).length,1);
-    report.push({view,ordered:true,lostAcknowledgmentRetriedOnce:true,enter:true,shiftEnter:true,compositionEvents:true,quote:true,recall:true,fileSelection:true,pasteEvent:true,mention:view==='group'});
+    await until(async()=>(await read(b,view,peerView)).messages.some(m=>m.body===next),'后续消息独立送达');
+    assert.equal((await read(b,view,peerView)).messages.filter(m=>m.body===first).length,0);
+    await click('.s8-delivery button','重试');
+    await until(async()=>(await read(b,view,peerView)).messages.some(m=>m.body===first),'仅重试失败消息');
+    const dropped='已提交但无回执 '+view;
+    await js('(()=>{const original=window.fetch;window.fetch=async function(url,opts){const p=opts?.body&&JSON.parse(opts.body);const response=await original.apply(this,arguments);if(p?.action==="message"&&p.body==='+JSON.stringify(dropped)+'){window.fetch=original;throw TypeError("回执丢失");}return response;};return true;})()');
+    await type(dropped);await key();
+    await until(()=>js('(()=>{const rows=[...document.querySelectorAll(".s8-log article")].filter(r=>r.querySelector("p")?.textContent==='+JSON.stringify(dropped)+');return rows.length===1&&!!rows[0].dataset.message})()'),'聊天记录合并丢失回执的消息');
+    assert.equal((await read(b,view,peerView)).messages.filter(m=>m.body===dropped).length,1);
+    report.push({view,ordered:true,failedItemDoesNotBlock:true,lostAcknowledgmentReconciled:true,enter:true,shiftEnter:true,compositionEvents:true,quote:true,recall:true,fileSelection:true,pasteEvent:true,mention:view==='group'});
   }
   return report;
 }

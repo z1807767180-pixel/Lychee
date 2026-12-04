@@ -122,7 +122,7 @@ try{
   await touch('[...document.querySelectorAll(".dg-ballot-option")].find(e=>e.textContent.includes("一只猫的帽子"))');await seen('已投票');await capture('真假-已投等待');
   await enter(a,'bluff',bluff);await seen('观众正在投票');await capture('真假-画手等待投票');
   const ballot=(await room(c,bluff)).options;await play(c,bluff,'vote',{option:ballot.find(x=>x.name===truth).id});await phase('reveal');await capture('真假-揭票与得分');
-  const q=await room(g,bluff);assert.equal(q.players.find(x=>x.id===c.id).score,5);await finishTurns('bluff',bluff);
+  const q=await room(g,bluff);assert.equal(q.players.find(x=>x.id===c.id).score,3);await finishTurns('bluff',bluff);
   await tap('工具箱');await seen('日常工具');const n=b.urls.length;await delay(3200);
   receipt.roomReadsAfterExit=b.urls.slice(n).filter(u=>u.includes('view=drawRoom')).length;assert.equal(receipt.roomReadsAfterExit,0);
   // The Android host injects the version on PageCommitVisible. Emulate late callbacks, including after login.

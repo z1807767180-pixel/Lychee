@@ -169,11 +169,12 @@ html.lychee-unified-header .s8[data-chat=true] .s8-header{padding-right:106px}
 .s8 .s8-quote,.s8 .s8-mention-flag{grid-column:2;max-width:100%;margin:2px 0;font-size:12px;overflow-wrap:anywhere}
 .s8 .s8-quote{border-inline-start:3px solid #769780;padding:3px 8px;color:#405146;background:#f5f6f0ed}
 .s8 .s8-mention-flag{color:#86482f;background:#fff0d8;border-radius:6px;padding:2px 6px;justify-self:start}
-.s8 .s8-compose-context:not(:empty),.s8 .s8-outgoing{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 8px}
-.s8 .s8-compose-context span,.s8 .s8-outgoing span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s8 .s8-outbox,.s8 .s8-mention-picker{max-height:100px;overflow:auto}
+.s8 .s8-compose-context:not(:empty),.s8 .s8-delivery{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 8px}
+.s8 .s8-compose-context span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s8 .s8-mention-picker{max-height:100px;overflow:auto}
 .s8 .s8-mention-picker:not(:empty){display:flex;gap:5px;flex-wrap:wrap;padding:4px 8px}
-.s8 .s8-compose-context button,.s8 .s8-outgoing button,.s8 .s8-mention-picker button{font-size:12px;min-height:28px}
+.s8 .s8-local-photo{max-width:155px;max-height:155px;border-radius:9px}
+.s8 .s8-compose-context button,.s8 .s8-delivery button,.s8 .s8-mention-picker button{font-size:12px;min-height:28px}
 .s8[data-chat=true] .s8-time{align-self:center;justify-self:center;text-align:center;margin-inline:auto}
 .s8 .s8-inputbar:has([aria-label="提及群成员"]){grid-template-columns:auto minmax(0,1fr) auto auto auto}
 

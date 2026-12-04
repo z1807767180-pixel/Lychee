@@ -206,3 +206,14 @@
 .s8[data-view=drawLobby] .dg-lobby .dg-empty-symbol{display:none}
 .s8 .dg-stage .dg-sheet-tag,.s8 .dg-stage .dg-secret,.s8 .dg-stage .dg-ranks li,.s8 .dg-stage .dg-award{background:#fff6e8e6;color:#443c32;overflow-wrap:break-word}
 .s8 .dg-stage .dg-players{row-gap:6px}.s8 .dg-stage .dp-pens button:focus-visible,.s8 .dg-stage input:focus-visible{outline:2px solid var(--dg-accent);outline-offset:1px}
+
+.dg-word[data-tier]::before{content:attr(data-tier);display:block;font-size:.76em;font-weight:500;opacity:.8}
+.dg-award-person{display:grid;gap:2px}.dg-award-person small{font-weight:400}
+.s8 .dg-chat{margin:5px 0 8px;padding:0 12px;border:1px solid var(--s8-line,#b4b6a8);border-radius:12px;background:var(--s8-surface,#fffdf6);color:var(--s8-ink,#334b41)}
+.dg-chat summary{cursor:pointer;padding:10px 0;min-height:40px;box-sizing:border-box;font-weight:700}
+.dg-chat ol{max-height:8.5rem;overflow:auto;list-style:none;margin:4px 0;padding:0}
+.dg-chat li{display:flex;gap:.6em;padding:.15em 0;overflow-wrap:anywhere}.dg-chat li b{flex:none;max-width:40%}
+.dg-chat form{display:flex;gap:6px;margin:6px 0}.dg-chat input{flex:1;min-width:0;font:inherit;padding:6px;border:1px solid currentColor;border-radius:6px}
+.dg-chat form button{font:inherit;min-height:42px;padding:0 12px}.dg-chat [role=status]{display:block;margin-bottom:6px}
+.s8 .dg-chat-preview:not([hidden]){position:fixed;inset:auto 12px calc(76px + env(safe-area-inset-bottom,0px)) auto;z-index:14;display:grid;gap:2px;max-width:min(84vw,340px);padding:7px 12px;border:1px solid #c7cbb7;border-radius:12px;background:#fffdf7;color:#314235;text-align:left;box-shadow:0 2px 8px #26382924;font:inherit;font-size:13px;line-height:1.4}
+.dg-chat-preview span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

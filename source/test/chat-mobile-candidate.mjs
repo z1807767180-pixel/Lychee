@@ -38,6 +38,106 @@ try{
     if(label==='荔圈'&&await js('!!document.querySelector(".s8[data-chat=true] .s8-back")'))label='返回';
     return js('(async()=>{const b=[...document.querySelectorAll("button")].find(e=>(e.getAttribute("aria-label")==='+JSON.stringify(label)+'||e.innerText.trim()==='+JSON.stringify(label)+')&&e.offsetWidth);if(!b)throw Error("button missing");const t=performance.now();b.click();while(document.querySelector(".s8")?.dataset.view!=='+JSON.stringify(view)+'){await new Promise(r=>requestAnimationFrame(r));if(performance.now()-t>5000)throw Error("transition timeout");}await new Promise(r=>requestAnimationFrame(r));return Math.round(performance.now()-t);})()');
   }
+  if(process.argv.includes('--chat-receive')){
+    const recipient=new Browser();
+    try{
+      await recipient.open();await recipient.size(390,844,true);
+      const [name,value]=a.cookie.split('=');
+      await recipient.call('Network.setCookie',{name,value,url:server.url+'/',path:'/',secure:true,httpOnly:true});
+      await recipient.js('location.replace('+JSON.stringify(server.url+'/mobile/')+')');
+      await until(()=>recipient.js('document.querySelector(".s8-card")&&!document.querySelector("#lychee-launch")'),'接收者首页');
+      result.remote=[];
+      for(const [view,title,recipientTitle] of [['dm',a.name,c.name],['group','街坊群','街坊群']]){
+        await go(title,view);
+        await recipient.js(`[...document.querySelectorAll('[data-conversation]')].find(el=>el.textContent.includes(${JSON.stringify(recipientTitle)})).click();true`);
+        await until(()=>recipient.js(`document.querySelector('.s8')?.dataset.view===${JSON.stringify(view)}&&!!document.querySelector('.s8-composer textarea')`),'接收会话');
+        await recipient.js(`(()=>{
+          const area=document.querySelector('.s8-composer textarea');area.focus();area.value='我还在打字';area.dispatchEvent(new Event('input'));
+          window.chatSeen={};
+          // Two frames after insertion also include a visible paint opportunity.
+          window.chatObserver=new MutationObserver(()=>{
+            for(const p of document.querySelectorAll('.s8-log article p')){
+              const text=p.textContent;
+              if(!text.startsWith('双窗口 ')||text in chatSeen)continue;
+              chatSeen[text]=0;requestAnimationFrame(()=>requestAnimationFrame(()=>chatSeen[text]=Date.now()));
+            }
+          });chatObserver.observe(document.querySelector('.s8-content'),{childList:true,subtree:true});
+        })();true`);
+        const measured=[];
+        for(let i=0;i<3;i++){
+          const body='双窗口 '+view+' '+i;
+          const start=await js(`(()=>{
+            const area=document.querySelector('.s8-composer textarea');area.focus();area.value=${JSON.stringify(body)};area.dispatchEvent(new Event('input'));
+            const sent=Date.now();document.querySelector('.s8-inputbar [type=submit]').click();return sent;
+          })()`);
+          const seen=await until(()=>recipient.js('chatSeen['+JSON.stringify(body)+']'),'对方窗口画出消息');
+          measured.push(seen-start);
+        }
+        assert(await recipient.js('document.activeElement===document.querySelector(".s8-composer textarea")&&document.activeElement.value==="我还在打字"'),'收件时保留输入');
+        if(mode!=='receive-before')assert(Math.max(...measured)<2000,'局域无延迟时不应等待四秒轮询');
+        result.remote.push({view,messages:3,senderClickToReceiverPaintMs:measured,receiverDraftAndFocusRetained:true});
+        await recipient.js('chatObserver.disconnect();document.querySelector(".s8-back").click();true');
+        await until(()=>recipient.js('document.querySelector(".s8")?.dataset.view==="home"'),'接收者返回');
+        await go('荔圈','home');
+      }
+    }finally{await recipient.close();}
+  }
+  if(process.argv.includes('--chat-outbox')){
+    result.outbox=[];
+    for(const [view,label,id] of [['dm',a.name,a.id],['group','街坊群',group]]){
+      const prefix='即时发送 '+view+' ';
+      const read=()=>api(c,'/api/v8/social?'+new URLSearchParams({view,id,accountId:c.id}));
+      await go(label,view);
+      const start=await js(`(()=>{
+        const prefix=${JSON.stringify(prefix)},original=window.fetch,attempts={};
+        const gate=new Promise(resolve=>window.releaseChatSend=resolve);
+        window.fetch=async function(url,opts){
+          const p=opts?.body&&JSON.parse(opts.body);
+          if(p?.action==='message'&&p.body.startsWith(prefix)){
+            const n=p.body.slice(prefix.length);
+            (attempts[n]??=[]).push(p.clientId);
+            await gate;
+            if(n==='1'&&attempts[n].length===1)throw TypeError('模拟未送出');
+            const response=await original.apply(this,arguments);
+            if(n==='3'&&attempts[n].length===1)throw TypeError('模拟回执失联');
+            return response;
+          }
+          return original.apply(this,arguments);
+        };
+        window.chatAttempts=attempts;window.restoreChatFetch=()=>{window.fetch=original;};
+        const area=document.querySelector('.s8-composer textarea'),button=document.querySelector('.s8-inputbar [type=submit]');
+        const started=performance.now(),immediate=[];
+        for(let n=1;n<=3;n++){
+          area.focus();area.value=prefix+n;area.dispatchEvent(new Event('input'));
+          if(n===2){button.focus();button.click();}else area.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',cancelable:true,bubbles:true}));
+          immediate.push({cleared:area.value==='',focus:area===document.activeElement,visible:[...document.querySelectorAll('.s8-log article p')].some(p=>p.textContent===prefix+n)});
+        }
+        area.value='继续输入';area.dispatchEvent(new Event('input'));
+        return {immediate,localMs:Math.round(performance.now()-started)};
+      })()`);
+      assert(start.immediate.every(x=>x.cleared&&x.focus&&x.visible));
+      assert.equal((await read()).messages.filter(m=>m.body.startsWith(prefix)).length,0);
+      await go('荔圈','home');
+      await go(view==='dm'?'街坊群':a.name,view==='dm'?'group':'dm');
+      await js('releaseChatSend();true');
+      await until(async()=>(await read()).messages.some(m=>m.body===prefix+'3'),'离开后其余消息继续送达');
+      assert(!(await js('document.querySelector(".s8-log").textContent')).includes(prefix));
+      await go('荔圈','home');await go(label,view);
+      await wait('!!document.querySelector(".s8-delivery button")','返回原会话仍可重试');
+      assert.equal(await js('document.querySelector(".s8-composer textarea").value'),'继续输入');
+      const positions=await js(`[...document.querySelectorAll('.s8-log article p')].map(e=>e.textContent).filter(t=>t.startsWith(${JSON.stringify(prefix)}))`);
+      assert.deepEqual(positions,['1','2','3'].map(n=>prefix+n));
+      await js('document.querySelector(".s8-delivery button").click();true');
+      await until(async()=> (await read()).messages.filter(m=>m.body.startsWith(prefix)).length===3,'单条重试后唯一送达');
+      await wait('!document.querySelector(".s8-log [data-local-message]")','所有本地气泡已对齐');
+      const attempts=await js('restoreChatFetch();chatAttempts');
+      assert.deepEqual(attempts['1'],[attempts['1'][0],attempts['1'][0]]);
+      assert.equal(attempts['2'].length,1);assert.equal(attempts['3'].length,1);
+      assert.deepEqual((await read()).messages.filter(m=>m.body.startsWith(prefix)).map(m=>m.body),['2','3','1'].map(n=>prefix+n));
+      result.outbox.push({view,...start,backgroundDrain:true,retryIdStable:true,draftAndFocusRetained:true,noDuplicates:true});
+      await go('荔圈','home');
+    }
+  }
   if(process.argv.includes('--menu-during-refresh')){
     await go('街坊群','group');
     await wait('document.querySelector(".s8-msg p")','消息行');
@@ -68,7 +168,7 @@ try{
     }
   }
   await js('window.__net=0');
-  if(mode!=='before'){
+  if(!['before','outbox','receive-before','receive-after'].includes(mode)){
     for(const view of ['group','dm']){
       const dest=view==='group'?{groupId:group}:{friendId:c.id}, rows=[];
       const stamp=new Date();stamp.setHours(0,0,0,0);

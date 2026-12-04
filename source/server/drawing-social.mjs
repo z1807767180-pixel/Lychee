@@ -65,6 +65,24 @@ export async function readDrawingRoom(store,me,params){
   }
   return await store.transaction(false,q=>check(q,false))||store.transaction(true,q=>check(q,true));
 }
+export async function readDrawingChat(store,me,params,wake,abort){
+  const id=params.get('id'),cursor=params.get('after');
+  async function read(){
+    return store.transaction(false,async q=>{
+      const row=await q.first("SELECT json_extract(r.state,'$.chat') AS chat FROM mc_draw_room r JOIN mc_draw_member m ON m.room=r.id WHERE r.id=? AND m.person=?",id,me);
+      if(!row)reject(404,'房间不存在或未入席');
+      const chat=JSON.parse(row.chat||'[]'),latest=chat.at(-1);
+      return {chat,cursor:latest?latest.by+'/'+latest.key:''};
+    });
+  }
+  const wait=wake.watch('draw:'+id,abort,3000);
+  try{
+    let state=await read();
+    if(cursor!==null&&cursor===state.cursor&&!abort.aborted){await wait.promise;if(!abort.aborted)state=await read();}
+    if(cursor===state.cursor)return {unchanged:true,cursor};
+    return state;
+  }finally{wait.cancel();}
+}
 const player=(q,id)=>q.first('SELECT id,username AS name FROM mc_accounts WHERE id=?',id);
 export async function getDrawing(q,me,view,params){
   const now=Date.now();
@@ -141,6 +159,9 @@ export async function changeDrawing(q,me,p){
     s.players=s.players.filter(p=>p.id!==me);await q.run('DELETE FROM mc_draw_member WHERE room=? AND person=?',s.id,me);
     if(!s.players.length){await q.run('DELETE FROM mc_draw_pulse WHERE room=?',s.id);await q.run('DELETE FROM mc_draw_room WHERE id=?',s.id);return {ok:true};}
     if(s.host===me){s.host=s.players[0].id;await q.run('UPDATE mc_draw_room SET host=? WHERE id=?',s.host,s.id);}
-  }else if(p.action==='drawPlay'){play(s,me,p,now);}else reject(400,'未知画室操作');
+  }else if(p.action==='drawPlay'){
+    play(s,me,p,now);
+    if(p.op==='chat'){await q.run("UPDATE mc_draw_room SET state=json_set(state,'$.chat',json(?)) WHERE id=?",JSON.stringify(s.chat),s.id);return {id:s.id,message:s.chat.find(m=>m.key===p.key&&m.by===me)};}
+  }else reject(400,'未知画室操作');
   await save(q,s);return {id:s.id};
 }

@@ -53,6 +53,8 @@
     drafts.set(key,draft);
     async function scoped(body){const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'操作失败，请重试');}}
     function redrawDraft(){
+      const visibleLog=main.querySelector('.s8-log');
+      if(visibleLog?.dataset.roomKey===key)visibleLog.dispatchEvent(new Event('outboxchange'));
       const composer=main.closest('.s8')?.querySelector('.s8-composer');
       if(composer?.dataset.roomKey===key)composer.dispatchEvent(new Event('draftchange'));
     }
@@ -159,14 +161,68 @@
     log.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-startX)+Math.abs(e.touches[0].clientY-startY)>10)cancel();},{passive:true});
     log.addEventListener('touchend',e=>{cancel();if(longPressOpened&&e.cancelable)e.preventDefault();longPressOpened=false;},{passive:false});
     log.addEventListener('touchcancel',()=>{cancel();longPressOpened=false;});
-    if(!data.messages.length)log.append(h('p','还没有消息。','s8-muted'));
+    const empty=!items.length&&h('p','还没有消息。','s8-muted');
+    if(empty)log.append(empty);
+    log.dataset.roomKey=key;
+    const mineByClient=new Map(items.filter(msg=>msg.authorId===me&&msg.clientId).map(msg=>[msg.clientId,msg.id]));
+    const confirmedRows=new Map(Array.from(log.querySelectorAll('[data-message]'),row=>[row.dataset.message,row]));
+    const localRows=new Map();
+    function updateOutbox(){
+      // A poll may confirm a write even when the POST response was lost.
+      let nextConfirmed=null;
+      for(let index=draft.outbox.length-1;index>=0;index--){
+        const job=draft.outbox[index],serverId=mineByClient.get(job.id)||job.serverId;
+        if(confirmedRows.has(serverId)||job.seq&&data.through>=job.seq){
+          if(confirmedRows.has(serverId))nextConfirmed=serverId;
+          draft.outbox.splice(index,1);
+        }else if(nextConfirmed)job.before=nextConfirmed;
+      }
+      const live=new Set(draft.outbox.map(job=>job.id));
+      for(const [id,entry] of localRows)if(!live.has(id)){
+        entry.time.remove();entry.row.remove();localRows.delete(id);
+      }
+      if(empty)empty.hidden=!!draft.outbox.length;
+      let stamp=previous;
+      for(const job of draft.outbox){
+        let entry=localRows.get(job.id);
+        if(!entry){
+          const time=h('time',null,'s8-time'),row=h('article',null,'s8-msg mine');
+          row.dataset.localMessage=job.id;
+          row.append(avatar(home.me),h('small',home.me.name,'s8-sender'));
+          if(job.quoteLabel)row.append(h('blockquote',job.quoteLabel,'s8-quote'));
+          if(job.picture){
+            const photo=h('img',null,'s8-local-photo');photo.alt='聊天图片';photo.src='data:image/jpeg;base64,'+job.picture;row.append(photo);
+          }
+          if(job.text)row.append(h('p',job.text));
+          const status=h('div',null,'s8-delivery');row.append(status);
+          entry={time,row,status};localRows.set(job.id,entry);
+        }
+        const label=window.LycheeSocialApi.chatDivider(stamp,job.created,300000);
+        stamp=job.created;entry.time.textContent=label;entry.time.hidden=!label;
+        const anchor=confirmedRows.get(job.before)||null;
+        if(!entry.row.parentNode||entry.anchor!==anchor){
+          log.insertBefore(entry.time,anchor);log.insertBefore(entry.row,anchor);entry.anchor=anchor;
+        }
+        const state=job.error?'failed':job.done?'sent':'sending';
+        if(entry.state===state)continue;
+        entry.state=state;entry.status.replaceChildren();
+        entry.status.textContent=state==='failed'?'发送失败':state==='sending'?'发送中':'已发送';
+        if(job.error){
+          entry.status.title=job.error;
+          entry.status.append(btn('重试',()=>{job.error='';redrawDraft();void drain();}),
+            btn('取消',()=>{draft.outbox=draft.outbox.filter(other=>other!==job);redrawDraft();}));
+        }else entry.status.removeAttribute('title');
+      }
+    }
+    log.addEventListener('outboxchange',updateOutbox);
+    updateOutbox();
     // A background poll can update the timeline without disturbing IME composition.
     if(keepComposer)return;
     const composer=h('form',null,'s8-composer'),tray=h('div',null,'s8-chat-tray'),bar=h('div',null,'s8-inputbar'),area=h('textarea');
     const attachment=h('div',null,'s8-draft-photo'),file=h('input');file.type='file';file.accept='image/*';file.hidden=true;
     area.rows=1;area.maxLength=2000;area.placeholder='发消息…';area.setAttribute('aria-label','消息内容');area.value=draft.text;
     const send=h('button','发送','s8-primary');send.type='submit';
-    const context=h('div',null,'s8-compose-context'),pending=h('div',null,'s8-outbox');
+    const context=h('div',null,'s8-compose-context');
     const picker=h('div',null,'s8-mention-picker');
     function remember(){drafts.set(key,draft);}
     function listPeople(){
@@ -189,18 +245,8 @@
       }
     }
     function showState(){
-      context.replaceChildren();pending.replaceChildren();
+      context.replaceChildren();
       if(draft.quote)context.append(h('span','引用 '+draft.quote.label),btn('取消引用',()=>{draft.quote=null;showState();}));
-      for(const job of draft.outbox){
-        const item=h('div',null,'s8-outgoing');
-        item.append(h('span',job.text||'[图片]'),h('small',job.error?'发送失败':job.done?'已发送':'发送中'));
-        if(job.error){
-          item.title=job.error;item.append(btn('重试',()=>{job.error='';void drain();}),btn('取消',()=>{
-            draft.outbox.splice(draft.outbox.indexOf(job),1);showState();void drain();
-          }));
-        }
-        pending.append(item);
-      }
     }
     composer.dataset.roomKey=key;
     composer.addEventListener('draftchange',showState);
@@ -246,34 +292,34 @@
       draft.sending=true;
       try{
         let job;
-        while((job=draft.outbox.find(j=>!j.done))&&!job.error){
+        while((job=draft.outbox.find(j=>!j.done&&!j.error))){
           try{
-            await ui.mutate('message',{...(group?{groupId:id}:{friendId:id}),body:job.text,clientId:job.id,
+            const response=await ui.mutate('message',{...(group?{groupId:id}:{friendId:id}),body:job.text,clientId:job.id,
               ...(job.picture?{picture:job.picture}:{}),...(job.replyTo?{replyTo:job.replyTo}:{}),...(job.mentions.length?{mentions:job.mentions}:{})});
-            job.done=true;
+            job.serverId=response.id;job.seq=response.seq;job.done=true;
           }catch(error){job.error=error.message||'连接失败';}
           redrawDraft();
         }
       }finally{draft.sending=false;}
-      if(draft.outbox.some(j=>j.done)){
-        const acknowledged=new Set(draft.outbox.filter(j=>j.done));
-        await ui.refreshChat(view,id);
-        draft.outbox=draft.outbox.filter(j=>!acknowledged.has(j));redrawDraft();
-      }
+      if(draft.outbox.some(j=>j.done))void ui.refreshChat(view,id);
     }
     function sendNow(){
       const text=area.value.trim();if(!text&&!draft.picture)return;
       if(draft.picture&&text.length>200){notice('带图片的消息说明限 200 字');return;}
-      draft.outbox.push({id:window.LycheeSocialApi.requestId(),text,picture:draft.picture,replyTo:draft.quote?.id,
+      draft.outbox.push({id:window.LycheeSocialApi.requestId(),text,picture:draft.picture,created:Date.now(),replyTo:draft.quote?.id,quoteLabel:draft.quote?.label,
         mentions:draft.mentions.filter(m=>text.includes('@'+m.name)).map(m=>m.id)});
       area.value='';draft.text='';draft.picture='';draft.quote=null;draft.mentions=[];
-      picker.replaceChildren();resize();update();showState();void drain();
+      picker.replaceChildren();resize();update();redrawDraft();
+      area.focus({preventScroll:true});
+      const scroll=main.closest('.s8-scroll');if(scroll)scroll.scrollTop=scroll.scrollHeight;
+      void drain();
     }
+    send.onmousedown=e=>e.preventDefault();
     composer.addEventListener('submit',e=>{e.preventDefault();sendNow();});
     let composing=false;
     area.oncompositionstart=()=>{composing=true;};area.oncompositionend=()=>{composing=false;};
     area.onkeydown=e=>{
-      if(document.body.dataset.app==='/windows/phone.js'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!composing&&e.keyCode!==229){
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!composing&&e.keyCode!==229){
         e.preventDefault();if(!e.repeat)sendNow();
       }
       if(e.key==='Escape')picker.replaceChildren();
@@ -281,7 +327,7 @@
     if(group){
       const at=btn('@',()=>{area.focus();selectSymbol('@');listPeople();},'s8-compose-icon');at.setAttribute('aria-label','提及群成员');bar.append(at);
     }
-    bar.append(area,palette,plus,send);composer.append(pending,context,attachment,picker,bar,tray,file);shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
+    bar.append(area,palette,plus,send);composer.append(context,attachment,picker,bar,tray,file);shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
   }
   window.LycheeSocialChat={display,compress:jpeg};
 })();
