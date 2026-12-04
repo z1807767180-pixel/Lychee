@@ -113,7 +113,7 @@ internal sealed class GardenWindow : Window {
         {".html","text/html; charset=utf-8"},{".css","text/css; charset=utf-8"},{".js","text/javascript; charset=utf-8"},
         {".mjs","text/javascript; charset=utf-8"},{".json","application/json"},{".webmanifest","application/manifest+json"},
         {".svg","image/svg+xml"},{".jpg","image/jpeg"},{".jpeg","image/jpeg"},{".png","image/png"},{".webp","image/webp"},
-        {".ico","image/x-icon"},{".woff","font/woff"},{".woff2","font/woff2"},
+        {".ico","image/x-icon"},{".woff","font/woff"},{".woff2","font/woff2"},{".wav","audio/wav"},
         {".wasm","application/wasm"},{".data","application/octet-stream"},{".zip","application/zip"},
         {".txt","text/plain; charset=utf-8"},{".md","text/plain; charset=utf-8"},{".py","text/plain; charset=utf-8"}
     };
@@ -312,14 +312,16 @@ internal sealed class GardenWindow : Window {
             core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
         }
     }
-    bool IsEngineDocument(Uri u) {
+    const string PainterCredits = "/client/painter-assets/sound-credits.txt";
+    bool IsBundledDocument(Uri u) {
         return IsSameOrigin(u) && assets.ContainsKey(u.AbsolutePath) &&
             (u.AbsolutePath.StartsWith("/client/gomoku-bot/source/",StringComparison.Ordinal) ||
-             u.AbsolutePath=="/client/gomoku-bot/runtime/engine-worker.js");
+             u.AbsolutePath=="/client/gomoku-bot/runtime/engine-worker.js" || u.AbsolutePath==PainterCredits);
     }
-    async void OpenEngineDocuments(Uri uri) {
+    async void OpenBundledDocument(Uri uri) {
         var view=new WebView2();
-        var dialog=new Window{Owner=this,Title="荔枝 · 引擎与源码",Width=640,Height=560,
+        string title=uri.AbsolutePath==PainterCredits?"荔枝 · 小画家声音来源":"荔枝 · 引擎与源码";
+        var dialog=new Window{Owner=this,Title=title,Width=640,Height=560,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=view};
         bool closed=false;
         dialog.Closed+=delegate {closed=true;view.Dispose();};
@@ -331,16 +333,16 @@ internal sealed class GardenWindow : Window {
             FilterEmbedded(core);
             core.WebResourceRequested+=delegate(object s,CoreWebView2WebResourceRequestedEventArgs e){
                 Uri file;
-                if(Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out file)&&IsEngineDocument(file))LocalAsset(s,e);
+                if(Uri.TryCreate(e.Request.Uri,UriKind.Absolute,out file)&&IsBundledDocument(file))LocalAsset(s,e);
                 else e.Response=core.Environment.CreateWebResourceResponse(null,403,"Forbidden","");
             };
             core.NavigationStarting+=delegate(object s,CoreWebView2NavigationStartingEventArgs e){
-                Uri file;e.Cancel=!Uri.TryCreate(e.Uri,UriKind.Absolute,out file)||!IsEngineDocument(file);
+                Uri file;e.Cancel=!Uri.TryCreate(e.Uri,UriKind.Absolute,out file)||!IsBundledDocument(file);
             };
             core.NewWindowRequested+=delegate(object s,CoreWebView2NewWindowRequestedEventArgs e){e.Handled=true;};
             core.Navigate(uri.AbsoluteUri);
         } catch(Exception) {
-            if(!closed){view.Dispose();dialog.Content=new TextBlock{Text="暂时无法打开引擎资料，请关闭后重试。",Margin=new Thickness(18)};}
+            if(!closed){view.Dispose();dialog.Content=new TextBlock{Text="暂时无法打开资料，请关闭后重试。",Margin=new Thickness(18)};}
         }
     }
     async Task Open() {
@@ -387,8 +389,9 @@ internal sealed class GardenWindow : Window {
                 core.NewWindowRequested+=delegate(object s,CoreWebView2NewWindowRequestedEventArgs n){
                     n.Handled=true;Uri file;
                     if(n.IsUserInitiated && Uri.TryCreate(n.Uri,UriKind.Absolute,out file) &&
-                       IsEngineDocument(file) && file.AbsolutePath=="/client/gomoku-bot/source/index.html")
-                        OpenEngineDocuments(file);
+                       IsBundledDocument(file) &&
+                       (file.AbsolutePath=="/client/gomoku-bot/source/index.html" || file.AbsolutePath==PainterCredits))
+                        OpenBundledDocument(file);
                 };
                 core.NavigationCompleted+=async delegate(object s,CoreWebView2NavigationCompletedEventArgs n){
                     if(closing)return;
