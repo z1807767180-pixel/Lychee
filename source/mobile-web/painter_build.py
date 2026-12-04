@@ -45,6 +45,8 @@ def mobile_painter(files):
         return;
       }
       if(view.startsWith('draw')){"""),
+        ("    window.addEventListener('lychee:android-ready',()=>{", """    window.addEventListener('lychee:android-ready',()=>{
+      if(route.view==='painter'&&!painterEnabled()){tab('tools');return;}"""),
         ("    else pendingDrawingEntry=new URLSearchParams(location.search).has('drawing');", """    else pendingDrawingEntry=new URLSearchParams(location.search).has('drawing');
     if(painterEnabled()&&new URLSearchParams(location.search).has('painter')){
       stack.push({view:'tools',params:{}});route={view:'painter',params:{}};

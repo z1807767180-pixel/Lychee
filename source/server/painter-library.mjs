@@ -43,19 +43,22 @@ export function painterLibrary(execute,provider,{now=Date.now,pick=randomInt,quo
     return [...seedCases,...generated.map(row=>JSON.parse(row.dossier))];
   }
 
-  async function forge(account) {
+  async function forge(account,played) {
     const token=randomUUID(), clock=now();
     const claim=await write('UPDATE mc_painter_workshop SET owner=?,until=? WHERE id=1 AND until<=?',token,clock+300000,clock);
     if(!claim)return;
     let retryAt=0,quota;
     const persist=work=>write('UPDATE mc_painter_workshop SET work=? WHERE id=1 AND owner=?',work&&JSON.stringify(work),token);
     try{
+      const all=await cases();
+      // Another process may have published a playable case after we read the
+      // inventory and before this process acquired the workshop.
+      if(!all.every(c=>played.has(versionKey(c))))return;
       quota=await openAiQuota({...quotaConfig,clock:now});
       const [entry]=await rows('SELECT work FROM mc_painter_workshop WHERE id=1 AND owner=?',token);
       let work=entry.work&&JSON.parse(entry.work);
       if(!work&&!(await quota.status(account)).remaining.image)return;
       if(!await spend('generation',provider.generationCap))return;
-      const all=await cases();
       if(!work){
         const dossier=await provider.design(all);
         work={dossier:{...dossier,id:'generated-'+randomUUID(),version:1,origin:'ai'},
@@ -111,7 +114,7 @@ export function painterLibrary(execute,provider,{now=Date.now,pick=randomInt,quo
 
   function refill(account,garden,played,inventory) {
     if(!quotaConfig||workshop||!provider.canGenerate(garden)||!inventory.every(c=>played.has(versionKey(c))))return;
-    workshop=forge(account).catch(()=>console.info('lychee-painter workshop incomplete')).finally(()=>{workshop=null;});
+    workshop=forge(account,played).catch(()=>console.info('lychee-painter workshop incomplete')).finally(()=>{workshop=null;});
   }
 
   return {

@@ -43,7 +43,7 @@
 .painter .painter-small,.painter-status{font-size:13px;color:var(--s8-muted)}
 .painter-status{padding-inline:10px}
 .painter-status:empty{display:none}
-.painter .ds-tools{display:grid;gap:4px;border-top:1px solid var(--s8-line);padding-top:5px}
+.painter .ds-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;border-top:1px solid var(--s8-line);padding-top:5px}
 .ds-group{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 .painter .ds-control{padding:3px 7px;min-height:35px;font-size:13px;border-radius:6px;background:var(--s8-card)}
 .painter .ds-control[aria-pressed=true]{border-color:var(--s8-brand);background-color:var(--s8-tint);font-weight:bold}
@@ -53,10 +53,10 @@
 .painter .ds-custom{position:relative;display:grid;place-items:center;width:min(8vw,30px);height:29px;border:1px dashed var(--s8-line);border-radius:100%;color:var(--s8-muted)}
 .painter .ds-custom input{position:absolute;inset:0;opacity:0;padding:0;height:100%;cursor:pointer}
 .painter .ds-modes{grid-row:1;grid-column:1}
-.painter .ds-history{grid-row:1;grid-column:2;justify-content:end}
+.painter .ds-history{grid-row:1;grid-column:2;justify-content:end;flex-wrap:nowrap}
 .painter .ds-colors{grid-column:1/-1}
 .painter .ds-sizes{grid-column:1;grid-row:3}
-.painter .ds-viewport{grid-column:2;grid-row:3;justify-content:end}
+.painter .ds-viewport{grid-column:2;grid-row:3;justify-content:end;flex-wrap:nowrap}
 .painter-actions{display:grid;gap:8px;margin:16px 0 max(4px,env(safe-area-inset-bottom))}
 .painter-actions button{min-height:44px}
 .painter-check,.painter-result,.painter-hint,.painter-gallery{max-width:680px;margin:0 auto;padding:16px 12px 20px}

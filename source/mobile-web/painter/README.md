@@ -26,4 +26,5 @@
 
 - `node --test source/test/painter.test.mjs`。真实像素判画、注册账号的 SQLite 和 Turso 协议夹具、库图权限、画册原图、扣费去重和失败续办均在本机验证。AI 适配器请求由隔离供应商夹具接收，未用生产账号或付费调用。默认 DeepSeek 与可指定的方舟模型入口受上述配置控制。
 - `python source/mobile-web/build.py <新目录>/www` 后运行 `node source/test/painter-browser.mjs <新目录>/www <证据目录>`。可以给 `LYCHEE_TEST_BROWSER` 指定 Chromium。该验收从工具箱点入口，使用浏览器真实触摸和滚轮事件。它不覆盖 iPhone 真机、原生 Android 或 Windows 版本，而原 Android 壳的网页入口隔离有浏览器模拟检查。
+- `node source/test/painter-install.mjs <构建父目录> <已知的仅代码启动基线> <回执文件>`。使用六份只读启动模块（SHA-256 必须匹配安装器保留的版本），从真实手机服务安装器生成的目录启动，验证新游戏入口、静态真身隔离和声音格式。
 - 首案目标原图和入口图标来自已选的流程审图，旧四案真身图来自同项目的旧办案桌。固定角色的图标从已留下的项目插画和参考稿中裁切，角色与图标固定绑定。公开包仅放图标、底纹和音效。音效采用已选 Mapex 片段，完整原作者、许可和剪辑写在 [声音来源](painter-assets/sound-credits.txt)。

@@ -126,7 +126,7 @@ export function createPainterGame({execute,env=process.env,pixels=painterPixels(
     return {id,caseKey,stage:'result',outcome,comment,verdict,picture:attempt,resultAt:now()};
   }
   function comment(c,levels,seen,pass){
-    const index=levels.reduce((best,level,i)=>seen.includes(i)&&level>(levels[best]??0)?i:best,-1);
+    const index=[1,0,2].reduce((best,i)=>seen.includes(i)&&levels[i]>(levels[best]??0)?i:best,-1);
     if(index<0)return pass?'画里的几个细节已经对上了。':'这幅画还有些细节可以再找找。';
     const evidence=levels[index]===2?c.clues[index].clear:c.clues[index].partial;
     return pass?'我在你的画里认出'+c.clues[index].feature+'了。':'这次画里能看到'+evidence+'。';
