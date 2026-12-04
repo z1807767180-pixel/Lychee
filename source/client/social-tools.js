@@ -101,11 +101,13 @@
     function closePicker(){if(dialog.open)dialog.close();dialog.remove();}
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     function render(){
-      const needle=search.value.trim().normalize('NFKC').toLowerCase(),visible=people.filter(f=>f.name.normalize('NFKC').toLowerCase().includes(needle));
+      const normalize=name=>name.normalize('NFKC').toLowerCase();
+      const needle=normalize(search.value.trim());
+      const visible=people.filter(f=>[f.name,ui.displayName(f.id,f.name)].some(name=>normalize(name).includes(needle)));
       list.replaceChildren();
       if(!visible.length){list.append(h('p',people.length?'没有找到这位好友':'还没有好友可邀请','pg-invite-empty'));return;}
       for(const f of visible){
-        const state=states.get(f.id),btnText=state?.label||'邀请';
+        const state=states.get(f.id),btnText=state?.label||'邀请',name=ui.displayName(f.id,f.name);
         const row=btn('',async()=>{
           if(sending)return;
           if(state?.match&&openSent){closePicker();openSent(state.match);return;}
@@ -113,14 +115,14 @@
           try{
             const result=await invite(f.id);
             states.set(f.id,{label:'已邀请',match:result?.match});
-            status.textContent='已发给'+f.name+'，对方可以在私聊中查看。';
+            status.textContent='已发给'+name+'，对方可以在私聊中查看。';
             render();
           }catch(error){row.disabled=false;status.textContent=error.message||'邀请未发出，请重试。';}
           finally{sending=false;}
         },'pg-invite-friend');
         row.disabled=!available||!!state&&!state.match;
-        row.setAttribute('aria-label',f.name+' · '+btnText);
-        row.append(ui.avatar(f),h('b',f.name),h('span',btnText,'pg-invite-state'));list.append(row);
+        row.setAttribute('aria-label',name+' · '+btnText);
+        row.append(ui.avatar(f),h('b',name),h('span',btnText,'pg-invite-state'));list.append(row);
       }
     }
     async function reload(){
@@ -221,7 +223,7 @@
             return roomPath(path);
           });
           ctx.deck=deck;ctx.slot=me.id===row.host?'1':'2';ctx.gameMode=practice?'solo':'team';ctx.match=match;
-          ctx.members=[{id:'1',accountId:row.host,name:row.hostName},...(match?[{id:'2',accountId:row.guest,name:row.guestName}]:[])];
+          ctx.members=[{id:'1',accountId:row.host,name:ui.displayName(row.host,row.hostName)},...(match?[{id:'2',accountId:row.guest,name:ui.displayName(row.guest,row.guestName)}]:[])];
           const tutorial='lychee.soup.tutorial.'+me.id;
           ctx.tutorialSeen=localStorage.getItem(tutorial)==='1';
           ctx.onTutorialSeen=()=>{localStorage.setItem(tutorial,'1');if(alive(token))direct(match,practice,deck);};
@@ -324,7 +326,7 @@
     function showRanks(ranking){
       const box=section();box.append(h('h3','好友排行'));
       for(const p of ranking){
-        const row=h('div',null,'s8-play-person');row.append(h('small',p.played?String(1+ranking.findIndex(x=>x.played&&x.stars===p.stars)):'—'),ui.avatar(p),h('b',p.name),h('small',p.played?ranks[Math.min(5,Math.floor(p.stars/3))]+' · '+p.stars+' 星':'未参赛'));box.append(row);
+        const row=h('div',null,'s8-play-person');row.append(h('small',p.played?String(1+ranking.findIndex(x=>x.played&&x.stars===p.stars)):'—'),ui.avatar(p),h('b',ui.displayName(p.id,p.name)),h('small',p.played?ranks[Math.min(5,Math.floor(p.stars/3))]+' · '+p.stars+' 星':'未参赛'));box.append(row);
       }
       return box;
     }
@@ -346,7 +348,7 @@
       if(!ui.home.friends.length)layout.append(panel('暂无可邀请好友','s8-muted'));
       if(data.matches.length){
         for(const row of data.matches){
-          const other=row.host===me.id?row.guestName:row.hostName;
+          const other=row.host===me.id?ui.displayName(row.guest,row.guestName):ui.displayName(row.host,row.hostName);
           box.append(button((row.status==='active'?'正在进行':row.side?'收到邀请':'等待接受')+' · '+other,()=>enter(row.id)));
         }
         layout.append(box);
@@ -397,8 +399,10 @@
       if(disposed)return;
       if(row.game!==dest){fail(Error('邀请与游戏不匹配'),()=>lobby());return;}
       if(row.status==='active'||row.status==='done'&&row.quiz){direct(row);return;}
-      if(lastView===row.status)return;lastView=row.status;
-      const box=section(),other=row.host===me.id?row.guestName:row.hostName;
+      const other=row.host===me.id?ui.displayName(row.guest,row.guestName):ui.displayName(row.host,row.hostName);
+      const signature=JSON.stringify([row.status,other]);
+      if(lastView===signature)return;lastView=signature;
+      const box=section();
       if(row.status==='pending'){
         box.append(h('h2',row.side?other+' 邀请你一起玩':'已邀请 '+other),panel(row.side?'接受后开始本局。':'等待好友接受邀请。','s8-muted'));
         if(row.side)box.append(button('接受邀请',()=>respond('accept'),true));

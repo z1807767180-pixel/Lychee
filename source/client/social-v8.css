@@ -66,6 +66,16 @@
 .s8 .s8-identity{display:block;max-width:65%;min-width:0}.s8 .s8-identity>span{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .s8 .s8-identity i{display:inline-block;background:var(--s8-tint);color:var(--s8-brand);border-radius:10px;padding:1px 6px;font-size:12px;font-style:normal}
 .s8 .s8-identity small{width:fit-content;background:var(--s8-card);border-radius:4px;overflow-wrap:anywhere;margin:4px 0}.s8-identity :empty{display:none}
+.s8[data-view=friendProfile] .s8-remark-line{gap:9px;align-items:center;flex-wrap:nowrap}
+.s8 .s8-remark-line b{width:fit-content;min-width:0;overflow-wrap:anywhere}
+.s8 .s8-remark-edit{flex:none;min-height:32px;border-radius:11px;padding:0 8px;background:var(--s8-card);color:var(--s8-brand);font-size:13px;font-weight:700;white-space:nowrap}
+.s8 .s8-identity .s8-original-nickname{margin-top:1px;font-size:14px}
+.s8 .s8-remark-dialog{width:min(calc(100vw - 28px),390px);padding:18px;border:1px solid var(--s8-line);border-radius:var(--s8-radius);background:var(--s8-card);color:var(--s8-ink)}
+.s8 .s8-remark-dialog::backdrop{background:#1c2e2866}
+.s8 .s8-remark-dialog .s8-actions{justify-content:flex-end;gap:7px;margin:14px 0 0}
+.s8[data-view=friendProfile] .s8-remark-dialog .s8-primary{width:auto;margin:0}
+.s8 .s8-remark-error{margin-top:6px;color:var(--s8-brand);font-size:13px}
+.s8 .s8-remark-error:empty{display:none}
 .s8 .s8-edit-link{color:var(--s8-brand)}.s8-subheading{margin:20px 0 10px}.s8-contact,.s8-group-card{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 .s8-contact strong{flex:1}.s8-group-card{flex-direction:column}.s8-group-card img{width:70px;height:70px}
 .s8 .s8-friend-group{display:block;text-align:left;width:100%;margin:7px 0}.s8[data-view=friendProfile] .s8-primary{width:100%;margin-top:15px}

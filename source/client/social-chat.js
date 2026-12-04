@@ -133,10 +133,10 @@
     return button;
   }
   function display(ui,view,id,data,drafts,keepComposer){
-    const {h,btn,home,main,header,avatar,notice}=ui,group=view==='group',me=home.me.id;
+    const {h,btn,home,main,header,avatar,notice,displayName}=ui,group=view==='group',me=home.me.id;
     const meInGroup=group&&data.members.find(m=>m.id===me),key=view+':'+id;
     const endpoint=window.LycheeSocialAppearance.endpoint(me,id,'camp');
-    const title=group?data.group.name:data.friend.name;
+    const title=group?data.group.name:displayName(data.friend.id,data.friend.name);
     const openDetails=()=>group?ui.go('members',{id}):ui.openPerson(id);
     const details=btn('',openDetails,'s8-room-details');
     details.setAttribute('aria-label',group?'群详情':'好友资料');details.append(icon('dots'));header(title,details);
@@ -198,21 +198,22 @@
       row.dataset.message=msg.id;
       const member=group&&membersById.get(msg.authorId);
       const person=mine?home.me:(group?member||friendsById.get(msg.authorId):data.friend);
+      const sender=displayName(msg.authorId,person?.name||msg.name)||'园友';
       if(recalled(msg)){
         const line=h('div',null,'s8-recall-note');line.dataset.message=msg.id;
-        line.append(h('span',(mine?'你':person?.name||msg.name||'园友')+'撤回了一条消息'));
+        line.append(h('span',(mine?'你':sender)+'撤回了一条消息'));
         if(mine&&originals.has(msg.id))line.append(btn('重新编辑',()=>editAgain(msg.id),'s8-recall-edit'));
         log.append(line);continue;
       }
       if(person&&person.id===msg.authorId){
         const chip=btn('',()=>ui.openPerson(person.id,member?id:undefined),'s8-chat-person');
-        chip.setAttribute('aria-label','查看'+person.name+'的资料');chip.append(avatar(person));row.append(chip);
+        chip.setAttribute('aria-label','查看'+sender+'的资料');chip.append(avatar(person));row.append(chip);
       }else row.append(avatar(msg));
-      row.append(h('small',person?.name||msg.name||'园友','s8-sender'));
+      row.append(h('small',sender,'s8-sender'));
       if(msg.mentionedMe)row.append(h('b','有人 @ 你','s8-mention-flag'));
       if(msg.replyTo&&!recalled(msg)){
         const target=messages.get(msg.replyTo);
-        row.append(h('blockquote',target?(target.name+'：'+(target.body||'[图片]')):'引用的较早消息','s8-quote'));
+        row.append(h('blockquote',target?(displayName(target.authorId,target.name)+'：'+(target.body||'[图片]')):'引用的较早消息','s8-quote'));
       }
       const picture=photoButton(ui,view,id,msg);
       if(picture)row.append(picture);
@@ -234,7 +235,8 @@
     main.append(log);
     if(group&&data.pin){
       const pin=btn('',locate,'s8-room-pin'),target=Array.from(log.querySelectorAll('.s8-msg')).find(el=>el.dataset.message===data.pin.id);
-      pin.append(icon('pin'),h('b','置顶'),h('span',(data.pin.name?data.pin.name+'：':'')+data.pin.body),h('i','›'));
+      const sender=displayName(data.pin.authorId,data.pin.name);
+      pin.append(icon('pin'),h('b','置顶'),h('span',(sender?sender+'：':'')+data.pin.body),h('i','›'));
       main.closest('.s8').querySelector('.s8-header').after(pin);
       function locate(){if(!target)return;target.classList.add('s8-highlight');target.scrollIntoView({block:'center'});target.focus({preventScroll:true});setTimeout(()=>target.classList.remove('s8-highlight'),1800);}
       if(ui.route.params.locate){delete ui.route.params.locate;requestAnimationFrame(locate);}
@@ -248,7 +250,7 @@
       menu.onkeydown=e=>{if(e.key==='Escape'){closeMenu();row.focus();}};
       const add=(label,action,cls)=>panel.append(btn(label,()=>{closeMenu();return action();},cls));
       if(!recalled(msg))add('引用',()=>{
-        draft.quote={id:msg.id,label:(msg.name||'园友')+'：'+(msg.body||'[图片]')};
+        draft.quote={id:msg.id,label:(displayName(msg.authorId,msg.name)||'园友')+'：'+(msg.body||'[图片]')};
         redrawDraft();main.closest('.s8').querySelector('.s8-composer textarea')?.focus();
       });
       if(group&&data.group.role==='owner'&&!recalled(msg)){
@@ -348,12 +350,13 @@
     function remember(){drafts.set(key,draft);}
     function listPeople(){
       picker.replaceChildren();
-      const match=group&&area.value.slice(0,area.selectionEnd).match(/@([^@\s]{0,14})$/);
+      const match=group&&area.value.slice(0,area.selectionEnd).match(/@([^@\r\n]{0,24})$/);
       if(!match)return;
-      const choices=data.members.filter(m=>m.id!==me&&m.name.includes(match[1]));
+      const choices=data.members.filter(m=>m.id!==me&&(m.name.includes(match[1])||displayName(m.id,m.name).includes(match[1])));
       for(const m of choices){
         const end=area.selectionEnd,start=end-match[0].length;
-        const choice=btn(m.name,()=>{
+        const choice=btn(displayName(m.id,m.name),()=>{
+          // The picker label is private. Shared message text uses the public nickname.
           const tag='@'+m.name+' ';
           area.focus();
           area.value=area.value.slice(0,start)+tag+area.value.slice(end);

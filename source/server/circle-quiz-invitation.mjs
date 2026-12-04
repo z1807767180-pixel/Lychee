@@ -10,7 +10,7 @@ export async function initCircleInvitations(store){
 
 export async function attachCircleInvitations(q,me,groups){
   if(!groups.length)return;
-  const rows=await q.all(`SELECT g.id,g.garden AS gardenId,author.username AS hostName
+  const rows=await q.all(`SELECT g.id,g.garden AS gardenId,author.id AS host,author.username AS hostName
     FROM mc_members guest JOIN mc_quiz_game g ON g.garden=guest.garden AND g.guest=guest.slot
     JOIN mc_members host ON host.garden=g.garden AND host.slot=g.host
     JOIN mc_accounts author ON author.id=host.account

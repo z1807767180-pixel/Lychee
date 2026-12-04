@@ -32,7 +32,7 @@
   }
   function author(ui,item,asking=false){
     const block=ui.h('div',null,'g81-author');
-    block.append(face(ui,item),ui.h('b',item.name),ui.h('small',asking?'问':''),ui.h('time',new Date(item.created).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
+    block.append(face(ui,item),ui.h('b',ui.displayName(item.authorId,item.name)),ui.h('small',asking?'问':''),ui.h('time',new Date(item.created).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})));
     return block;
   }
   function prompt(ui){
@@ -59,11 +59,11 @@
   function replyForm(ui,item,target,onSuccess){
     const form=ui.h('form',null,'g81-compose-reply');
     if(target){
-      form.append(ui.h('b',(item.kind==='questions'?'追问':'回复')+target.name),ui.h('blockquote',target.body));
+      form.append(ui.h('b',(item.kind==='questions'?'追问':'回复')+ui.displayName(target.authorId,target.name)),ui.h('blockquote',target.body));
     }
     const toolbar=ui.h('div'),input=ui.h('textarea');
     input.rows=1;input.required=true;input.maxLength=2000;
-    input.placeholder=target?'写给'+target.name+'…':item.kind==='questions'?'写下你的回答…':'说点什么…';
+    input.placeholder=target?'写给'+ui.displayName(target.authorId,target.name)+'…':item.kind==='questions'?'写下你的回答…':'说点什么…';
     const send=ui.h('button','发送','s8-primary');send.type='submit';
     toolbar.append(input,send);form.append(toolbar);
     let key=newId(),previous='';
@@ -111,8 +111,9 @@
       const byId=new Map(rows.map(r=>[r.id,r]));
       for(const r of rows){
         const b=ui.btn('',()=>answer(r),'g81-comment');
-        b.append(ui.h('b',r.name));
-        if(r.replyTo&&byId.has(r.replyTo))b.append(ui.h('small',' 回复 '),ui.h('b',byId.get(r.replyTo).name));
+        b.append(ui.h('b',ui.displayName(r.authorId,r.name)));
+        const target=byId.get(r.replyTo);
+        if(target)b.append(ui.h('small',' 回复 '),ui.h('b',ui.displayName(target.authorId,target.name)));
         b.append(document.createTextNode('　'+r.body));comments.append(b);
         if(ui.route.params.replyId===r.id){b.classList.add('s8-reply-target');requestAnimationFrame(()=>b.scrollIntoView({block:'nearest'}));}
       }
@@ -126,7 +127,7 @@
     const box=ui.h('article',null,'g81-question'),open=()=>ui.go('post',{kind:'questions',id:item.id});
     box.append(author(ui,item,true),ui.btn(item.title||item.body,open,'g81-qtitle'));
     const first=item.preview?.[0];if(first){
-      const peek=ui.btn('',open,'g81-answer-peek');peek.append(ui.h('b',first.name+'答'),ui.h('span',first.body));box.append(peek);
+      const peek=ui.btn('',open,'g81-answer-peek');peek.append(ui.h('b',ui.displayName(first.authorId,first.name)+'答'),ui.h('span',first.body));box.append(peek);
     }
     const footer=ui.h('div',null,'g81-qfoot');
     if(first)footer.append(ui.btn('查看 '+(item.answerCount??item.replyCount)+' 个回答  ›',open,'g81-link'));
@@ -136,7 +137,7 @@
   function feed(ui,data){
     const kind=ui.route.params.kind,question=kind==='questions',write=()=>ui.go('feedCompose',{kind});
     if(ui.route.params.authorId){
-      ui.header((ui.route.params.name||'园友')+'的园中事');
+      ui.header(ui.displayName(ui.route.params.authorId,ui.route.params.name||'园友')+'的园中事');
       if(!data.items.length)ui.main.append(ui.h('p','暂无动态。','s8-panel'));
       for(const item of data.items)ui.main.append(feedCard(ui,item));
       if(data.nextBefore)ui.main.append(ui.btn('更早的动态',()=>ui.go('feed',{...ui.route.params,before:data.nextBefore})));
@@ -147,7 +148,7 @@
     if(question){ui.main.append(prompt(ui),ui.h('h2','好友的问题','g81-subhead'));}
     if(data.repliesToMe?.length){
       const inbox=ui.h('details',null,'g81-inbox');inbox.append(ui.h('summary','回复我的（'+data.repliesToMe.length+'）'));
-      for(const r of data.repliesToMe)inbox.append(ui.btn(r.name+' 回复了你：'+r.body,()=>ui.go('post',{id:r.postId,kind,replyId:r.id}),'g81-comment'));
+      for(const r of data.repliesToMe)inbox.append(ui.btn(ui.displayName(r.authorId,r.name)+' 回复了你：'+r.body,()=>ui.go('post',{id:r.postId,kind,replyId:r.id}),'g81-comment'));
       ui.main.append(inbox);
     }
     if(!data.items.length)ui.main.append(emptyState(ui,kind,write,question));
@@ -217,10 +218,10 @@
       if(reply.id===ui.route.params.replyId)highlighted=row;
       for(const child of children){
         const follow=ui.btn('',()=>respond(child),'g81-follow'),target=byId.get(child.replyTo);
-        follow.append(ui.h('b',child.name+' 追问'+(target?.name||'')),ui.h('span',child.body));row.append(follow);
+        follow.append(ui.h('b',ui.displayName(child.authorId,child.name)+' 追问'+(target?ui.displayName(target.authorId,target.name):'')),ui.h('span',child.body));row.append(follow);
         if(child.id===ui.route.params.replyId)highlighted=follow;
       }
-      row.append(ui.btn('追问'+reply.name,()=>respond(reply),'g81-link'));ui.main.append(row);
+      row.append(ui.btn('追问'+ui.displayName(reply.authorId,reply.name),()=>respond(reply),'g81-link'));ui.main.append(row);
     }
     ui.main.append(editor);
     if(answers.length||ui.route.params.answer)respond(null,!!ui.route.params.answer);

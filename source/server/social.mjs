@@ -154,7 +154,7 @@ async function pinMessage(q,history,me,scope,id){
 }
 async function addPreviews(q,me,groups,friends,history){
   const [received,readRows,old]=await Promise.all([
-    q.all("SELECT scope,kind,name,body,created FROM (SELECT e.scope,e.kind,a.username AS name,e.body,e.created,ROW_NUMBER() OVER(PARTITION BY kind,scope ORDER BY seq DESC) AS place FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE (kind='group' AND scope IN (SELECT garden FROM mc_members WHERE account=?)) OR (kind='dm' AND scope IN (SELECT lo||':'||hi FROM mc_v8_friends WHERE accepted=1 AND (lo=? OR hi=?)))) WHERE place=1",me,me,me),
+    q.all("SELECT scope,kind,authorId,name,body,created FROM (SELECT e.scope,e.kind,e.author AS authorId,a.username AS name,e.body,e.created,ROW_NUMBER() OVER(PARTITION BY kind,scope ORDER BY seq DESC) AS place FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE (kind='group' AND scope IN (SELECT garden FROM mc_members WHERE account=?)) OR (kind='dm' AND scope IN (SELECT lo||':'||hi FROM mc_v8_friends WHERE accepted=1 AND (lo=? OR hi=?)))) WHERE place=1",me,me,me),
     q.all('SELECT garden,created,ordinal FROM mc_v8_legacy_reads WHERE account=?',me),
     Promise.all(groups.map(g=>history.chat(q,g.id,me)))]);
   const recents=new Map(received.map(({scope,kind,...r})=>[kind+scope,r]));
@@ -163,7 +163,7 @@ async function addPreviews(q,me,groups,friends,history){
     const existing=old[i],last=existing.at(-1),read=reads.get(g.id);
     g.unread+=existing.filter(x=>x.authorId!==me && (!read||x.created>read.created||(x.created===read.created&&x.ordinal>read.ordinal))).length;
     const fresh=recents.get('group'+g.id);
-    g.lastMessage=last&&(!fresh||last.created>fresh.created)?{body:last.body,name:last.name,created:last.created}:fresh??null;
+    g.lastMessage=last&&(!fresh||last.created>fresh.created)?{body:last.body,authorId:last.authorId,name:last.name,created:last.created}:fresh??null;
   }
   for(const f of friends)f.lastMessage=recents.get('dm'+pair(me,f.id).join(':'))??null;
   if(friends.some(f=>f.unread)){
@@ -218,8 +218,13 @@ async function get(q,session,params,history){
   }
   if(view==='friendProfile'){
     const context=params.get('groupId'),card=await personContext(q,me,id,context);
-    const [posts]=await Promise.all([card.canSeeFeed?authorPosts(q,me,id,4):[],stylePeople(q,history,me,[card.person],context||card.groups[0]?.id,true)]);
+    const [posts,remark]=await Promise.all([
+      card.canSeeFeed?authorPosts(q,me,id,4):[],
+      card.person.friendStatus==='friend'?q.first('SELECT remark FROM mc_friend_remarks WHERE owner=? AND friend=?',me,id):null,
+      stylePeople(q,history,me,[card.person],context||card.groups[0]?.id,true)
+    ]);
     for(const post of posts)post.name=card.person.name;
+    if(remark)card.person.remark=remark.remark;
     return {...card,posts};
   }
   if(view==='groupInviteCode'){
@@ -230,7 +235,7 @@ async function get(q,session,params,history){
   if(view==='home'){
     const [groupRows,friends,requests,goals,originalGoals,plant,feedState,questionState,cycle,invites,inboxRevision,drawing]=await Promise.all([
       q.all(groupSelect+' ORDER BY g.name,g.id',me),
-      q.all(friendsCte+"SELECT a.id,a.username AS name,(SELECT COUNT(*) FROM mc_v8_entries e WHERE e.kind='dm' AND e.author=a.id AND e.scope=MIN(a.id,me)||':'||MAX(a.id,me) AND e.seq>COALESCE((SELECT through FROM mc_v8_reads r WHERE r.account=me AND r.scope='dm:'||a.id),0)) AS unread FROM peers JOIN mc_accounts a ON a.id=peers.id,viewer ORDER BY a.username",me),
+      q.all(friendsCte+"SELECT a.id,a.username AS name,alias.remark,(SELECT COUNT(*) FROM mc_v8_entries e WHERE e.kind='dm' AND e.author=a.id AND e.scope=MIN(a.id,me)||':'||MAX(a.id,me) AND e.seq>COALESCE((SELECT through FROM mc_v8_reads r WHERE r.account=me AND r.scope='dm:'||a.id),0)) AS unread FROM peers JOIN mc_accounts a ON a.id=peers.id CROSS JOIN viewer LEFT JOIN mc_friend_remarks alias ON alias.owner=me AND alias.friend=a.id ORDER BY a.username",me),
       q.all("SELECT a.id,a.username AS name,CASE WHEN f.sender=? THEN 'outgoing' ELSE 'incoming' END AS direction FROM mc_v8_friends f JOIN mc_accounts a ON a.id=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END WHERE f.accepted=0 AND (f.lo=? OR f.hi=?) ORDER BY a.username",me,me,me,me),
       q.all("SELECT id,title,body,due,created,'account' AS source FROM mc_v8_goals WHERE account=?",me),
       history.goals(q,me),tree(q,me),feedInfo(q,me,'feed'),feedInfo(q,me,'questions'),
@@ -429,6 +434,14 @@ async function change(q,session,p,history){
       if(current&&!current.accepted&&current.sender!==me)reject(409,'对方已向你发出申请，请接受申请');
       await q.run('INSERT OR IGNORE INTO mc_v8_friends(lo,hi,sender) VALUES(?,?,?)',...ids,me);
       return {id:other.id};
+    }
+    case 'friendRemark': {
+      const {id}=await friend(q,me,p.accountId);
+      const remark=text(p.remark,24,true);
+      if(/[\r\n\t]/.test(remark))reject(400,'请填写一行备注');
+      if(remark)await q.run('INSERT INTO mc_friend_remarks(owner,friend,remark) VALUES(?,?,?) ON CONFLICT(owner,friend) DO UPDATE SET remark=excluded.remark',me,id,remark);
+      else await q.run('DELETE FROM mc_friend_remarks WHERE owner=? AND friend=?',me,id);
+      return {};
     }
     case 'friendAccept':
     case 'friendDecline': {

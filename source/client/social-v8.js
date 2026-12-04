@@ -64,6 +64,8 @@
     const alert=h('div',null,'s8-alert'),nav=h('nav',null,'s8-nav');
     nav.setAttribute('aria-label','主导航');alert.setAttribute('role','status');scroll.append(main);shell.append(bar,alert,scroll,nav);root.replaceChildren(shell);
     let home=null,route={view:'home',params:{}},sequence=0,timer,snapshot='',busy=false,activeData;
+    let remarks=new Map();
+    const displayName=(id,name)=>remarks.get(id)||name;
     const stack=[],drafts=new Map(),unreadPositions=new Map();let navState='';
     const bridge=document.body.dataset.app==='/windows/phone.js'?window.chrome?.webview:null;
     let nativeActive=false,refreshing=false,disposeTool=null,homeRead=0,homeApplied=0,unannounced=null;
@@ -137,6 +139,7 @@
         window.LycheeSocialChat.closePhoto();
         notice('');
       }
+      remarks=new Map(latest.friends.filter(friend=>friend.remark).map(friend=>[friend.id,friend.remark]));
       showIncoming(latest);
       const drawingsChanged=home?.drawingRevision!==latest.drawingRevision;
       home=latest;drawNav();
@@ -275,7 +278,7 @@
       unreadPositions.set(key,marker);
       return true;
     }
-    const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
+    const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,displayName,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
     Object.assign(ui,{drawingUpdates,foreground,syncDrawingHome,
       gameActive:active=>quick.setPlaying(active),attachInbox:target=>target.append(quick.trigger)});
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
@@ -295,7 +298,7 @@
       if(view.startsWith('draw')||view==='tools'||view==='chatGames')return view;
       if(!chat)return JSON.stringify([view,params,home,details]);
       const {group,members,friend,pin,messages}=details;
-      const friends=group?home.friends.map(({id,name,avatarUrl})=>[id,name,avatarUrl]):null;
+      const friends=group?home.friends.map(({id,name,avatarUrl,remark})=>[id,name,avatarUrl,remark]):remarks.get(params.id);
       return JSON.stringify([view,params.id,details.cycle,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
     }
     function drawScreen(view,params,details,chat,force){
@@ -371,7 +374,7 @@
       const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==previous.groups.find(old=>old.id===g.id)?.quizInvite?.id);
       if(circle){
         delete alert.dataset.quickRoom;
-        alert.replaceChildren(h('span',circle.quizInvite.hostName+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
+        alert.replaceChildren(h('span',displayName(circle.quizInvite.host,circle.quizInvite.hostName)+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
         return;
       }
       const reading=(kind,id)=>quick.active(kind,id)||!quick.isOpen()&&route.view===kind&&route.params.id===id;
@@ -381,12 +384,12 @@
       const game=invited&&window.LycheeSocialTools.gameCard(invited.unreadInvite.body);
       if(game&&!reading('dm',invited.id)){
         delete alert.dataset.quickRoom;
-        alert.replaceChildren(h('span',invited.name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'),btn('关闭',()=>notice('')));
+        alert.replaceChildren(h('span',displayName(invited.id,invited.name)+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'),btn('关闭',()=>notice('')));
         return;
       }
       let title,open;
       if(group){quickRoom='group:'+group.id;title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>quick.open('group',group.id);}
-      else if(friend){quickRoom='dm:'+friend.id;title=friend.name+' 发来新消息';open=()=>quick.open('dm',friend.id);}
+      else if(friend){quickRoom='dm:'+friend.id;title=displayName(friend.id,friend.name)+' 发来新消息';open=()=>quick.open('dm',friend.id);}
       else if(latest.unread.drawing>(previous.unread.drawing||0)){title='荔枝园有新留画';open=()=>tab('garden');}
       else if(latest.unread.garden>previous.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
       if(!open)return;
@@ -420,18 +423,19 @@
       for(const c of chats){
         const last=c.lastMessage,kind=c.group?'群聊':'私聊';
         const gameSummary=last&&!c.group&&window.LycheeSocialTools.gameCard(last.body);
-        const summary=gameSummary?'[游戏邀请] '+gameSummary.title:last?(c.group&&last.name?last.name+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
-        const b=row(c.name,(c.mentioned?'[有人 @ 你] ':'')+summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
+        const name=c.group?c.name:displayName(c.id,c.name);
+        const summary=gameSummary?'[游戏邀请] '+gameSummary.title:last?(c.group&&last.name?displayName(last.authorId,last.name)+'：':'')+last.body:(c.group?'还没有群消息':'开始和好友聊天');
+        const b=row(name,(c.mentioned?'[有人 @ 你] ':'')+summary,()=>go(c.group?'group':'dm',{id:c.id}),c.group?c.cover:null,{kind,unread:c.unread,time:listTime(last?.created)});
         if(!c.group)b.firstChild.replaceWith(appearance.avatar(c));b.dataset.conversation=c.id;threads.append(b);
         for(const invite of c.quizInvites||(c.quizInvite?[c.quizInvite]:[])){
           const panel=h('div',null,'pg-home-invitation');
-          panel.append(h('span',invite.hostName+' 邀你在本群答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(invite),true,'进入圈内对局'));
+          panel.append(h('span',displayName(invite.host,invite.hostName)+' 邀你在本群答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(invite),true,'进入圈内对局'));
           threads.append(panel);
         }
         const game=c.unreadInvite&&window.LycheeSocialTools.gameCard(c.unreadInvite.body);
         if(game){
           const invitation=h('div',null,'pg-home-invitation');
-          invitation.append(h('span',c.name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'));
+          invitation.append(h('span',name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'));
           threads.append(invitation);
         }
       }
@@ -445,16 +449,21 @@
     }
     function friends(view){
       if(view==='friendAdd'){
-        header('添加好友');const target=input('text',14),result=h('section');target.required=true;target.autocomplete='off';
-        main.append(form('查找好友',[formField('对方的账号名',target)],async()=>{
-          const {match}=await api.read('friendLookup',{name:target.value.trim()});
+        header('添加好友');const target=input('text',24),result=h('section');target.required=true;target.autocomplete='off';
+        main.append(form('查找好友',[formField('对方的账号名或好友备注',target)],async()=>{
+          const query=target.value.trim();
+          const matches=query?home.friends.filter(friend=>friend.remark?.includes(query)):[];
+          const {match}=query&&!matches.length&&query.length<=14?await api.read('friendLookup',{name:query}):{};
+          if(match&&!matches.some(friend=>friend.id===match.id))matches.push(match);
           result.replaceChildren(heading('搜索结果'));
-          if(!match){result.append(h('p','没有找到这个账号。','s8-panel'));return;}
-          const box=h('div',null,'s8-panel s8-contact');box.append(appearance.avatar(match),h('strong',match.name));result.append(box);
-          const existing=home.friends.some(f=>f.id===match.id),request=home.requests.find(r=>r.id===match.id);
-          if(existing)box.append(btn('好友资料',()=>go('friendProfile',{id:match.id})));
-          else if(request)box.append(btn(request.direction==='incoming'?'处理申请':'已申请',()=>go('friendRequests')));
-          else box.append(btn('发申请',calling(async()=>{await mutate('friendRequest',{accountId:match.id});await go('friendRequests',{},true);})));
+          if(!matches.length){result.append(h('p','没有找到这个账号或备注。','s8-panel'));return;}
+          for(const person of matches){
+            const box=h('div',null,'s8-panel s8-contact');box.append(appearance.avatar(person),h('strong',displayName(person.id,person.name)));result.append(box);
+            const existing=home.friends.some(f=>f.id===person.id),request=home.requests.find(r=>r.id===person.id);
+            if(existing)box.append(btn('好友资料',()=>go('friendProfile',{id:person.id})));
+            else if(request)box.append(btn(request.direction==='incoming'?'处理申请':'已申请',()=>go('friendRequests')));
+            else box.append(btn('发申请',calling(async()=>{await mutate('friendRequest',{accountId:person.id});await go('friendRequests',{},true);})));
+          }
         }),result);return;
       }
       if(view==='friendRequests'){
@@ -464,7 +473,7 @@
         if(!home.requests.length)main.append(h('p','暂无好友申请。','s8-panel'));return;
       }
       header('我的好友');main.append(row('添加好友','查找对方的账号名',()=>go('friendAdd'),'/mobile/nav-chat-on.webp'),row('好友申请','待处理 '+home.requests.filter(r=>r.direction==='incoming').length+' 条',()=>go('friendRequests'),'/mobile/ai-icon-write.webp'),heading('联系人'));
-      for(const f of home.friends){const button=row(f.name,'查看资料',()=>openPerson(f.id));button.firstChild.replaceWith(appearance.avatar(f));main.append(button);}
+      for(const f of home.friends){const button=row(displayName(f.id,f.name),'查看资料',()=>openPerson(f.id));button.firstChild.replaceWith(appearance.avatar(f));main.append(button);}
       if(!home.friends.length)main.append(h('p','双方同意后，好友会出现在这里。','s8-panel'));
     }
     function groupForm(id,data){
@@ -472,7 +481,7 @@
       const fields=creating?[formField('群名称',title)]:[],checks=[],clientId=window.LycheeSocialApi.requestId();
       const members=new Set((data?.members||[]).map(m=>m.id));fields.push(h('h3','从好友中选择'));
       for(const f of home.friends.filter(x=>!members.has(x.id))){
-        const cb=input('checkbox');cb.value=f.id;const l=h('label',null,'s8-check');l.append(cb,document.createTextNode(f.name));fields.push(l);checks.push(cb);
+        const cb=input('checkbox');cb.value=f.id;const l=h('label',null,'s8-check');l.append(cb,document.createTextNode(displayName(f.id,f.name)));fields.push(l);checks.push(cb);
       }
       main.append(form(creating?'创建':'邀请加入',fields,async()=>{const friendIds=checks.filter(x=>x.checked).map(x=>x.value);
         const result=creating?await mutate('groupCreate',{name:title.value,friendIds,clientId}):await mutate('groupInvite',{groupId:id,friendIds});
@@ -501,13 +510,14 @@
     }
     function memberChip(person,id){
       const b=btn('',()=>openPerson(person.id,id),'s8-member-chip');
-      b.setAttribute('aria-label','查看'+person.name+'的资料');
-      b.append(appearance.avatar(person),h('small',person.name));return b;
+      const name=displayName(person.id,person.name);
+      b.setAttribute('aria-label','查看'+name+'的资料');
+      b.append(appearance.avatar(person),h('small',name));return b;
     }
     function groupMembers(id,data){
       header('群成员（'+data.members.length+'）');
       for(const person of data.members){
-        const item=row(person.name,person.role==='owner'?'群主':'成员',()=>openPerson(person.id,id));
+        const item=row(displayName(person.id,person.name),person.role==='owner'?'群主':'成员',()=>openPerson(person.id,id));
         item.firstChild.replaceWith(appearance.avatar(person));main.append(item);
       }
     }
@@ -642,7 +652,7 @@
         const items=data.messages.filter(m=>(m.imageUrl?.startsWith(endpoint)||m.imageUrl?.startsWith('/api/v8/social?view=groupPhoto&'))&&m.body!=='消息已撤回');
         if(!items.length)main.append(h('p','最近聊天中暂无图片。','s8-panel'));
         const gallery=h('div',null,'s8-room-photos');for(const msg of items){
-          const link=h('a');link.href=msg.imageUrl;link.target='_blank';link.rel='noopener';link.append(photo(msg.imageUrl,msg.name+'的群聊图片'));gallery.append(link);
+          const link=h('a');link.href=msg.imageUrl;link.target='_blank';link.rel='noopener';link.append(photo(msg.imageUrl,displayName(msg.authorId,msg.name)+'的群聊图片'));gallery.append(link);
         }main.append(gallery);return;
       }
       if(view==='group'||view==='dm')return window.LycheeSocialChat.display(ui,view,params.id,data,drafts,keepComposer);
@@ -696,6 +706,8 @@
       }
       if(!androidShell()||!shell.isConnected)return false;
       if(quick.close())return true;
+      const remarkDialog=shell.querySelector('dialog.s8-remark-dialog[open]');
+      if(remarkDialog){if(!remarkDialog.dataset.saving)remarkDialog.close();return true;}
       const picker=shell.querySelector('dialog.pg-invite-picker[open]');if(picker){picker.close();return true;}
       if(window.LycheeSocialChat.closePhoto())return true;
       const menu=shell.querySelector('.s8-menu-scrim');

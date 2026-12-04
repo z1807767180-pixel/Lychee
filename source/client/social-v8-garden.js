@@ -62,8 +62,9 @@
     const t=data.tree,mine=data.mine!==false,owner=data.owner||ui.home.me;
     const stage=t.mature?7:t.progress===2?5:t.progress===1?3:t.waterCount?2:1;
     const cycle=['冒出新芽','长出嫩叶','枝头结果','荔枝成熟'][t.progress||0];
-    ui.header(mine?'我的荔枝树':owner.name+'的小园');
-    const scene=ui.h('section',null,'s8-yard-scene');scene.setAttribute('aria-label',owner.name+'的荔枝小园');
+    const ownerName=ui.displayName(owner.id,owner.name);
+    ui.header(mine?'我的荔枝树':ownerName+'的小园');
+    const scene=ui.h('section',null,'s8-yard-scene');scene.setAttribute('aria-label',ownerName+'的荔枝小园');
     const landscape=picture(ui,'yard65-stage'+stage+'.webp','s8-yard-landscape');landscape.alt=cycle+'的荔枝树';
     const stageTag=ui.h('div',null,'s8-yard-season');stageTag.append(ui.h('strong',cycle),ui.h('small',t.mature?'这一批已结果':'本轮浇水 '+t.progress+' / 3'));
     scene.append(landscape,stageTag);
@@ -96,14 +97,14 @@
     if(mine&&t.fruit>0&&ui.home.friends.length){
       const picker=ui.h('select');
       const placeholder=ui.h('option','选择好友');placeholder.value='';picker.append(placeholder);picker.required=true;
-      for(const f of ui.home.friends){const option=ui.h('option',f.name);option.value=f.id;picker.append(option);}
+      for(const f of ui.home.friends){const option=ui.h('option',ui.displayName(f.id,f.name));option.value=f.id;picker.append(option);}
       const form=editor(ui,'赠送 1 颗荔枝',[{label:'赠给好友',input:picker}],([id],key)=>ui.mutate('gift',{friendId:id,clientId:key}),()=>ui.repaint());
       form.classList.add('s8-garden-gift');ui.main.append(form);
     }else if(mine&&!ui.home.friends.length)ui.main.append(ui.h('p','成为好友后，就可以互访小园、互赠荔枝。','s8-muted'));
     if(mine&&ui.home.friends.length){
       ui.main.append(ui.h('h2','去好友的小园','s8-heading'));
       const visits=ui.h('div',null,'s8-visit-list');
-      for(const f of ui.home.friends){const button=ui.btn('',()=>ui.go('tree',{id:f.id}),'s8-visit');button.append(ui.avatar(f),ui.h('span',f.name),ui.h('small','去看看 ›'));visits.append(button);}ui.main.append(visits);
+      for(const f of ui.home.friends){const button=ui.btn('',()=>ui.go('tree',{id:f.id}),'s8-visit');button.append(ui.avatar(f),ui.h('span',ui.displayName(f.id,f.name)),ui.h('small','去看看 ›'));visits.append(button);}ui.main.append(visits);
     }
     ui.main.append(ui.h('h2','小园留言','s8-heading'));
     for(const note of data.notes||[]){const card=ui.h('article',null,'s8-panel s8-yard-note');card.append(window.LycheeGardenPosts.author(ui,note),ui.h('p',note.body));ui.main.append(card);}
@@ -116,7 +117,7 @@
     const records=ui.h('div',null,'s8-gift-records');ui.main.append(records);
     for(const g of data.gifts){
       const row=ui.h('div',null,'s8-row s8-gift-row');
-      const delivery=g.fromId===ui.home.me.id?'送给 '+g.toName:g.fromName+' 送给我';
+      const delivery=g.fromId===ui.home.me.id?'送给 '+ui.displayName(g.toId,g.toName):ui.displayName(g.fromId,g.fromName)+' 送给我';
       row.append(ui.h('b',delivery+' · '+g.amount+' 颗'),ui.h('small',time(g.created)));records.append(row);
     }
   }

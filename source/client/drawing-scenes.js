@@ -20,7 +20,8 @@
     function top(mode,kicker,title,description){
       return stack('dg-banner',art(mode),stack('dg-banner-copy',el('p','dg-kicker',kicker),heading(title),text(description)));
     }
-    function person(s,id){return s.players.find(p=>p.id===id)?.name||'好友';}
+    const playerName=p=>ui.displayName(p.id,p.name);
+    function person(s,id){return ui.displayName(id,s.players.find(p=>p.id===id)?.name)||'好友';}
     function avatar(p){const a=ui.avatar({id:p.id,name:p.name});a.classList.add('dg-avatar');return a;}
     function activity(s,p){
       if(s.phase==='waiting')return (p.id===s.host?'房主 · ':'')+((s.ready||[]).includes(p.id)?'已准备':'未准备');
@@ -55,7 +56,7 @@
       if(expanded)row.append(seated,openSeats);
       for(const p of s.players){
         const me=p.id===s.me,role=activity(s,p);
-        const name=el('b','dg-player-name',p.name);name.title=p.name;
+        const name=el('b','dg-player-name',playerName(p));name.title=playerName(p);
         const end=el('small','dg-player-meta',me?'你 · '+role:role);
         const pcard=stack('dg-player'+(me?' is-me':'')+(p.id===s.artist?' is-artist':''),avatar(p),stack('dg-player-copy',name,end));
         seated.append(pcard);
@@ -103,7 +104,7 @@
       if(!rows.length){stage.append(stack('dg-empty',el('span','dg-empty-symbol','✎'),text('还没有人开房。你开房后，好友就能在这里加入。')));return;}
       for(const r of rows){
         const owner=r.players.find(p=>p.id===r.host)||r.players[0];
-        stage.append(stack('dg-room-row',avatar(owner),stack('dg-row-copy',el('b','',owner.name+'的房间'),text(r.players.length+' 人 · '+(r.phase==='waiting'?'等人入席':['album','finished'].includes(r.phase)?'已结束':'进行中'))),btn(r.member?'回到房间':'去加入',()=>nav('drawRoom',{id:r.id,mode}),'dg-secondary')));
+        stage.append(stack('dg-room-row',avatar(owner),stack('dg-row-copy',el('b','',playerName(owner)+'的房间'),text(r.players.length+' 人 · '+(r.phase==='waiting'?'等人入席':['album','finished'].includes(r.phase)?'已结束':'进行中'))),btn(r.member?'回到房间':'去加入',()=>nav('drawRoom',{id:r.id,mode}),'dg-secondary')));
       }
     }
     function waiting(stage,s){
@@ -113,7 +114,7 @@
       const actions=stack('dg-wait-actions');
       if(s.lobbyNotice)table.append(text(s.lobbyNotice));
       const ready=s.ready||[],waiting=s.players.filter(p=>!ready.includes(p.id));
-      if(s.member)table.append(text(needed?'还差 '+needed+' 位好友。':waiting.length?'等待准备 · '+waiting.map(p=>p.name).join('、'):'全员已准备，等房主开局。'));
+      if(s.member)table.append(text(needed?'还差 '+needed+' 位好友。':waiting.length?'等待准备 · '+waiting.map(playerName).join('、'):'全员已准备，等房主开局。'));
       if(!s.member)actions.append(btn(s.players.length>=6?'房间已满':'加入房间',async()=>{await ui.mutate('drawJoin',{id:s.id});await refresh(true);},'dg-primary',s.players.length>=6));
       else {
         if(s.players.length<6)actions.append(btn('邀请好友',()=>openFriends(s),needed?'dg-primary':'dg-secondary'));
@@ -130,10 +131,10 @@
     }
     function results(stage,s){
       let best=Math.max(...s.players.map(p=>p.score));const sorted=s.players.slice().sort((a,b)=>b.score-a.score),winners=sorted.filter(p=>p.score===best);
-      stage.append(top(s.mode,'全场结算',s.mode==='timed'?'画桌成绩单':'画展闭幕',best?(winners.length>1?'并列第一 · ':'本局赢家 · ')+winners.map(p=>p.name).join('、'):'本局没有人得分'));
+      stage.append(top(s.mode,'全场结算',s.mode==='timed'?'画桌成绩单':'画展闭幕',best?(winners.length>1?'并列第一 · ':'本局赢家 · ')+winners.map(playerName).join('、'):'本局没有人得分'));
       stage.append(text(modes[s.mode].rule));
       const list=el('ol','dg-ranks');let position=0,prior=null;
-      sorted.forEach((p,i)=>{if(p.score!==prior)position=i+1;prior=p.score;const li=el('li',position===1?'first':'');li.append(el('b','dg-rank',String(position)),avatar(p),el('strong','dg-row-copy',p.name),el('b','dg-score',p.score+' 分'));list.append(li);});stage.append(list);
+      sorted.forEach((p,i)=>{if(p.score!==prior)position=i+1;prior=p.score;const li=el('li',position===1?'first':'');li.append(el('b','dg-rank',String(position)),avatar(p),el('strong','dg-row-copy',playerName(p)),el('b','dg-score',p.score+' 分'));list.append(li);});stage.append(list);
       stage.append(exitButton(s,true));
     }
     function roleTitle(kicker,title){return stack('dg-role-head',el('p','dg-kicker',kicker),heading(title));}
@@ -182,7 +183,7 @@
           const fooled=Object.values(s.votes).filter(id=>s.ballot.find(o=>o.id===id)?.authors.includes(p.id)).length;
           why=[vote?.real?'投中真名 +2':'',fooled?'假名获 '+fooled+' 票':''].filter(Boolean).join(' · ')||'本轮没有得分';
         }
-        panel.append(stack('dg-award',stack('dg-award-person',el('b','',p.name),el('small','',why)),el('b','','+'+(s.points?.[p.id]||0))));
+        panel.append(stack('dg-award',stack('dg-award-person',el('b','',playerName(p)),el('small','',why)),el('b','','+'+(s.points?.[p.id]||0))));
       }
       return panel;
     }
@@ -192,10 +193,10 @@
       function redraw(){
         gallery.replaceChildren();const book=s.books[album],step=book[leaf],owner=s.players[album],tabs=el('div','dg-books');tabs.setAttribute('aria-label','选择画册');
         for(const [i,p] of s.players.entries()){
-          const pick=btn(p.name,()=>{album=i;leaf=0;redraw();},'dg-book-tab');pick.setAttribute('aria-pressed',String(i===album));tabs.append(pick);
+          const pick=btn(playerName(p),()=>{album=i;leaf=0;redraw();},'dg-book-tab');pick.setAttribute('aria-pressed',String(i===album));tabs.append(pick);
         }
         gallery.append(roleTitle('接龙回放','翻开画册'),tabs);
-        const page=stack('dg-book-page',el('small','dg-kicker',owner.name+'的画册 · 第 '+(leaf+1)+' / '+book.length+' 页'),el('h3','dg-book-by',person(s,step.by)+(step.kind==='drawing'?' 画下':' 写下')));
+        const page=stack('dg-book-page',el('small','dg-kicker',playerName(owner)+'的画册 · 第 '+(leaf+1)+' / '+book.length+' 页'),el('h3','dg-book-by',person(s,step.by)+(step.kind==='drawing'?' 画下':' 写下')));
         page.append(step.kind==='drawing'?boardFor(step.value).root:el('p','dg-manuscript',step.value));gallery.append(page);
         gallery.append(stack('dg-turn-page',btn('‹ 上一棒',()=>{leaf--;redraw();},'dg-secondary',leaf===0),btn('下一棒 ›',()=>{leaf++;redraw();},'dg-secondary',leaf===book.length-1)));
         const count=s.players[album].score;gallery.append(el('p','dg-like-count',count+' 人喜欢这本画册'));

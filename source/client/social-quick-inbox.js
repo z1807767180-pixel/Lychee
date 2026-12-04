@@ -47,15 +47,20 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, callbacks) {
     fitKeyboard();
   }
   function update(latest){
+    const before=JSON.stringify(home?.friends.filter(f=>f.remark).map(f=>[f.id,f.remark]));
     home=latest;
     const n=(latest?.unread?.groups||0)+(latest?.unread?.private||0);
     badge.textContent=n>99?'99+':String(n);badge.hidden=!n;
     trigger.setAttribute('aria-label',n?'消息，'+n+' 条未读':'消息');
     trigger.title='快捷消息';
     if(panel.isConnected&&!room)showRows();
+    else if(room&&before!==JSON.stringify(home?.friends.filter(f=>f.remark).map(f=>[f.id,f.remark]))){
+      if(room.kind==='dm')title.textContent=roomTitle(room.kind,room.id);
+      if(room.data)paint(room,room.data);
+    }
   }
   function conversations(){
-    const all=[...(home?.groups||[]).map(g=>({...g,kind:'group'})),...(home?.friends||[]).map(f=>({...f,kind:'dm'}))];
+    const all=[...(home?.groups||[]).map(g=>({...g,kind:'group'})),...(home?.friends||[]).map(f=>({...f,name:ui.displayName(f.id,f.name),kind:'dm'}))];
     return all.sort((a,b)=>Number(!!b.unread)-Number(!!a.unread)||(b.lastMessage?.created||0)-(a.lastMessage?.created||0)||a.name.localeCompare(b.name));
   }
   function showRows(){
@@ -104,6 +109,10 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, callbacks) {
     try{r.draft.picture=await window.LycheeSocialChat.compress(blob);if(room===r)showAttachment();}
     catch(error){if(room===r)status.textContent=error.message;}
   }
+  function roomTitle(kind,id){
+    const entry=(kind==='group'?home?.groups:home?.friends)?.find(c=>c.id===id);
+    return kind==='group'?entry?.name||'群聊':ui.displayName(id,entry?.name)||'私聊';
+  }
   function open(kind,id){
     if(playing||!shell.isConnected)return;
     if(!panel.isConnected){shell.append(panel);trigger.setAttribute('aria-expanded','true');watchKeyboard(true);}
@@ -113,8 +122,7 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, callbacks) {
     drafts.set(key,draft);
     const r=room={kind,id,draft};
     callbacks.opened(kind,id);
-    const entry=(kind==='group'?home?.groups:home?.friends)?.find(c=>c.id===id);
-    title.textContent=entry?.name||(kind==='group'?'群聊':'私聊');
+    title.textContent=roomTitle(kind,id);
     listButton.hidden=false;form.hidden=false;input.value=draft.text;submit.disabled=!!draft.sending;showAttachment();
     status.textContent='正在读取…';dismiss.focus({preventScroll:true});
     void receive(r);
@@ -125,12 +133,13 @@ window.LycheeQuickInbox = function (ui, shell, mark, foreground, callbacks) {
     r.data=data;
     content.replaceChildren(...data.messages.map(m=>{
       const mine=m.authorId===home?.me?.id;
+      const sender=mine?'你':ui.displayName(m.authorId,m.name)||'对方';
       const line=h('div',null,'s8-quick-message'+(mine?' mine':''));
-      if(m.recalled||m.body==='消息已撤回')line.append(h('small',(mine?'你':m.name||'对方')+'撤回了一条消息'));
+      if(m.recalled||m.body==='消息已撤回')line.append(h('small',sender+'撤回了一条消息'));
       else{
         const game=r.kind==='dm'&&window.LycheeSocialTools.gameCard(m.body);
         const photo=window.LycheeSocialChat.photoButton(ui,r.kind,r.id,m);
-        line.append(h('small',mine?'你':m.name||'对方'));
+        line.append(h('small',sender));
         if(photo)line.append(photo);
         if(game)line.append(h('span','[游戏邀请] '+game.title),window.LycheeSocialTools.inviteButton(ui,game,!mine));
         else if(m.body&&(!photo||m.body!=='[图片]'))line.append(h('span',m.body));

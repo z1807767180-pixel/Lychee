@@ -120,12 +120,53 @@
       choices.append(...buttons);draw();const save=btn('保存状态',async()=>{save.disabled=true;try{await ui.mutate('myStatus',{status:selected});await ui.back();ui.notice('趣味状态已保存');}catch(e){ui.notice(e.message);}finally{save.disabled=false;}},'s8-primary');main.append(save);
     }catch(e){if(choices.isConnected)ui.notice(e.message);}
   }
+  function editFriendRemark(ui,person){
+    const {h,btn,main}=ui,shell=main.closest('.s8');
+    const dialog=h('dialog',null,'s8-remark-dialog'),form=h('form');
+    dialog.setAttribute('aria-label','好友备注');
+    const input=h('input');input.maxLength=24;input.value=person.remark||'';input.autocomplete='off';
+    const hint=h('small','备注仅自己可见，最多 24 个字。');
+    const error=h('p',null,'s8-remark-error');error.setAttribute('role','alert');
+    const save=h('button','保存备注','s8-primary');save.type='submit';
+    const cancel=btn('取消',()=>dialog.close());
+    const actions=h('div',null,'s8-actions');actions.append(cancel);
+    if(person.remark)actions.append(btn('清空备注',()=>submit('')));
+    actions.append(save);
+    form.append(h('h2',person.remark?'修改备注':'设置备注'),ui.formField('备注',input),hint,error,actions);
+    form.addEventListener('submit',event=>{event.preventDefault();void submit(input.value.trim());});
+    dialog.addEventListener('cancel',event=>{if(dialog.dataset.saving)event.preventDefault();});
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.append(form);shell.append(dialog);dialog.showModal();input.select();
+    async function submit(remark){
+      if(dialog.dataset.saving)return;
+      dialog.dataset.saving='true';error.textContent='';
+      const controls=[input,...actions.querySelectorAll('button')];
+      for(const control of controls)control.disabled=true;
+      try{
+        await ui.mutate('friendRemark',{accountId:person.id,remark});
+        dialog.close();
+        await ui.repaint();
+        if(ui.route.view==='friendProfile'&&ui.route.params.id===person.id)main.querySelector('.s8-remark-edit')?.focus({preventScroll:true});
+      }catch(err){
+        error.textContent=err.message;
+      }finally{
+        delete dialog.dataset.saving;
+        for(const control of controls)control.disabled=false;
+      }
+    }
+  }
   function friend(ui,data){
     const {main,h,btn}=ui,p=data.person,rel=p.friendStatus;
     const self=rel==='self',isFriend=rel==='friend',names={self:'我',friend:'已是好友',outgoing:'已申请',incoming:'待处理',none:'同群成员'};
     ui.header(self?'我的资料':'个人资料');
     const card=h('section',null,'s8-profile s8-hero'),info=h('span',null,'s8-identity');
-    info.append(h('b',p.name),h('small',names[rel]||''));
+    if(isFriend){
+      const line=h('span',null,'s8-remark-line');
+      line.append(h('b',p.remark||p.name),btn(p.remark?'修改备注':'设置备注',()=>editFriendRemark(ui,p),'s8-remark-edit'));
+      info.append(line);
+      if(p.remark)info.append(h('small','昵称：'+p.name,'s8-original-nickname'));
+    }else info.append(h('b',p.name));
+    info.append(h('small',names[rel]||''));
     if(p.status)info.append(h('i',p.status));
     info.append(h('small',p.mood?'个性签名 · '+p.mood:'未填写个性签名','s8-public-signature'));
     card.append(ui.avatar(p),info);main.append(card);
