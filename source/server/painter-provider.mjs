@@ -63,10 +63,12 @@ export function createPainterProvider(env,pixels,send=fetch) {
   }
   async function json(url,key,model,content,options={},system){
     const messages=system?[{role:'system',content:system},{role:'user',content}]:[{role:'user',content}];
-    const r=await post(url,key,{model,max_tokens:3000,response_format:{type:'json_object'},messages,...options},55000);
+    const formatting=url===textUrl?{max_tokens:3000,response_format:{type:'json_object'}}:{};
+    const r=await post(url,key,{model,...formatting,messages,...options},55000);
     const raw=r?.choices?.[0]?.message?.content;
     if(typeof raw!=='string'||raw.length>18000)throw Error('painter incomplete response');
-    return JSON.parse(raw);
+    const fenced=/^\s*```(?:json)?\s*({[\s\S]*})\s*```\s*$/i.exec(raw);
+    return JSON.parse(fenced?.[1]??raw);
   }
   const vision=(prompt,image)=>json(deepSeekVision?textUrl:ark+'chat/completions',deepSeekVision?textKey:arkKey,visionModel,[
     {type:'text',text:prompt},{type:'image_url',image_url:{url:image}}],deepSeekVision?{thinking:{type:'disabled'}}:{},

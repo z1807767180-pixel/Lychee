@@ -165,6 +165,21 @@ const aiCase={
     {witness:'chen',line:'我蹲着系鞋带，看见底下分开的两个小圆在地上滚。',feature:'底部两个车轮',clear:'底部两旁各有一个圆轮',partial:'底面见到一个小轮',hint:'在最下面两边各添一个小圆，留一点间隔。'},
   ]
 };
+test('方舟视觉沿用现行图片输入并兼容代码围栏中的 JSON',async()=>{
+  const env={LYCHEE_ENABLE_PROVIDER_CALLS:'1',LYCHEE_ENABLE_DIET_VISION:'1',
+    ARK_API_KEY:'fixture-ark',DEEPSEEK_API_KEY:'fixture-deepseek',LYCHEE_DIET_VISION_MODEL:'fixture-existing-ark-endpoint'};
+  const provider=createPainterProvider(env,null,async(url,options)=>{
+    assert.equal(url,'https://ark.cn-beijing.volces.com/api/v3/chat/completions');
+    const body=JSON.parse(options.body);
+    assert.equal(body.model,env.LYCHEE_DIET_VISION_MODEL);
+    assert.equal(body.response_format,undefined);
+    assert.equal(body.messages.at(-1).content[1].image_url.url,image('knob'));
+    return Response.json({choices:[{message:{content:['```json','{"levels":[2,0,2]}','```'].join('\n')}}]});
+  });
+  assert.equal(provider.canJudge(randomUUID()),true);
+  assert.deepEqual(await provider.judge(aiCase,image('knob')),{levels:[2,0,2]});
+});
+
 test('使用真实适配器、两实例共用领取和配额，保留已生成图并审核后入库',async()=>{
   assert.equal(validateAiCase(aiCase).title,aiCase.title);
   const leak=structuredClone(aiCase);leak.clues[0].line+='是行李箱';
