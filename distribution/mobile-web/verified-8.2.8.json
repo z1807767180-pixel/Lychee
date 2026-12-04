@@ -99,5 +99,61 @@
       "全员准备，由房主开局",
       "离房、关闭旧房与失效邀请"
     ]
+  },
+  "serviceHotfix": {
+    "commit": "4c97bc9d21fb0fdbdf115e15b6bd97a072f4a739",
+    "cause": "构建包已有圈内约战模块，但安装器的另一份清单漏装，导致账号服务加载失败。",
+    "initialObservation": {
+      "webStatic": 200,
+      "workspace": 503,
+      "socialHome": 503
+    },
+    "isolatedRuntime": {
+      "before": {
+        "code": "ERR_MODULE_NOT_FOUND",
+        "missing": "circle-quiz-invitation.mjs"
+      },
+      "fixed": {
+        "installedFiles": 26,
+        "coexistImported": true,
+        "anonymous": {
+          "/api/client-capabilities": 200,
+          "/api/v640/workspace": 401,
+          "/api/v8/social?view=home": 401
+        },
+        "authenticated": {
+          "workspace": 200,
+          "socialHome": 200
+        },
+        "storage": "isolated SQLite",
+        "packaging": "official mobile www build and installService into lychee-v640/server"
+      }
+    },
+    "publicRecovery": {
+      "checkedAt": "2026-12-04T08:28:12.121Z",
+      "origin": "https://lychee-link-check.onrender.com",
+      "rows": [
+        {
+          "path": "/mobile/version.txt",
+          "status": 200,
+          "body": "8.2.8\n"
+        },
+        {
+          "path": "/api/client-capabilities",
+          "status": 200,
+          "body": "{\"protocol\":1,\"version\":\"6.4.0\",\"accountApi\":\"v640\",\"privateGardens\":false,\"accountNotices\":false,\"updateRequired\":true}"
+        },
+        {
+          "path": "/api/v640/workspace",
+          "status": 401,
+          "body": "{\"error\":\"请先登录\"}"
+        },
+        {
+          "path": "/api/v8/social?view=home",
+          "status": 401,
+          "body": "{\"error\":\"请先登录\"}"
+        }
+      ]
+    }
   }
 }
