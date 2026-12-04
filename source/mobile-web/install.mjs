@@ -89,6 +89,9 @@ async function installAndroidUpdates(webRoot) {
   await writeFile(join(target,tag,name),apk);
   if (Number(version.split('.')[0])>=8) await writeFile(join(target,tag,'Lychee-Friends-A'+version+'.apk'),apk);
   const archives = [
+    ['8.2.3','68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031',3011913],
+    ['8.2.1','e363857986befe6dc6da3c3205f52f219b6ed95c7c8e5cc00ff3187808c95fd8',3007817],
+    ['8.2.0','84e5a6b90811dd4c4d6e2c55c1ea4788305a0038a4284a762e8edd28fc8e391d',3007817],
     ['8.1.6','f4708d9377c97c6b5d0bec575cf3943c5e5afaa966986ca3f81e8db057e9bae1',3007817],
     ['8.1.5','3bfb3618883542507b4d4075b5e17ecbdb95e4352548b2a5eaa71379edd916cf',3007817],
     ['8.0.0','3a0b9149e8bf60b8e51acaa6b5274b9feb2d787100fcbb95e23240cb69abaf42'],

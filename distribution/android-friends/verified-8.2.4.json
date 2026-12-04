@@ -1,0 +1,70 @@
+{
+  "version": "8.2.4",
+  "previousVersion": "8.2.3",
+  "versionCode": 80204,
+  "package": "dev.lychee.friends",
+  "certificateSha256": "19637a4493577f2f09de340464bed2775e9c3274486827c1c2073d131b0824e2",
+  "signatureSchemes": [
+    "v2",
+    "v3"
+  ],
+  "unsignedBuild": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47242987271",
+  "verifiedAt": "2026-12-04T01:38:15.0233087Z",
+  "delivery": {
+    "commit": "0663a12ca6869568351756680524e50fb7868891",
+    "run": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47244534289",
+    "job": "https://github.com/z1807767180-pixel/Lychee/actions/runs/47244534289/job/144744250649",
+    "conclusion": "success",
+    "from": "8.2.3",
+    "to": "8.2.4",
+    "platform": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "steps": [
+      "Original signed package reconstructed and certificate verified",
+      "First install and official login",
+      "Versioned release and live channel published",
+      "Installed app checks the live channel",
+      "Previous app upgraded with system confirmation"
+    ],
+    "completedAt": "2026-12-04T01:38:15.0233087Z",
+    "installedSha256": "f64482746504caecfd2a9c50731b73ae717ebf3466fd6957a06d2b7584ff4f6c",
+    "manualCheckFromInstalledApp": true,
+    "systemConfirmationRequired": true,
+    "officialColdLaunchLoginVisible": true,
+    "offlineUpdate": {
+      "failureDialog": true,
+      "githubRequests": 0,
+      "originRejectedConnections": 3
+    },
+    "githubRelease": "https://github.com/z1807767180-pixel/Lychee/releases/tag/android-friends-v8.2.4",
+    "githubApk": {
+      "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/android-friends-v8.2.4/Lychee-Friends-V8.2.4.apk",
+      "size": 3011913,
+      "sha256": "f64482746504caecfd2a9c50731b73ae717ebf3466fd6957a06d2b7584ff4f6c"
+    },
+    "githubChannel": {
+      "version": "8.2.4",
+      "note": "在一起玩中可以搜索好友发送游戏邀请，好友从私聊确认后即可同房。画室席位、答题和选局页面也更新了。",
+      "sha256": "f64482746504caecfd2a9c50731b73ae717ebf3466fd6957a06d2b7584ff4f6c"
+    }
+  },
+  "officialDownloads": {
+    "feed": {
+      "path": "/android-update/current.json",
+      "size": 263,
+      "sha256": "0b83da33e9c24cb7e82611d1a79d3a1db57f51974ea691271de2192995659d28"
+    },
+    "files": [
+      {
+        "path": "/android-update/android-friends-v8.2.4/Lychee-Friends-A8.2.4.apk",
+        "size": 3011913,
+        "sha256": "f64482746504caecfd2a9c50731b73ae717ebf3466fd6957a06d2b7584ff4f6c"
+      },
+      {
+        "path": "/android-update/android-friends-v8.2.4/Lychee-Friends-V8.2.4.apk",
+        "size": 3011913,
+        "sha256": "f64482746504caecfd2a9c50731b73ae717ebf3466fd6957a06d2b7584ff4f6c"
+      }
+    ]
+  },
+  "limits": "Android 15 模拟器首次安装、应用内读取正式更新和旧版覆盖升级。实体手机的系统界面、网络与触感另计。"
+}

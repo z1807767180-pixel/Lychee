@@ -1,0 +1,101 @@
+{
+  "version": "8.2.4",
+  "previousVersion": "8.2.3",
+  "verifiedAt": "2026-12-04T01:45:00.917Z",
+  "githubRelease": {
+    "commit": "df9166756e67b14e6c9c3b5767fd1567d760f96f",
+    "tag": "windows-v8.2.4",
+    "url": "https://github.com/z1807767180-pixel/Lychee/releases/tag/windows-v8.2.4",
+    "assets": [
+      {
+        "name": "Lychee.exe",
+        "length": 24159232,
+        "sha256": "67dc0ff9a4b8214c15b889e02f52c3d2043db2ee7556b1f7e28b47fa5a6d21a0",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.4/Lychee.exe"
+      },
+      {
+        "name": "Lychee.msi",
+        "length": 23707648,
+        "sha256": "8c9023b8da4df1ee870096c1c6d141aed73eccda491d19aa43b3f276e1a3bc9b",
+        "url": "https://github.com/z1807767180-pixel/Lychee/releases/download/windows-v8.2.4/Lychee.msi"
+      }
+    ]
+  },
+  "officialDownloads": {
+    "feed": {
+      "path": "/windows-update/stable.json",
+      "size": 400,
+      "sha256": "d2f741ae096c6e2c152e734b926ff78ccb4f8be50190cca8bf3e119459740208"
+    },
+    "files": [
+      {
+        "path": "/windows-update/windows-v8.2.4/Lychee.exe",
+        "size": 24159232,
+        "sha256": "67dc0ff9a4b8214c15b889e02f52c3d2043db2ee7556b1f7e28b47fa5a6d21a0"
+      },
+      {
+        "path": "/windows-update/windows-v8.2.4/Lychee.msi",
+        "size": 23707648,
+        "sha256": "8c9023b8da4df1ee870096c1c6d141aed73eccda491d19aa43b3f276e1a3bc9b"
+      }
+    ]
+  },
+  "oldUpdaterFetchedCurrentFiles": [
+    {
+      "kind": "exe",
+      "bytes": 24159232,
+      "sha256": "67dc0ff9a4b8214c15b889e02f52c3d2043db2ee7556b1f7e28b47fa5a6d21a0",
+      "updaterVerified": true
+    },
+    {
+      "kind": "msi",
+      "bytes": 23707648,
+      "sha256": "8c9023b8da4df1ee870096c1c6d141aed73eccda491d19aa43b3f276e1a3bc9b",
+      "updaterVerified": true
+    }
+  ],
+  "isolatedQaUpgrade": {
+    "exe": {
+      "nativeShell": true,
+      "startupCurrentSilent": true,
+      "officialManifestAndFullPackageApplied": true,
+      "accountRetained": true,
+      "userDataRetained": true,
+      "relaunchedVersion": "8.2.4",
+      "latestAfterUpgrade": true,
+      "passed": true
+    },
+    "msi": {
+      "nativeShell": true,
+      "startupCurrentSilent": true,
+      "officialManifestAndFullPackageApplied": true,
+      "accountRetained": true,
+      "userDataRetained": true,
+      "relaunchedVersion": "8.2.4",
+      "latestAfterUpgrade": true,
+      "passed": true
+    }
+  },
+  "officialWpfVerified": true,
+  "chatAndMenuChecks": [
+    {
+      "context": 32,
+      "menuStayedOpen": true,
+      "gomoku": 26,
+      "drawing": 64
+    },
+    {
+      "context": 29,
+      "menuStayedOpen": true,
+      "gomoku": 21,
+      "drawing": 56
+    },
+    {
+      "context": 29,
+      "menuStayedOpen": true,
+      "gomoku": 27,
+      "drawing": 23
+    }
+  ],
+  "limits": "软件内实际安装与覆盖测试使用独立 QA 安装身份。正式成品另由实际 WPF 启动，并由上一正式更新器从官网校验两种更新文件。"
+}

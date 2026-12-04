@@ -1,0 +1,219 @@
+{
+  "version": "8.2.4",
+  "origin": "https://lychee-link-check.onrender.com",
+  "verifiedAt": "2026-12-04T01:45:00.917Z",
+  "deploymentCommit": "a950f0b8a5b0ca2174f110a0db3a3add45e7755c",
+  "renderDeployId": "dep-dc91gqmq1p3s73dvcj50",
+  "renderFinishedAt": "2026-12-04T01:36:20.435783Z",
+  "publicFiles": [
+    {
+      "path": "/mobile/",
+      "size": 5228,
+      "sha256": "bc5ff2a048520393c20eb4369c7c25eaed48e2cc256b7f4e81663c5cdb8dd729",
+      "localComparison": "identical UTF-8 text after CRLF to LF"
+    },
+    {
+      "path": "/mobile/version.txt",
+      "size": 6,
+      "sha256": "7f86cc4a3266266f5fe2c553255dc2d5626e792ecef87ef39421b8ba524861bb",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/phone.js",
+      "size": 381967,
+      "sha256": "08acf60668f84b90176619aec3e64cf3f338ae000011f4ebe2f634f925baba32",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/social-v8.css",
+      "size": 33254,
+      "sha256": "e7889856a6a63535d2b1b5be72e783714e6aa1888205cfdfa5352b2508a7d097",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/social-chat.js",
+      "size": 20162,
+      "sha256": "8371f5b0ecc0632e802f634a1b1688861f85f0501d1d60b67641cdf2a9ef4761",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/social-v8.js",
+      "size": 35834,
+      "sha256": "8354f8e5f180e73a9fdae418e007d206f28db512c12033bb956f50a0ee963c76",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/lychee-run/index.html",
+      "size": 7571,
+      "sha256": "e065d24011dfc7bc7af4dfd6c356d5abdb481c14ff18c8936b45f450391ee280",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/drawing-party.js",
+      "size": 9813,
+      "sha256": "56e559d6d12c20eb2e91701bd89d1766d89c3e1befaef313e97da021363ade45",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/drawing-party.css",
+      "size": 26576,
+      "sha256": "d34e624b5daee85d522c384da85e10b5c23f72eb343dd3329fc03054aca9af0d",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/drawing-board.js",
+      "size": 3769,
+      "sha256": "a8838730fe2dadcf338ad2d1ca278c3d6db03a8aa67d0ccb19af6d1748e1d96b",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/drawing-scenes.js",
+      "size": 15405,
+      "sha256": "a6a6bfbfb2620d22918deff002a700bfd481e5e08dd7192f7c2a27090dfced7c",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-frame-timed.webp",
+      "size": 19102,
+      "sha256": "ce21574add261e84d1c48fd4e2927635881f2b4501ef0ac2701832d80ee41e24",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-frame-relay.webp",
+      "size": 16106,
+      "sha256": "12b5d9fec750181af9b3dda4971a39cfb6b5ea66e946df4eb633b9418990f44a",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-frame-bluff.webp",
+      "size": 16678,
+      "sha256": "cca527521467717bbe5842001fe60ae4eb7095997d3bc1718cd78e8ef3ce46de",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-scene-symbols.webp",
+      "size": 11416,
+      "sha256": "6798c710429ebc803bc39f6ab1bc2e32727254b13794d46b1ccd5a535ac2ebc2",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-icon.webp",
+      "size": 10120,
+      "sha256": "9b608b6b8344f2ba2c9de68531270414e4ce640ea78c48b90fa2cc75d22904e1",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-room-bluff.webp",
+      "size": 105620,
+      "sha256": "239bac5a46ba3cd00ad599618a2c89c656d54b6c2849a225a4faeb2c8904992a",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-room-relay.webp",
+      "size": 129874,
+      "sha256": "0a67e7ec4bc3643ee87127347f914bbc9f13ccee974c720f0cd055d3e70dbf0b",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/draw-room-timed.webp",
+      "size": 98646,
+      "sha256": "4dd0d56f0065f0d8f7e7b9e9affa341378fab01cd7148b07c564a61d29c433aa",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/riddle-picnic-friend.webp",
+      "size": 34496,
+      "sha256": "3a8f195330434bedd76d8da11893641d62c69d2ae0e5ff1b7f1d6eb37feeab9e",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/social-tools.css",
+      "size": 46733,
+      "sha256": "1674258b3471101ce540c38775cf26b95111ff24137ff8aed2ed41c41c07889d",
+      "localComparison": "exact bytes"
+    },
+    {
+      "path": "/mobile/assets-8.2.4/client/social-tools.js",
+      "size": 20770,
+      "sha256": "9f0112d9d7c973d2e6f05fcfa121b773a9d8ead511f7bdec1f7357af72a9d5a9",
+      "localComparison": "exact bytes"
+    }
+  ],
+  "nativeChannels": {
+    "windows": "8.2.4",
+    "android": "8.2.4"
+  },
+  "previousVersionDownloads": [
+    {
+      "path": "/windows-update/windows-v8.2.3/Lychee.exe",
+      "size": 23780352,
+      "sha256": "b34fbc35e2962e39051c1c02a65bc1e3399cbf763c6e530b02d39f523f152d8b"
+    },
+    {
+      "path": "/windows-update/windows-v8.2.3/Lychee.msi",
+      "size": 23330816,
+      "sha256": "9070f37cade71e256d93774df9bd7fc2030ffbfc568ea343655dea3c7cda5be5"
+    },
+    {
+      "path": "/android-update/android-friends-v8.2.3/Lychee-Friends-A8.2.3.apk",
+      "size": 3011913,
+      "sha256": "68e57664605ddd3a67aa82111bdfa70d6f821c2b4ad351367d127374efa0d031"
+    }
+  ],
+  "anonymousSocialStatus": 401,
+  "privateInvitationCases": [
+    "限时猜画",
+    "传画接龙",
+    "真假画名",
+    "头脑王者",
+    "五子棋",
+    "海龟汤",
+    "脑筋急转弯"
+  ],
+  "nonhostInvitedOwnFriend": {
+    "needsDirectInvitation": true,
+    "explicitAcceptance": true,
+    "forwardedLinkBeforeInvited": "不可见"
+  },
+  "visual": {
+    "source": "27d55e984c7b887596a7c36dbb81e1a725159325",
+    "common_assets": 236,
+    "mobile_assets": 299,
+    "lobby_and_navigation_frames": 91,
+    "role_frames": 28,
+    "normal_ui_by_viewport": {
+      "orchard 390": 19,
+      "miffy 390": 18,
+      "tutu 390": 18,
+      "kitty 390": 18,
+      "kitty 320": 18
+    },
+    "active_roles": [
+      "头脑王者实际对局",
+      "接龙接词作画",
+      "接龙看画写词",
+      "真假匿名投名",
+      "真假画手候场",
+      "限时猜手",
+      "限时画手"
+    ],
+    "overflow_count": 0
+  },
+  "announcements": {
+    "windows-8.2.4": {
+      "id": "windows-8.2.4",
+      "title": "荔枝 W8.2.4 · 一起玩邀请好友",
+      "freshUnread": true,
+      "readPersistsAcrossLogin": true,
+      "inOwnHistory": true
+    },
+    "mobile-web": {
+      "id": "mobile-web-8.2.4",
+      "title": "荔枝 V8.2.4 · 一起玩 · 邀请好友",
+      "freshUnread": true,
+      "readPersistsAcrossLogin": true,
+      "inOwnHistory": true
+    }
+  },
+  "limits": "手机查验使用浏览器 390 与 320 像素视口和隔离账号。角色与权限在隔离服务核验，生产仅访问公开资源及匿名拒绝。"
+}
