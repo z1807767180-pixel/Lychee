@@ -192,3 +192,17 @@
 .s8 .dg-wait-actions{justify-content:flex-start}.s8 .dg-wait-actions button{flex:0 1 auto;min-width:37%;border-radius:7px 8px 6px 9px}
 .s8 .dg-wait-links{justify-content:flex-start;gap:20px;margin:0}
 .s8 .dg-wait-links button{color:#4f3f32;text-shadow:0 0 5px #fffae6,0 0 3px #fffae6}
+
+/* Open-room view and playing view use the same studio as the approved waiting room. */
+.s8[data-view=drawLobby] .dg-lobby{padding:3px 12px 30px}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner{min-height:118px;padding:9px 0 12px;margin:1px 0 7px;border:0;background:none;box-shadow:none}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner .dg-art{display:none}
+.s8[data-view=drawLobby] .dg-lobby .dg-banner .dg-title{font:750 clamp(28px,8vw,38px)/1.2 var(--dg-display);color:#453429}
+.s8[data-view=drawLobby] .dg-lobby .dg-note{color:#493b2d;line-height:1.6;text-shadow:0 0 3px #fff5de}
+.s8[data-view=drawLobby] .dg-lobby>.dg-primary{min-height:46px;min-width:8em}
+.s8[data-view=drawLobby] .dg-lobby .dg-section-title{margin:24px 0 5px;color:#443528}
+.s8[data-view=drawLobby] .dg-lobby .dg-room-row,.s8[data-view=drawLobby] .dg-lobby .dg-empty{min-width:0;gap:8px;border:0;border-bottom:1px solid #aa8d6566;border-radius:0;padding:8px 1px;background:linear-gradient(90deg,#fff3daef,#fff4ddd6 62%,#fff4dd00)}
+.s8[data-view=drawLobby] .dg-lobby .dg-room-row button{min-height:44px;margin-inline-end:5px}
+.s8[data-view=drawLobby] .dg-lobby .dg-empty-symbol{display:none}
+.s8 .dg-stage .dg-sheet-tag,.s8 .dg-stage .dg-secret,.s8 .dg-stage .dg-ranks li,.s8 .dg-stage .dg-award{background:#fff6e8e6;color:#443c32;overflow-wrap:break-word}
+.s8 .dg-stage .dg-players{row-gap:6px}.s8 .dg-stage .dp-pens button:focus-visible,.s8 .dg-stage input:focus-visible{outline:2px solid var(--dg-accent);outline-offset:1px}

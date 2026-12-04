@@ -295,3 +295,52 @@
 .s8 .soup-room .case-workspace>.investigation{background:rgba(var(--scene-veil),.92)}
 @media(max-width:350px){.s8 .s8-grid.s8-grid-play{padding:0 6px}.s8 .s8-grid.s8-grid-play .s8-tool{padding:8px 3px;min-height:56px}}
 @media(min-width:760px){.s8 .s8-grid.s8-grid-play .s8-tool:nth-last-child(-n+3){border-bottom:0}}
+
+/* Keep lobby information on the chosen garden scene. Each game keeps its own reading surface. */
+.s8 .s81-game-lobby{align-content:start;gap:13px}
+.s8 .s81-game-lobby .s81-game-note{line-height:1.7;overflow-wrap:break-word;line-break:strict}
+.s8 .s81-game-lobby .s81-game-actions{display:flex;align-items:stretch;justify-content:flex-start;gap:9px}
+.s8 .s81-game-lobby .s81-game-actions button{min-width:0;padding:7px 11px;line-height:1.4}
+.s8 .s81-game-lobby .s81-game-actions .pg-open-invite:before{float:none;display:none}
+.s8 .s81-game-lobby .s81-game-actions button:only-child{flex:0 1 auto;min-width:9em;min-height:44px}
+.s8 [data-game=quiz] .s81-hero-quiz{
+  height:156px;background:transparent;border:0;border-radius:0;box-shadow:none;isolation:isolate;
+}
+.s8 [data-game=quiz] .s81-hero-quiz>img{
+  width:59%;object-fit:contain;object-position:center right;mix-blend-mode:multiply;
+  mask-image:radial-gradient(ellipse 70% 75% at 63% 50%,#000 54%,transparent 96%)
+}
+.s8 [data-game=quiz] .s81-game-caption{max-width:47%;left:0;bottom:23%;padding-left:3px}
+.s8 [data-game=quiz] .s81-game-caption small,.s8 [data-game=quiz] .s81-game-caption h2{color:var(--s8-ink);text-shadow:0 0 4px var(--s8-paper)}
+.s8 [data-game=quiz] .s81-game-rules{display:flex;text-align:left;align-items:center;padding:9px 6px;gap:0;border-radius:0;border:0;border-block:1px solid var(--s8-line);background:linear-gradient(90deg,rgba(var(--scene-veil),.86),rgba(var(--scene-veil),.55))}
+.s8 [data-game=quiz] .s81-game-rules>div{flex:1;min-width:0;padding-inline:9px}
+.s8 [data-game=quiz] .s8-play-panel{background:transparent;border:0;border-radius:0;padding:2px 0;box-shadow:none}
+.s8 [data-game=quiz] .s8-play-person{background:linear-gradient(90deg,rgba(var(--scene-veil),.80),rgba(var(--scene-veil),.55));padding-inline:8px}
+.s8 [data-game=gomoku] .s81-hero-gomoku{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;align-items:center;gap:10px}
+.s8 [data-game=gomoku] .s81-line-head{grid-column:1/-1;margin:0}
+.s8 [data-game=gomoku] .s81-chess-tray{padding:15px 10px 22px;border-radius:9px 6px 12px 6px}
+.s8 [data-game=gomoku] .s81-chess-board{width:125px;width:min(35vw,155px)}
+.s8 [data-game=gomoku] .s81-game-seats{display:grid;justify-content:start;align-content:center;gap:7px;padding:5px 4px;margin:0;border:0;border-radius:0;background:transparent;text-shadow:0 0 4px var(--s8-paper);line-height:1.4}
+.s8 [data-game=gomoku] .s81-game-seats>span{font-size:12px}
+.s8 [data-game=gomoku] .s81-game-note{padding:7px 10px;background:rgba(var(--scene-veil),.85);border-inline-start:2px solid #a58653}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;padding:10px 0;border-block:1px solid var(--s8-line)}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools label{display:grid;gap:5px;font-size:13px;font-weight:650}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools select{width:100%;min-height:44px;font-size:16px;background:rgba(var(--scene-veil),.94)}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools~.bot-actions button:first-child{background:var(--s8-brand);color:#fff;min-height:44px;min-width:8em;border-radius:8px}
+.s8 .s8-direct-tool[data-dest=gomoku] .bot-tools~.bot-actions button:last-child{display:none}
+.s8 [data-game=riddles] .s81-hero-riddles{height:91px;margin:0;background:transparent;border:0;border-radius:0;text-align:right}
+.s8 [data-game=riddles] .s81-hero-riddles img{width:auto;max-width:65%;height:100%;object-fit:contain;mix-blend-mode:normal;mask-image:none}
+.s8 [data-game=riddles] .s81-game-paper{margin:-4px 0 0;padding:12px 10px 9px;max-width:100%;background:linear-gradient(92deg,rgba(var(--scene-veil),.92),rgba(var(--scene-veil),.83) 63%,rgba(var(--scene-veil),.05));box-shadow:none;border:0;border-radius:0}
+.s8 [data-game=riddles] .s81-game-paper p{font:700 19px/1.58 var(--serif,Georgia,serif);line-break:strict;overflow-wrap:break-word;color:var(--s8-ink)}
+.s8 [data-game=riddles] .s81-game-decks{gap:0;border-block:1px solid var(--s8-line)}
+.s8 [data-game=riddles] .s81-game-decks button{background:rgba(var(--scene-veil),.83);border:0;border-radius:0;min-height:50px;box-shadow:none}
+.s8 [data-game=riddles] .s81-game-decks button+button{border-inline-start:1px solid var(--s8-line)}
+.s8 [data-game=soup] .s81-hero-soup{border:none;box-shadow:none}
+.s8 [data-game=soup] .s81-game-paper{padding:12px 13px;background:linear-gradient(100deg,#fff8e6f5,#fff8e5df 66%,#fff8e54d);border:0;border-radius:2px 8px 10px 3px;box-shadow:none}
+.s8 [data-game=soup] .s81-game-paper h3{font:700 20px/1.4 var(--serif,Georgia,serif)}
+.s8 [data-game=soup] .s81-game-paper p{line-height:1.65;overflow-wrap:break-word;line-break:strict}
+.s8 dialog.pg-invite-picker{padding:16px 17px 12px;border-radius:16px;max-width:390px}
+.s8 .pg-invite-head{padding-bottom:5px}.s8 .pg-invite-head h2{font-size:21px;line-height:1.45}
+.s8 .pg-invite-close{min-height:44px;padding:4px 6px}.s8 .pg-invite-friend .pg-invite-state{font-weight:650;white-space:nowrap}
+.s8 .pg-invite-list{max-height:46vh;overflow:auto;overscroll-behavior:contain}.s8 .pg-invite-friend{width:100%}
+@media(max-width:350px){.s8 [data-game=quiz] .s81-hero-quiz{height:123px}.s8 [data-game=gomoku] .s81-hero-gomoku{grid-template-columns:minmax(0,1fr) 6em;gap:7px}.s8 [data-game=riddles] .s81-hero-riddles{height:78px}}

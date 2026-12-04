@@ -209,7 +209,7 @@
         await loadLocalAsset('social-gomoku-bot.js');
         if(!alive(token))return;
         box.replaceChildren();
-        unmount=window.LycheeGomokuBot.mount({node:box,accountId:me.id,back:()=>lobby()});
+        unmount=window.LycheeGomokuBot.mount({node:box,accountId:me.id,back:ui.back});
       }catch(error){if(alive(token))fail(error,openGomoku);}
     }
     function monitorRoom(id,token){
@@ -233,7 +233,7 @@
         tray.append(board);const seats=h('div',null,'s81-game-seats');
         seats.append(h('b','●　黑棋先手'),h('span','对'),h('b','白棋后手　○'));box.append(heading,tray,seats);return box;
       }
-      const img=h('img');img.src=dest==='riddles'?'/mobile/riddle-picnic.webp':art[dest];img.alt='';box.append(img);
+      const img=h('img');img.src=dest==='riddles'?'/client/riddle-picnic-friend.webp':art[dest];img.alt='';box.append(img);
       if(dest==='riddles')return box;
       const body=h('div',null,'s81-game-caption');
       if(dest==='quiz')body.append(h('small','好友问答对战'),h('h2','来答五道题'));
@@ -254,7 +254,7 @@
         invite.append(h('b','邀请好友'),h('small',dest==='soup'?'一起猜汤底':'和好友互相出题'));
         modes.append(solo,invite);
       }else if(dest==='gomoku'){
-        const solo=button('',openGomoku);
+        const solo=button('',()=>ui.go('tool',{...params,computer:true}));
         solo.append(h('b','自己玩'),h('small','挑战五档电脑'));
         modes.append(solo,button('邀请好友入局',openFriends,true));
       }else modes.append(button(dest==='quiz'?'邀请好友对战':'邀请好友入局',openFriends,true));
@@ -375,6 +375,7 @@
     ui.header(titles[dest]||'工具箱');
     if(!Object.hasOwn(titles,dest))main.append(panel('没有这个工具'));
     else if(dest==='runner')openRunner();
+    else if(!history&&dest==='gomoku'&&params.computer)openGomoku();
     else if(!history&&params.practice&&Object.hasOwn(previews,dest))direct(null,true,params.deck);
     else if(!history&&Object.hasOwn(art,dest)){if(selected)enter(selected);else lobby();}
     else direct();
