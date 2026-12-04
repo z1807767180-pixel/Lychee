@@ -276,7 +276,8 @@
       return true;
     }
     const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
-    Object.assign(ui,{drawingUpdates,foreground,syncDrawingHome,gameActive:active=>quick.setPlaying(active)});
+    Object.assign(ui,{drawingUpdates,foreground,syncDrawingHome,
+      gameActive:active=>quick.setPlaying(active),attachInbox:target=>target.append(quick.trigger)});
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
     const quick=window.LycheeQuickInbox(ui,shell,mark,foreground,{
       opened(kind,id){

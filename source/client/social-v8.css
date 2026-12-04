@@ -206,7 +206,7 @@ dialog.chat-photo-viewer[open]{position:fixed;inset:0;z-index:2147483647;box-siz
 .s8 .pg-chat-invitation b{font-size:17px}
 .s8 .pg-home-invitation{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#f1f6e9;border-radius:10px}
 .s8 .pg-home-invitation .pg-invite-message{flex:none}
-.s8 .s8-header .s8-inbox-trigger{position:relative;flex:none;width:40px;height:40px;border:1px solid var(--s8-line);border-radius:50%;padding:0;display:grid;place-items:center;background:var(--s8-card);color:var(--s8-ink)}
+.s8 .s8-header .s8-inbox-trigger,.s8 .painter .s8-inbox-trigger{position:relative;flex:none;width:40px;height:40px;border:1px solid var(--s8-line);border-radius:50%;padding:0;display:grid;place-items:center;background:var(--s8-card);color:var(--s8-ink)}
 .s8 .s8-inbox-trigger svg,.s8 .s8-quick-pick svg{width:22px;height:22px;vertical-align:middle}
 .s8 .s8-inbox-trigger .s8-badge{position:absolute;right:-4px;top:-4px;line-height:1.1}
 .s8[data-game-active=true] .s8-alert{display:none}
