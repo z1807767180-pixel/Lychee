@@ -1,5 +1,8 @@
 // Keep the original release inputs reproducible. These inserts run in the
 // same garden-scoped database batch as the message that causes the alert.
+import {chatBoundary,threeDays} from './chat-retention.mjs';
+const chatAnchor=chatBoundary(0);
+const periodCode='(now=>'+chatAnchor+'+Math.floor((now-('+chatAnchor+'))/'+threeDays+')*'+threeDays+')';
 const ensureEvents = 'CREATE TABLE IF NOT EXISTS v61_events(id TEXT PRIMARY KEY,recipient TEXT NOT NULL,actor TEXT NOT NULL,kind TEXT NOT NULL,item TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL)';
 
 // Uploaded JPEGs may carry a JFXX JPEG thumbnail following the JFIF header.
@@ -21,6 +24,12 @@ function chatJpeg(bytes,preview){
 
 export function notificationSource(name, source, once) {
   if (name === 'camp.mjs') {
+    source=once(source,'var startOfChatDay = (now) => Date.parse(beijingDay(now) + "T00:00:00+08:00");','var startOfChatDay = '+periodCode+';');
+    source=once(source,'bind(me + "." + p.key, me, body, key2)','bind(me + "." + p.key + "." + startOfChatDay(Date.now()), me, body, key2)');
+    // A delayed mirror must retain the original sender's creation time. Future timestamps are ignored.
+    source=once(source,'const now = Date.now(), noteId = "chat."','const now = Number.isSafeInteger(p.mirrorCreated)?Math.min(Date.now(),p.mirrorCreated):Date.now(), noteId = "chat."');
+    source=once(source,'const recipients = Array.isArray(p.mentions)', 'if(now<startOfChatDay(Date.now()))return json({ok:true});\n      const recipients = Array.isArray(p.mentions)');
+    source=once(source,'db2.prepare(expired).bind(startOfChatDay(now))','db2.prepare(expired).bind(startOfChatDay(Date.now()))');
     const response='return new Response(Uint8Array.from(atob(image.jpeg), (c) => c.charCodeAt(0)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });';
     source=once(source,response,"return chatJpeg(Buffer.from(image.jpeg,'base64'),params.get('preview')==='1');")+'\n'+chatJpeg.toString();
     const insert = 'db2.prepare("INSERT INTO notes(id,name,avatar,body,created) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING")';
@@ -36,8 +45,7 @@ export function notificationSource(name, source, once) {
       ${recall}`);
   }
   if (name === 'v61.mjs') {
-    // Chat is day-scoped in both rooms. Retired messages cannot remain in the badge after midnight.
-    const cutoff="(CAST((?+28800000)/86400000 AS INTEGER)*86400000-28800000)";
+    const cutoff="(CAST((?-("+chatAnchor+"))/"+threeDays+" AS INTEGER)*"+threeDays+"+("+chatAnchor+"))";
     const room="(CASE WHEN e.kind='chat' THEN 'main' ELSE substr(e.item,1,instr(e.item,'/')-1) END)";
     source=once(source,"if(mode==='notifications'){",`if(mode==='chat-inbox'){
       const rows=await s("SELECT "+${JSON.stringify(room)}+" AS room,COUNT(*) AS unread,MAX(created) AS latest FROM v61_events e WHERE recipient=? AND kind IN ('chat','room-chat') AND created>="+${JSON.stringify(cutoff)}+" AND NOT EXISTS(SELECT 1 FROM v61_notices_read r WHERE r.member=e.recipient AND r.id=e.id) GROUP BY room ORDER BY latest DESC,room",me,Date.now()).run();
@@ -57,6 +65,9 @@ export function notificationSource(name, source, once) {
     return once(source, "me,'reaction',id,'回应了 '", "me,p.kind==='question'?'question-reaction':'reaction',id,'回应了 '");
   }
   if (name === 'circles.mjs') {
+    source=once(source,'await ready;', 'await ready;day=new Date('+periodCode+'(Date.now())+28800000).toISOString().slice(0,10);');
+    // Existing rows used their actual calendar date; retain every day in the current cycle.
+    source=source.replaceAll('AND day=?','AND day>=?');
     source=once(source,'reply,recalled,member FROM phone_circle_chat_v1','reply,recalled,member,created FROM phone_circle_chat_v1');
     return once(source,'replyTo,recalled,sender])=>({','replyTo,recalled,sender,created])=>({created,');
   }
@@ -93,7 +104,7 @@ export function notificationSource(name, source, once) {
     const [team,room,day,id,member] = args;
     const result = await store.batch([store.prepare(${JSON.stringify(ensureEvents)}),
       store.prepare(query).bind(...args),
-      store.prepare("DELETE FROM v61_events WHERE kind='room-chat' AND item=? AND EXISTS(SELECT 1 FROM phone_circle_chat_v1 WHERE team=? AND room=? AND day=? AND id=? AND member=? AND recalled=1)").bind(room+'/'+id,team,room,day,id,member)
+      store.prepare("DELETE FROM v61_events WHERE kind='room-chat' AND item=? AND EXISTS(SELECT 1 FROM phone_circle_chat_v1 WHERE team=? AND room=? AND day>=? AND id=? AND member=? AND recalled=1)").bind(room+'/'+id,team,room,day,id,member)
     ]);return result[1].results.map(row => Array.from(row));
   }
   ${run}`);

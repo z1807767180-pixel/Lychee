@@ -12,17 +12,21 @@ import {handleDietEntries} from './diet-store.mjs';
 import {createWebPush} from './notify-push.mjs';
 import {createQuizGames} from './quiz-game.mjs';
 import {createSocial,accountToolsGarden} from './social.mjs';
+import {createPainterGame} from './painter-game.mjs';
+import {androidWebVersion,androidWebAudience,mobileClientPath,mobileNoticeAudience,mobileVary} from './mobile-client.mjs';
 
 const project=dirname(dirname(fileURLToPath(import.meta.url)));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon',
-  '.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wasm':'application/wasm','.zip':'application/zip','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
+  '.glb':'model/gltf-binary','.mp3':'audio/mpeg','.wav':'audio/wav','.wasm':'application/wasm','.zip':'application/zip','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8',
   '.release':'application/octet-stream','.exe':'application/octet-stream'};
 const deny=(status,error)=>Response.json({error},{status,headers:{'cache-control':'private, no-store'}});
 const business=new Set(['/api/camp','/api/phone','/api/phone/circles']);
 const publicInfo=Object.freeze({protocol:1,version:'6.4.0',accountApi:'v640',privateGardens:true,accountNotices:true});
 const accountCatalog=[...mobileNotices,...notices];
 const mobileNoticeIds=new Set(mobileNotices.map(n=>n.id));
+const androidNoticeStart=mobileNotices.findIndex(n=>n.id===androidWebAudience);
+const androidNotices=new Set(androidNoticeStart<0?[]:mobileNotices.slice(androidNoticeStart).map(n=>n.id));
 
 // Private tools reuse the original per-member storage but never register a
 // garden, group membership or invite code. Only these personal operations can
@@ -65,11 +69,16 @@ async function accountRequest(accounts,domains,url,request,ctx){
       {headers:response.headers});
   }
   if(!response.ok || url.pathname!=='/api/workspace')return response;
-  const audience=url.searchParams.get('client');
+  const audience=mobileNoticeAudience(url,request.headers);
   const state=await response.json();
   state.notices=state.notices.filter(n=>{
-    if(n.id.startsWith('windows-'))return audience===n.id;
-    return !mobileNoticeIds.has(n.id) || audience==='mobile-web';
+    if(n.id.startsWith('windows-')){
+      if(!audience?.startsWith('windows-'))return false;
+      if(url.searchParams.get('history')!=='1')return audience===n.id;
+      return notices.findIndex(item=>item.id===n.id)>=Math.max(0,notices.findIndex(item=>item.id===audience));
+    }
+    if(!mobileNoticeIds.has(n.id)||audience==='mobile-web')return true;
+    return audience===androidWebAudience&&androidNotices.has(n.id);
   });
   return Response.json(state,{status:response.status,headers:response.headers});
 }
@@ -124,7 +133,7 @@ function originalChat(domains,push){
     const copy=row.body.length<=200?row.body:row.body.slice(0,198)+'…';
     const response=await domains.handle(new Request(new URL('/api/camp',origin),{method:'POST',
       headers:{origin,'content-type':'application/json'},body:JSON.stringify({type:'note',key:row.id,
-        name:session.username,avatar:0,body:copy,...(row.picture?{picture:row.picture}:{})})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
+        name:session.username,avatar:0,body:copy,mirrorCreated:row.created,...(row.picture?{picture:row.picture}:{})})}),{accountId:session.accountId,username:session.username,gardenId,slot:row.slot});
     if(!response.ok)throw Error('Original group channel unavailable');
     void push.signal(gardenId);
   };
@@ -142,8 +151,9 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
       const domains=createTursoDomains({...turso,legacyDir,testProviderOrigin});
       const execute=(sql,args)=>client.execute({sql,args});
       const push=createWebPush({execute,domains});
+      const painter=createPainterGame({execute,quotaConfig:{turso,legacyDir}});
       const social=await createSocial({client,domains,publish:originalChat(domains,push)});
-      return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{client.close();}}};
+      return {accounts,domains,push,social,painter,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();await painter.close();}finally{client.close();}}};
     }catch(error){client.close();throw error;}
   }
   if(storage!=='sqlite')throw Error('Unsupported LYCHEE_STORAGE');
@@ -160,12 +170,14 @@ async function openStores({storage,turso,dataDir,legacyDir,testProviderOrigin,st
     return statement.columns().length?{rows:statement.all(...args)}:{rows:[],rowsAffected:statement.run(...args).changes};
   };
   const push=createWebPush({domains,execute});
+  const painter=createPainterGame({execute,quotaConfig:{quotaFile:join(data,'accounts.sqlite')}});
   const social=await createSocial({dataDir:data,domains,publish:originalChat(domains,push)});
-  return {accounts,domains,push,social,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();}finally{db.close();}}};
+  return {accounts,domains,push,social,painter,quiz:gardenQuiz(execute,domains,social),async close(){try{await push.close();await domains.close();await social.close();await painter.close();}finally{db.close();}}};
 }
 
 export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(project,'public'),legacyDir=join(project,'legacy'),legacyWebRoot,origin,testProviderOrigin}){
   const web=await realpath(webRoot);
+  const splitMobile=!!await stat(join(web,'mobile-android-'+androidWebVersion,'index.html')).catch(()=>null);
   const oldWeb=legacyWebRoot?await realpath(legacyWebRoot):null;
   const oldManifest=await readLegacyRelease(oldWeb);
   if(origin&&new URL(origin).origin!==origin)throw Error('LYCHEE_ORIGIN must be an exact origin');
@@ -180,9 +192,14 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
     if(path==='/api/v640/account'||path==='/api/v640/workspace')
       url.pathname=path.replace('/api/v640/','/api/');
     if(url.pathname==='/api/account'||url.pathname==='/api/workspace')return accountRequest(accounts,domains,url,request,ctx);
+    if(path.startsWith('/g/')||business.has(path)||path==='/api/v8/social')await stores.social.ensureRetention();
     if(path==='/api/v8/social'){
       const session=await accounts.resolveSession(request);
       return session?stores.social.handle(request,session):deny(401,'请先登录');
+    }
+    if(path==='/api/v8/painter'){
+      const session=await accounts.resolveSession(request);
+      return session?stores.painter.handle(request,session.accountId,accountToolsGarden(session.accountId)):deny(401,'请先登录');
     }
     if(path==='/api/v7/diet/recognize'||path==='/api/v7/diet/entries'||path==='/api/v7/push'||path==='/api/v7/quiz'){
       const session=await accounts.resolveSession(request);
@@ -220,6 +237,8 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
       const response=await domains.handle(normalized,member);
       if(response.ok&&['profile','avatar','portrait'].includes(note?.type))stores.social.invalidateProfile(member.gardenId);
       if(response.ok&&note?.type==='recall')await stores.social.recall(member,note.id);
+      if(response.ok&&!tools&&canonical.pathname==='/api/camp'&&['note','recall'].includes(note?.type))
+        await stores.social.legacyMessage(member);
       if(response.ok&&request.method==='POST'&&!tools)void stores.push.signal(member.gardenId);
       const safe=new Headers(response.headers);safe.set('cache-control','private, no-store');safe.delete('set-cookie');safe.set('x-content-type-options','nosniff');
       return new Response(response.body,{status:response.status,headers:safe});
@@ -230,8 +249,13 @@ export async function createApp({dataDir,storage='sqlite',turso,webRoot=join(pro
     if(path==='/app-version.json'&&oldManifest)
       return new Response(request.method==='HEAD'?null:oldManifest,{headers:{'content-type':'application/json','cache-control':'no-store'}});
     const fixedOld=['/card','/card/','/app-version.json','/windows.release','/lychee-countdown.exe'];
+    const selected=splitMobile?mobileClientPath(entry,url,request.headers):entry;
     const staticResponse=fixedOld.includes(path)?await staticFile(oldWeb,path.startsWith('/card')?'/index.html':path,request.method):
-      await staticFile(web,entry,request.method)??await staticFile(oldWeb,entry,request.method);
+      await staticFile(web,selected,request.method)??(selected===entry?await staticFile(oldWeb,entry,request.method):null);
+    if(splitMobile&&entry.startsWith('/mobile/')&&staticResponse){
+      staticResponse.headers.set('vary',mobileVary);
+      if(['/mobile/index.html','/mobile/version.txt'].includes(entry))staticResponse.headers.set('cache-control','no-store');
+    }
     return staticResponse??deny(404,'没有找到此页面');
   }
   return {handle,close:stores.close};

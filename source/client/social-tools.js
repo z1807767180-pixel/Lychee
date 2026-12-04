@@ -147,15 +147,24 @@
   function mount(ui,params){
     const {dest}=params,{h,btn,main,api}=ui,me=ui.home.me,history=!!params.history;
     let disposed=false,generation=0,unmount,poll,ticking=false,selected=params.match||'',stage='loading',writing=false;
-    let lastView='',inviteDraft,closePicker;
+    let lastView='',inviteDraft,closePicker,gameObserver;
     const panel=(text,cls='s8-panel')=>h('p',text,cls);
     const section=()=>h('section',null,'s8-panel s8-play-panel');
     const button=(label,fn,primary=false)=>btn(label,fn,primary?'s8-primary':'s8-quiet');
     const alive=token=>!disposed&&token===generation;
-    function clear(){
+    function clear(resetGame=true){
       generation++;clearTimeout(poll);poll=null;if(closePicker){closePicker();closePicker=null;}
+      gameObserver?.disconnect();gameObserver=null;
+      if(resetGame)ui.gameActive(false);
       if(unmount){unmount();unmount=null;}
       main.replaceChildren();lastView='';
+    }
+    function observePlay(node,playing,options){
+      gameObserver?.disconnect();
+      const update=()=>{if(!disposed&&node.isConnected)ui.gameActive(playing());};
+      gameObserver=new MutationObserver(update);
+      gameObserver.observe(node,options);
+      update();
     }
     function fail(error,retry){
       if(disposed)return;
@@ -227,6 +236,10 @@
         }
         if(!alive(token))return;
         unmount=runtime(ctx);
+        if(dest==='quiz')observePlay(box,()=>!!box.querySelector('.qz-question:not([data-ready])'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-ready']});
+        if(dest==='gomoku'&&match)observePlay(box,()=>!!box.querySelector('.gomoku-board'),{childList:true,subtree:true});
+        if(dest==='soup')observePlay(box,()=>!!box.querySelector('.case-workspace,.case-sheet + .soup-controls'),{childList:true,subtree:true});
+        if(dest==='riddles')observePlay(box,()=>!!box.querySelector('.slip-paper form,.riddle-card textarea:not([readonly]),.riddle-form'),{childList:true,subtree:true,attributes:true,attributeFilter:['readonly']});
         if(match&&dest!=='quiz'){
           const footer=h('div',null,'s8-play-footer');
           footer.append(button('回到游戏大厅',()=>lobby()),button('结束这场对局',()=>{if(confirm('结束双方的这场对局？'))respond('leave');}));
@@ -238,11 +251,15 @@
       clear();
       const frame=h('iframe',null,'s8-runner-frame');
       frame.title=titles.runner;
+      frame.onload=()=>{
+        const overlay=frame.contentDocument?.getElementById('overlay');
+        if(overlay)observePlay(overlay,()=>['starting','departing','running','paused','impact'].includes(overlay.dataset.phase),{attributes:true,attributeFilter:['data-phase']});
+      };
       frame.src='/mobile/lychee-run/';
       frame.allowFullscreen=true;
       main.classList.add('s8-runner-stage');
       main.append(frame);
-      unmount=()=>{frame.remove();main.classList.remove('s8-runner-stage');};
+      unmount=()=>{frame.onload=null;frame.remove();main.classList.remove('s8-runner-stage');};
     }
     async function openGomoku(){
       clear();stage='component';const token=generation,box=h('section',null,'s8-local-game');
@@ -252,6 +269,7 @@
         if(!alive(token))return;
         box.replaceChildren();
         unmount=window.LycheeGomokuBot.mount({node:box,accountId:me.id,back:ui.back});
+        observePlay(box,()=>!!box.querySelector('.bot-game[data-playing=true]'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-playing']});
       }catch(error){if(alive(token))fail(error,openGomoku);}
     }
     function monitorRoom(id,token){
@@ -385,7 +403,11 @@
         box.append(h('h2',row.side?other+' 邀请你一起玩':'已邀请 '+other),panel(row.side?'接受后开始本局。':'等待好友接受邀请。','s8-muted'));
         if(row.side)box.append(button('接受邀请',()=>respond('accept'),true));
         box.append(button(row.side?'拒绝邀请':'取消邀请',()=>respond(row.side?'decline':'cancel')));
-      }else{if(unmount){unmount();unmount=null;}clearTimeout(poll);box.append(h('h2',row.status==='done'?'对局已结束':'邀请已结束'));}
+      }else{
+        if(unmount){unmount();unmount=null;}
+        gameObserver?.disconnect();gameObserver=null;ui.gameActive(false);
+        clearTimeout(poll);box.append(h('h2',row.status==='done'?'对局已结束':'邀请已结束'));
+      }
       box.append(button('返回游戏大厅',()=>lobby()));main.replaceChildren(hero(),box);
     }
     async function sync(mode,token){
@@ -421,7 +443,7 @@
     else if(!history&&params.practice&&Object.hasOwn(previews,dest))direct(null,true,params.deck);
     else if(!history&&Object.hasOwn(art,dest)){if(selected)enter(selected);else lobby();}
     else direct();
-    return ()=>{disposed=true;clear();};
+    return ()=>{disposed=true;clear(false);};
   }
   window.LycheeSocialTools={mount,invitation,drawingInvitation,gameCard,inviteButton,friendPicker,loadRuntime,scopedWindow,title:dest=>titles[dest]};
 })();

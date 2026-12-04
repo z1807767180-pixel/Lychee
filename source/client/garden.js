@@ -14,12 +14,14 @@
   const idOf = v => v == null ? '' : String(v);
   const routeId = () => new URL(location.href).searchParams.get('garden');
   const member = id => state?.gardens.find(g => idOf(g.id) === idOf(id));
-  const unread = () => state.notices.filter(n => !n.read);
+  const audience = () => bundle==='/windows/phone.js'?'windows-':'mobile-web-';
+  const currentNotice = () => audience()+document.body.dataset.clientBuild;
+  const unread = () => state.notices.filter(n => !n.read && n.id===currentNotice());
   const owner = g => g.role === 'owner';
 
   async function request(path, payload) {
     if (bundle==='/windows/phone.js' && path.endsWith('/workspace')) {
-      path+='?client=windows-'+encodeURIComponent(document.body.dataset.clientBuild);
+      path+='?client=windows-'+encodeURIComponent(document.body.dataset.clientBuild)+'&history=1';
     }
     const opts = {credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}};
     if (payload) Object.assign(opts, {method:'POST',headers:{...opts.headers,'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -212,6 +214,22 @@
   }
   function notices(required) {
     const box=frame('账号公告',!required&&started),items=required?unread():state.notices;
+    if(required&&items.length){
+      const recent=state.notices.filter(n=>n.id.startsWith(audience())).slice(0,4);
+      box.append(el('h2','最近更新'));
+      for(const n of recent){
+        const line=el('p',null,'ga-release-line');
+        line.append(el('strong',n.title.replace(/^荔枝\s*/,'')));
+        const detail=n.body.split(/[。；\n]/)[0];
+        line.append(el('br'),el('small',detail.length>38?detail.slice(0,37)+'…':detail));
+        box.append(line);
+      }
+      actions(box,button('已读，进入荔枝',async()=>{
+        await change('read',{noticeId:items[0].id});
+        await enter();
+      },true));
+      return;
+    }
     if(!items.length)box.append(el('p','暂无公告。'));
     for(const n of items){
       const row=el('article',null,'ga-notice');row.append(el('h2',n.title),el('p',n.body));

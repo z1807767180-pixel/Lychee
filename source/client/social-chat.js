@@ -9,7 +9,7 @@
   function icon(name){
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
     svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width',name==='dots'?'3.5':'1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-    path.setAttribute('d',lines[name]);svg.appendChild(path);return svg;
+    path.setAttribute('d',name==='message'?'M4 4h16v12h-9l-5 4v-4H4zM8 9h8M8 12h5':lines[name]);svg.appendChild(path);return svg;
   }
   function fitKeyboard(){
     const shell=document.querySelector('.s8[data-chat=true]'),vp=window.visualViewport;
@@ -120,6 +120,18 @@
     picture.onerror=()=>{status.textContent='图片暂时无法打开';};
     picture.src=src;paint();close.focus({preventScroll:true});
   }
+  function photoButton(ui,view,id,msg){
+    if(!msg.imageUrl)return null;
+    const {h,btn}=ui,me=ui.home.me.id,group=view==='group';
+    const legacy=group&&msg.imageUrl.startsWith(window.LycheeSocialAppearance.endpoint(me,id,'camp')+'?image=');
+    const url=new URL(msg.imageUrl,location.origin),query=url.searchParams;
+    const scoped=url.origin===location.origin&&url.pathname==='/api/v8/social'&&query.get('view')===(group?'groupPhoto':'dmPhoto')&&
+      query.get('accountId')===me&&query.get('id')===id&&query.get('messageId')===msg.id;
+    if(!legacy&&!scoped)return null;
+    const button=btn('',e=>openChatPhoto(ui,msg.imageUrl,e.currentTarget),'s8-photo-button');
+    const image=h('img');image.src=msg.imageUrl;image.alt='聊天图片';image.loading='lazy';button.append(image);
+    return button;
+  }
   function display(ui,view,id,data,drafts,keepComposer){
     const {h,btn,home,main,header,avatar,notice}=ui,group=view==='group',me=home.me.id;
     const meInGroup=group&&data.members.find(m=>m.id===me),key=view+':'+id;
@@ -137,6 +149,11 @@
     titleNode.replaceChildren(titleButton,h('small',group?'群聊':'私聊','s8-room-meta'));
     const log=h('section',null,'s8-log');log.setAttribute('aria-label','聊天记录');
     const draft=drafts.get(key)||{text:'',picture:'',quote:null,mentions:[],outbox:[],sending:false};
+    if(draft.cycle!==data.cycle){
+      draft.recalledText?.clear();draft.quote=null;
+      for(const item of draft.outbox){item.quoteLabel='';item.replyTo=null;}
+      draft.cycle=data.cycle;
+    }
     drafts.set(key,draft);
     async function scoped(body){const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!response.ok){const result=await response.json().catch(()=>({}));throw Error(result.error||'操作失败，请重试');}}
     function redrawDraft(){
@@ -147,12 +164,6 @@
     }
     let menu;
     function closeMenu(){if(menu)menu.remove();menu=null;}
-    function safePhoto(msg){
-      if(!msg.imageUrl)return false;
-      if(group&&msg.imageUrl.startsWith(endpoint+'?image='))return true;
-      const url=new URL(msg.imageUrl,location.origin),query=url.searchParams;
-      return url.origin===location.origin && url.pathname==='/api/v8/social' && query.get('view')===(group?'groupPhoto':'dmPhoto') && query.get('accountId')===me && query.get('id')===id && query.get('messageId')===msg.id;
-    }
     let previous;const messages=new Map();
     const items=data.messages.slice();
     const outside=group&&data.pin&&!items.some(m=>m.id===data.pin.id);
@@ -203,9 +214,8 @@
         const target=messages.get(msg.replyTo);
         row.append(h('blockquote',target?(target.name+'：'+(target.body||'[图片]')):'引用的较早消息','s8-quote'));
       }
-      if(safePhoto(msg)){
-        const button=btn('',e=>openChatPhoto(ui,msg.imageUrl,e.currentTarget),'s8-photo-button');const im=h('img');im.src=msg.imageUrl;im.alt='聊天图片';im.loading='lazy';button.append(im);row.append(button);
-      }
+      const picture=photoButton(ui,view,id,msg);
+      if(picture)row.append(picture);
       const invitation=!group&&window.LycheeSocialTools?.gameCard(msg.body);
       if(invitation){
         const card=h('div',null,'pg-chat-invitation');
@@ -440,5 +450,5 @@
     }
     bar.append(area,palette,plus,send);composer.append(context,attachment,picker,bar,tray,file);shell.insertBefore(composer,shell.querySelector('.s8-nav'));resize();update();showState();
   }
-  window.LycheeSocialChat={display,compress:jpeg,closePhoto:()=>activePhoto?.()||false};
+  window.LycheeSocialChat={display,icon,photoButton,compress:jpeg,closePhoto:()=>activePhoto?.()||false};
 })();

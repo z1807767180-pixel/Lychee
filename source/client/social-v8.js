@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const tabs=[['home','荔圈','chat'],['garden','荔枝园','garden'],['tools','工具箱','tools'],['me','我','me']];
-  const preserveOnRefresh=new Set(['drawModes','drawFeed','drawCompose','drawLobby','drawRoom','tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
+  const preserveOnRefresh=new Set(['drawModes','drawFeed','drawPost','drawCompose','drawLobby','drawRoom','tool','style','profile','funStatus','friendAdd','feedCompose','wallRestore','notifications','notices','goalEdit','groupEdit','groupArt','joinGroup','createGroup']);
   const toolLinks=[['drawing','你画我猜','/client/draw-icon.webp'],['wheel','交给命运','/client/wheel-card-v7.webp'],['diet','照记饮食','/client/diet-card-v7.webp'],['goal','约定倒计时','/mobile/tile-goal.webp'],['question','问一问','/mobile/garden-question.webp'],['tasks','提醒事项','/mobile/ai-icon-write.webp'],['focus','番茄钟','/mobile/ledger-clock.webp'],['ledger','记账本','/mobile/ledger-stall.webp'],['tree','荔枝树','/mobile/tile-tree.webp'],['quiz','头脑王者','/client/quiz-card-v7.webp'],['gomoku','五子棋','/mobile/tile-gomoku.webp'],['soup','海龟汤','/mobile/tile-soup.webp'],['riddles','脑筋急转弯','/mobile/tile-riddles.webp'],['runner','荔枝酷跑 · Demo 版','/mobile/lychee-run/icon.webp'],['ai-chat','AI 助手','/mobile/ai-chat-hero.webp'],['ai-image','AI 生图','/mobile/ai-image-hero.webp']];
   function h(tag,text,className){
     const node=document.createElement(tag);if(text!=null)node.textContent=text;
@@ -66,86 +66,156 @@
     let home=null,route={view:'home',params:{}},sequence=0,timer,snapshot='',busy=false,activeData;
     const stack=[],drafts=new Map(),unreadPositions=new Map();let navState='';
     const bridge=document.body.dataset.app==='/windows/phone.js'?window.chrome?.webview:null;
-    let nativeActive=false,refreshing=false,disposeTool=null;
+    let nativeActive=false,refreshing=false,disposeTool=null,homeRead=0,homeApplied=0,unannounced=null;
     const foreground=()=>!document.hidden&&(!bridge||nativeActive);
     const calling=fn=>async(...args)=>{try{return await fn(...args);}catch(error){if(error.status===401){location.reload();return;}notice(error.message||'暂时无法连接，请重试。');}};
-    function notice(msg){alert.textContent=msg||'';}
+    function notice(msg){alert.textContent=msg||'';delete alert.dataset.quickRoom;}
     async function mutate(action,fields){return api.write(action,fields);}
     let chatWatch=null;
     function stopChatWatch(){
       if(chatWatch)chatWatch.controller.abort();
       chatWatch=null;
     }
+    function olderChat(data,watch){
+      if((data.cycle||0)!==(watch.cycle||0))return (data.cycle||0)<(watch.cycle||0);
+      return data.through<watch.through||(data.revision||0)<watch.revision;
+    }
+    function chatPosition(details){
+      return {cycle:details.cycle||0,through:details.through||0,revision:details.revision||0,legacyThrough:details.legacyThrough};
+    }
     function watchChat(view,params,details){
-      if(document.hidden||!window.AbortController)return;
-      if(chatWatch){chatWatch.through=Math.max(chatWatch.through,details.through||0);chatWatch.revision=Math.max(chatWatch.revision,details.revision||0);return;}
-      const watch={through:details.through||0,revision:details.revision||0,controller:new AbortController()};
+      if(document.hidden||!window.AbortController||quick.active(view,params.id))return;
+      if(chatWatch){if(!olderChat(details,chatWatch))Object.assign(chatWatch,chatPosition(details));return;}
+      const watch={...chatPosition(details),controller:new AbortController()};
       chatWatch=watch;
       const current=()=>chatWatch===watch&&shell.isConnected&&!document.hidden&&route.view===view&&route.params.id===params.id;
       (async()=>{
         while(current()){
           const cursor=watch.through;
           try{
-            const next=await api.read('chatChanges',{kind:view,id:params.id,through:cursor,revision:watch.revision},watch.controller.signal);
+            const query={kind:view,id:params.id,through:cursor,revision:watch.revision,cycle:watch.cycle};
+            if(watch.legacyThrough)query.legacyThrough=watch.legacyThrough;
+            const next=await api.read('chatChanges',query,watch.controller.signal);
             if(!current())break;
-            if(next.unchanged||next.through<watch.through||next.through===watch.through&&(next.revision||0)<=watch.revision)continue;
-            watch.through=next.through;watch.revision=next.revision||0;activeData=next;
+            if(next.unchanged||olderChat(next,watch)||next.cycle===watch.cycle&&next.through===watch.through&&next.revision===watch.revision&&next.legacyThrough===watch.legacyThrough)continue;
+            Object.assign(watch,chatPosition(next));activeData=next;
             appearance.apply(home,view==='group'?next:null,true);
             drawScreen(view,params,next,true,false);
+            if(!quick.isOpen()&&await mark(view,params,next)&&current())await syncHome(watch.controller.signal);
           }catch(error){
             // A previous server or a dropped connection still has the regular refresh.
             if(!current()||[400,401,403,404].includes(error.status))break;
             await new Promise(resolve=>setTimeout(resolve,1200));
           }
         }
-      })();
+      })().finally(()=>{if(chatWatch===watch)chatWatch=null;});
     }
-    let inviteWatch=null,inviteUnavailable=false,lastNotifiedInvite=-1;
-    function showIncoming(latest){
-      if(!foreground()||!window.LycheeSocialPersonal.enabled(account.id))return;
-      const revision=latest.inviteRevision??0;
-      if(revision!==home.inviteRevision){
-        if(revision===lastNotifiedInvite)return;
-        lastNotifiedInvite=revision;
+    let messageWatch=null;
+    function showIncoming(latest,previous=home){
+      if(!previous||!window.LycheeSocialPersonal.enabled(account.id))return;
+      if(!foreground()||quick.playing()){
+        unannounced ||= previous;
+        return;
       }
-      incoming(latest);
+      incoming(latest,unannounced||previous);
+      unannounced=null;
     }
-    function watchInvitations(){
-      if(inviteWatch||inviteUnavailable||!home||document.hidden||!window.AbortController)return;
-      const controller=new AbortController();inviteWatch=controller;
+    async function syncHome(signal){
+      const request=++homeRead,latest=await api.read('home',{},signal);
+      if(!shell.isConnected||signal?.aborted||request<homeApplied)return home;
+      homeApplied=request;
+      if(bridge&&home&&!foreground()){
+        const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
+        if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0))||
+          latest.unread.drawing>(home.unread.drawing||0))bridge.postMessage('notify:attention');
+      }
+      if(home&&latest.chatCycle>home.chatCycle){
+        for(const draft of drafts.values()){
+          draft.recalledText?.clear();draft.quote=null;
+          for(const item of draft.outbox||[]){item.quoteLabel='';item.replyTo=null;}
+        }
+        window.LycheeSocialChat.closePhoto();
+        notice('');
+      }
+      showIncoming(latest);
+      const drawingsChanged=home?.drawingRevision!==latest.drawingRevision;
+      home=latest;drawNav();
+      if(drawingsChanged)drawingUpdates.dispatchEvent(new Event('change'));
+      return latest;
+    }
+    function watchMessages(){
+      if(messageWatch||!Number.isSafeInteger(home?.messageRevision)||document.hidden||!window.AbortController)return;
+      const controller=new AbortController();messageWatch=controller;
       const watching=()=>shell.isConnected&&!controller.signal.aborted&&!document.hidden;
       (async()=>{
-        let after=home.inviteRevision||0;
         while(watching()){
           try{
-            const next=await api.read('inviteChanges',{after},controller.signal);
+            const after=home.messageRevision;
+            const next=await api.read('messageChanges',{after},controller.signal);
             if(!watching())break;
-            if(!Number.isSafeInteger(next.revision)){inviteUnavailable=true;break;}
+            if(!Number.isSafeInteger(next.revision))break;
             if(next.revision!==after){
-              // Don't rebuild the open game or its canvas just to show a new invitation.
-              const latest=await api.read('home',{},controller.signal);
-              if(!watching())break;
-              after=latest.inviteRevision??next.revision;
-              showIncoming(latest);
-              if(route.view==='home')void refresh(false);
+              await syncHome(controller.signal);
+              if(watching()&&route.view==='home'&&!refreshing&&!quick.isOpen()){
+                appearance.apply(home,null,false);drawScreen('home',route.params,null,false,false);
+              }
             }
           }catch(error){
             if(!watching())break;
-            if([400,401,403,404].includes(error.status)){inviteUnavailable=true;break;}
+            if(error.status===401){location.reload();break;}
+            if([400,403,404].includes(error.status))break;
             await new Promise(ok=>setTimeout(ok,1400));
           }
         }
-      })().finally(()=>{if(inviteWatch===controller)inviteWatch=null;});
+      })().finally(()=>{if(messageWatch===controller)messageWatch=null;});
     }
-    document.addEventListener('visibilitychange',function onVisibility(){
-      if(!shell.isConnected){stopChatWatch();inviteWatch?.abort();document.removeEventListener('visibilitychange',onVisibility);return;}
-      if(document.hidden){stopChatWatch();inviteWatch?.abort();inviteWatch=null;return;}
-      watchInvitations();
-      if(['dm','group'].includes(route.view))void refresh(false);
+    function reconnect(){
+      if(shell.isConnected&&!document.hidden){
+        watchMessages();
+        if(!refreshing&&home)void refresh(false);
+      }
+    }
+    const drawingUpdates=new EventTarget();
+    let drawingWatch,drawingSyncPending=false;
+    function syncDrawingHome(){
+      if(!shell.isConnected)return;
+      if(refreshing){drawingSyncPending=true;return;}
+      drawingSyncPending=false;void refresh(false);
+    }
+    function watchDrawings(){
+      if(drawingWatch||!Number.isSafeInteger(home?.drawingRevision)||document.hidden||!drawingEnabled())return;
+      const controller=new AbortController();drawingWatch=controller;
+      const watching=()=>shell.isConnected&&!controller.signal.aborted&&!document.hidden;
+      (async()=>{
+        let after=home.drawingRevision;
+        while(watching()){
+          try{
+            const next=await api.read('drawChanges',{after},controller.signal);
+            if(!watching()||!Number.isSafeInteger(next.revision))break;
+            if(next.revision!==after){after=next.revision;syncDrawingHome();}
+          }catch(error){
+            if(!watching()||[400,401,403,404].includes(error.status))break;
+            await new Promise(ok=>setTimeout(ok,1400));
+          }
+        }
+      })().finally(()=>{if(drawingWatch===controller)drawingWatch=null;});
+    }
+    document.addEventListener('visibilitychange',function onDrawingVisibility(){
+      if(document.hidden||!shell.isConnected){drawingWatch?.abort();drawingWatch=null;}
+      if(!shell.isConnected){document.removeEventListener('visibilitychange',onDrawingVisibility);return;}
+      if(!document.hidden&&Number.isSafeInteger(home?.drawingRevision))syncDrawingHome();
     });
+    document.addEventListener('visibilitychange',function onVisibility(){
+      if(!shell.isConnected){stopChatWatch();messageWatch?.abort();document.removeEventListener('visibilitychange',onVisibility);window.removeEventListener('online',reconnect);return;}
+      quick.foregroundChanged();
+      if(document.hidden){stopChatWatch();messageWatch?.abort();messageWatch=null;return;}
+      if(home&&unannounced)showIncoming(home);
+      reconnect();
+    });
+    window.addEventListener('online',reconnect);
     function go(view,params={},replace=false){
       if(!drawingEnabled()&&view.startsWith('draw'))return;
-      stopChatWatch();markAndroid();
+      quick.close(false);stopChatWatch();markAndroid();
       clock.stop();
       if(disposeTool){disposeTool();disposeTool=null;}
       shell.querySelector('.s8-menu-scrim')?.remove();
@@ -157,6 +227,7 @@
         if(stack.at(-1)?.view==='drawLobby'&&stack.at(-1).params.mode===params.mode)stack.pop();
       }
       if(!replace)stack.push(route);route={view,params};sequence++;snapshot='';scroll.scrollTop=0;notice('');
+      quick.setPlaying(false);
       return refresh(true,true);
     }
     function back(){const prev=stack.pop()||{view:'home',params:{}};return go(prev.view,prev.params,true);}
@@ -164,12 +235,13 @@
     function openPerson(id,groupId){if(id)go('friendProfile',{id,groupId,tab:section()});}
     function section(){
       if(route.params.tab&&['friendProfile','feed','post'].includes(route.view))return route.params.tab;
-      if(['drawFeed','drawCompose','garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
+      if(['drawFeed','drawPost','drawCompose','garden','post','feed','feedCompose','tree','goals','goalDetail','goalEdit'].includes(route.view))return 'garden';
       if(['drawModes','drawLobby','drawRoom','tools','tool','history'].includes(route.view))return route.params.tab||'tools';
       if(['me','settings','friends','friendAdd','friendRequests','friendProfile','profile','funStatus','style','wallRestore','notifications','notices'].includes(route.view))return 'me';
       return 'home';
     }
     function drawNav(){
+      quick.update(home);
       const u=home?.unread||{};
       const state=[section(),u.garden,u.groups,u.private].join('/');if(state===navState)return;navState=state;
       nav.replaceChildren(...tabs.map(([view,name,icon])=>{
@@ -183,7 +255,7 @@
     function header(title,action){
       bar.replaceChildren();
       if(!tabs.some(t=>t[0]===route.view))bar.append(btn('‹ 返回',back,'s8-back'));
-      bar.append(h('h1',title));if(action)bar.append(action);
+      bar.append(h('h1',title),quick.trigger);if(action)bar.append(action);
     }
     async function loadData(view,params){
       if(['group','members','groupEdit','groupArt','groupMembers','inviteGroup','groupPhotos'].includes(view))return api.read('group',{id:params.id});
@@ -201,15 +273,30 @@
       const scope=view==='group'?{groupId:params.id}:view==='dm'?{friendId:params.id}:{kind:params.kind};
       await api.write('read',{...scope,through:data.through||0,legacyThrough:data.legacyThrough||0});
       unreadPositions.set(key,marker);
+      return true;
     }
     const ui={get drawingEnabled(){return drawingEnabled();},h,btn,go,back,api,main,clock,accountName:account.username,mutate,openPerson,formField,notice,header,prefs:appearance,avatar:appearance.avatar,legacy:(gardenId,detail)=>legacy(gardenId,detail,true),legacyGame:(id,match)=>match?legacy(id,'quiz',true,match):go('tool',{dest:'quiz'}),refreshChat:(view,id)=>route.view===view&&route.params.id===id?refresh(false):Promise.resolve(),repaint:()=>refresh(true)};
+    Object.assign(ui,{drawingUpdates,foreground,syncDrawingHome,
+      gameActive:active=>quick.setPlaying(active),attachInbox:target=>target.append(quick.trigger)});
     Object.defineProperties(ui,{home:{get:()=>home},route:{get:()=>route}});
+    const quick=window.LycheeQuickInbox(ui,shell,mark,foreground,{
+      opened(kind,id){
+        if(route.view===kind&&route.params.id===id)stopChatWatch();
+        if(alert.dataset.quickRoom===kind+':'+id)notice('');
+      },
+      left(kind,id){
+        if(route.view===kind&&route.params.id===id&&activeData)watchChat(kind,route.params,activeData);
+      },
+      closed(){if(['garden','group','dm'].includes(route.view))void refresh(false);},
+      read:signal=>syncHome(signal),
+      resumed(){if(home&&unannounced)showIncoming(home);}
+    });
     function screenSignature(view,params,details,chat){
       if(view.startsWith('draw')||view==='tools'||view==='chatGames')return view;
       if(!chat)return JSON.stringify([view,params,home,details]);
       const {group,members,friend,pin,messages}=details;
       const friends=group?home.friends.map(({id,name,avatarUrl})=>[id,name,avatarUrl]):null;
-      return JSON.stringify([view,params.id,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
+      return JSON.stringify([view,params.id,details.cycle,home.me,group?.name,group?.role,members,friend,pin,messages,friends]);
     }
     function drawScreen(view,params,details,chat,force){
       const signature=screenSignature(view,params,details,chat);
@@ -239,25 +326,20 @@
         const details=!force&&['notices','groupEdit','groupArt'].includes(view)?activeData:await loadData(view,params);
         if(!current())return;
         // Chat details have already passed the server's membership check. Let people read or type while the unread counters catch up.
-        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
+        if(chat&&chatWatch&&olderChat(details,chatWatch))return;
         if(home&&(navigation||chat)){
           appearance.apply(home,details?.group?details:null,chat);drawNav();
           drawScreen(view,params,details,chat,navigation);painted=true;
           if(chat)watchChat(view,params,details);
         }
         const editing=!force&&shell.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select');
-        if(!editing||chat)await mark(view,params,details);
+        if(chat?!quick.isOpen():!editing)await mark(view,params,details);
         if(!current())return;
-        const latest=await api.read('home');
+        const latest=await syncHome();
         if(!current())return;
-        if(bridge&&home&&!foreground()){
-          const previous=new Map([...home.groups,...home.friends].map(c=>[c.id,c.unread]));
-          if([...latest.groups,...latest.friends].some(c=>c.unread>(previous.get(c.id)||0)))bridge.postMessage('notify:attention');
-        }
-        if(home&&!force)showIncoming(latest);
-        if(chat&&chatWatch&&(details.through<chatWatch.through||(details.revision||0)<chatWatch.revision))return;
-        home=latest;watchInvitations();activeData=details;appearance.apply(latest,details?.group?details:null,chat);drawNav();
-        if(!force&&(editing&&!chat||preserveOnRefresh.has(view)))return;
+        if(chat&&chatWatch&&olderChat(details,chatWatch))return;
+        watchMessages();watchDrawings();activeData=details;appearance.apply(latest,details?.group?details:null,chat);
+        if(!force&&(quick.isOpen()||editing&&!chat||preserveOnRefresh.has(view)))return;
         drawScreen(view,params,details,chat,force&&!painted);
       }catch(error){
         if(!current())return;
@@ -274,7 +356,7 @@
           const a=h('a','检查安卓更新','s8-upgrade');a.href='lychee-android://settings/update';main.append(h('p','此安卓版本需要升级才能打开新版荔圈。'),a);
         }
       }finally{
-        if(token===sequence){refreshing=false;clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),['group','dm'].includes(view)?4000:12000);}
+        if(token===sequence){refreshing=false;clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),['group','dm'].includes(view)?4000:12000);if(drawingSyncPending)queueMicrotask(syncDrawingHome);}
       }
     }
     function refreshDeferred(){clearTimeout(timer);if(shell.isConnected)timer=setTimeout(()=>document.hidden||busy?refreshDeferred():refresh(false),4000);}
@@ -284,25 +366,31 @@
     }
     function input(type,limit,value=''){const i=h('input');i.type=type;i.value=value;if(limit)i.maxLength=limit;return i;}
     function circleQuizCard(invite){return {kind:'circleQuiz',title:'圈内头脑王者',params:{gardenId:invite.gardenId,match:invite.id}};}
-    function incoming(latest){
-      const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==home.groups.find(old=>old.id===g.id)?.quizInvite?.id);
+    function incoming(latest,previous){
+      let quickRoom;
+      const circle=latest.groups.find(g=>g.quizInvite&&g.quizInvite.id!==previous.groups.find(old=>old.id===g.id)?.quizInvite?.id);
       if(circle){
+        delete alert.dataset.quickRoom;
         alert.replaceChildren(h('span',circle.quizInvite.hostName+' 在'+circle.name+'邀你答五题'),window.LycheeSocialTools.inviteButton(ui,circleQuizCard(circle.quizInvite),true,'进入圈内对局'),btn('关闭',()=>notice('')));
         return;
       }
-      const changed=(collection,old)=>collection.find(c=>c.unread>(old.find(p=>p.id===c.id)?.unread||0));
-      const group=changed(latest.groups,home.groups),friend=changed(latest.friends,home.friends);
-      const invited=latest.friends.find(f=>f.unreadInvite && f.unreadInvite.id!==home.friends.find(old=>old.id===f.id)?.unreadInvite?.id);
+      const reading=(kind,id)=>quick.active(kind,id)||!quick.isOpen()&&route.view===kind&&route.params.id===id;
+      const changed=(kind,collection,old)=>collection.find(c=>!reading(kind,c.id)&&c.unread>(old.find(p=>p.id===c.id)?.unread||0));
+      const group=changed('group',latest.groups,previous.groups),friend=changed('dm',latest.friends,previous.friends);
+      const invited=latest.friends.find(f=>f.unreadInvite && f.unreadInvite.id!==previous.friends.find(old=>old.id===f.id)?.unreadInvite?.id);
       const game=invited&&window.LycheeSocialTools.gameCard(invited.unreadInvite.body);
-      if(game&&!(route.view==='dm'&&route.params.id===invited.id)){
+      if(game&&!reading('dm',invited.id)){
+        delete alert.dataset.quickRoom;
         alert.replaceChildren(h('span',invited.name+' 邀你玩'+game.title),window.LycheeSocialTools.inviteButton(ui,game,true,'进入房间'),btn('关闭',()=>notice('')));
         return;
       }
       let title,open;
-      if(group&&!(route.view==='group'&&route.params.id===group.id)){title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>go('group',{id:group.id});}
-      else if(friend&&!(route.view==='dm'&&route.params.id===friend.id)){title=friend.name+' 发来新消息';open=()=>go('dm',{id:friend.id});}
-      else if(latest.unread.garden>home.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
+      if(group){quickRoom='group:'+group.id;title=group.name+(group.mentioned?' 有人 @ 你':' 有新群消息');open=()=>quick.open('group',group.id);}
+      else if(friend){quickRoom='dm:'+friend.id;title=friend.name+' 发来新消息';open=()=>quick.open('dm',friend.id);}
+      else if(latest.unread.drawing>(previous.unread.drawing||0)){title='荔枝园有新留画';open=()=>tab('garden');}
+      else if(latest.unread.garden>previous.unread.garden){title='荔枝园有新消息';open=()=>tab('garden');}
       if(!open)return;
+      alert.dataset.quickRoom=quickRoom||'';
       alert.replaceChildren(btn(title+'　查看',open),btn('关闭',()=>notice('')));
     }
     function homeView(){
@@ -579,9 +667,11 @@
     if(bridge){
       bridge.addEventListener('message',event=>{
         if(!shell.isConnected)return;
-        if(event.data==='notify:active')nativeActive=true;
+        if(event.data==='notify:active'){nativeActive=true;drawingUpdates.dispatchEvent(new Event('change'));}
         else if(event.data==='notify:inactive')nativeActive=false;
         else if(event.data!=='notify:poll')return;
+        if(foreground()&&home&&unannounced)showIncoming(home);
+        if(foreground())quick.foregroundChanged();
         if(!busy&&!refreshing&&home)void refresh();
       });
       bridge.postMessage('notify:state');
@@ -605,6 +695,7 @@
         if(performance.now()-lastEdgeBack<250){lastEdgeBack=-Infinity;return true;}
       }
       if(!androidShell()||!shell.isConnected)return false;
+      if(quick.close())return true;
       const picker=shell.querySelector('dialog.pg-invite-picker[open]');if(picker){picker.close();return true;}
       if(window.LycheeSocialChat.closePhoto())return true;
       const menu=shell.querySelector('.s8-menu-scrim');

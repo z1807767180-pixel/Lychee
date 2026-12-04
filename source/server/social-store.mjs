@@ -5,6 +5,7 @@ import {playSchema} from './social-play.mjs';
 
 const schema=[
   "CREATE TABLE IF NOT EXISTS mc_invite_revision(account TEXT PRIMARY KEY,revision INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS mc_message_revision(account TEXT PRIMARY KEY,revision INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS mc_chat_recall_revision(topic TEXT PRIMARY KEY,revision INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS mc_chat_recall_state(entry TEXT PRIMARY KEY,recalled INTEGER NOT NULL)",
   'CREATE TABLE IF NOT EXISTS mc_v815_group_media(garden TEXT NOT NULL,kind TEXT NOT NULL,revision TEXT NOT NULL,jpeg TEXT NOT NULL,PRIMARY KEY(garden,kind))',
@@ -62,7 +63,9 @@ export async function socialStore({client,dataDir}){
     return {async transaction(write,work){
       const tx=await client.transaction(write?'write':'read');
       try{
-        const result=await work(write?queries((sql,args)=>tx.execute({sql,args})):readQueries(tx));
+        const q=write?queries((sql,args)=>tx.execute({sql,args})):readQueries(tx);
+        if(write)q.batch=statements=>tx.batch(statements);
+        const result=await work(q);
         await tx.commit();
         return result;
       }catch(error){try{await tx.rollback();}catch{}throw error;}finally{tx.close();}

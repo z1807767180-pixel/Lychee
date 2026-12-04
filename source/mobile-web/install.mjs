@@ -15,7 +15,8 @@ const previous = {
 const digest = data => createHash('sha256').update(data.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
 const oldRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/g/')";
 const v7Routes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname.startsWith('/g/')";
-const newRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname==='/api/v8/social'||url.pathname.startsWith('/g/')";
+const socialRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname==='/api/v8/social'||url.pathname.startsWith('/g/')";
+const newRoutes = "url.pathname.startsWith('/api/v640/')||url.pathname.startsWith('/api/v7/')||url.pathname==='/api/v8/social'||url.pathname==='/api/v8/painter'||url.pathname.startsWith('/g/')";
 
 // Static mobile files are streamed by the original outer server, ahead of the scoped API.
 export function installGameContentTypes(entry) {
@@ -23,9 +24,10 @@ export function installGameContentTypes(entry) {
   const gameTypes = "{'.wasm':'application/wasm','.zip':'application/zip','.md':'text/plain; charset=utf-8','.py':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8'}";
   const typed = "((url.pathname.includes('/client/gomoku-bot/') && " + gameTypes + "[extname(file)]) || " + fallback + ")";
   const runnerTypes = "{'.glb':'model/gltf-binary','.mp3':'audio/mpeg'}";
-  const allTypes = "((url.pathname.startsWith('/mobile/lychee-run/') && " + runnerTypes + "[extname(file)]) || " + typed + ")";
+  const runnerContent = "((url.pathname.startsWith('/mobile/lychee-run/') && " + runnerTypes + "[extname(file)]) || " + typed + ")";
+  const allTypes = "((url.pathname.includes('/client/painter-assets/') && ({'.wav':'audio/wav','.txt':'text/plain; charset=utf-8'})[extname(file)]) || " + runnerContent + ")";
   if (!entry.includes(allTypes)) {
-    const original = entry.includes(typed) ? typed : fallback;
+    const original = entry.includes(runnerContent) ? runnerContent : entry.includes(typed) ? typed : fallback;
     if (entry.split(original).length !== 2) throw Error('Unrecognized outer static file handler.');
     entry = entry.replace(original, allTypes);
   }
@@ -39,15 +41,22 @@ export function installGameContentTypes(entry) {
 export async function installService(folder) {
   const server = join(folder,'server.mjs');
   const entry = await readFile(server,'utf8');
-  const matches = [oldRoutes,v7Routes,newRoutes].filter(routes => entry.includes(routes));
+  const matches = [oldRoutes,v7Routes,socialRoutes,newRoutes].filter(routes => entry.includes(routes));
   if (matches.length!==1 || entry.split(matches[0]).length!==2 || !entry.includes('lychee-v640/server/coexist.mjs')) {
     throw Error('Mobile 7.0: unrecognized service router. Keep the prior release.');
   }
-  const routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
+  const imported="import {mobileClientPath,mobileVary} from './lychee-v640/server/mobile-client.mjs';";
+  const files=" const file=resolve(root,'.'+page);";
+  const selection=" if(page.startsWith('/mobile/'))res.setHeader('Vary',mobileVary);\n const file=resolve(root,'.'+mobileClientPath(page,url,req.headers));";
+  let routed = installGameContentTypes(entry.replace(matches[0],newRoutes));
+  if(!routed.includes(imported)){
+    if(routed.split(files).length!==2)throw Error('Unrecognized outer mobile file resolution.');
+    routed=imported+'\n'+routed.replace(files,selection);
+  }
   const changes = [];
   // build.py stages the reviewed server files in a fresh server-v7 directory.
   const bundled = await readdir(new URL('./server-v7/',import.meta.url), {withFileTypes:true});
-  if (bundled.some(item=>!item.isFile() || !/^[a-z][a-z0-9-]*\.(mjs|json)$/.test(item.name)) ||
+  if (bundled.some(item=>!item.isFile() || !/^(?:[a-z][a-z0-9-]*\.(?:mjs|json)|painter-judge\.py|painter-(?:lamp|bell|postcard|fruit|shadow)\.webp)$/.test(item.name)) ||
       Object.keys(previous).some(name=>!bundled.some(item=>item.name===name))) {
     throw Error('Invalid mobile service bundle.');
   }
@@ -139,6 +148,7 @@ export async function install(webRoot) {
     if (error.code !== 'EEXIST') throw error;
   }
   await cp(mobile, target, { recursive: true, filter: source => !source.endsWith('app.webmanifest') });
+  await cp(new URL('./www/mobile-android-8.2.8/',import.meta.url),join(webRoot,'mobile-android-8.2.8'),{recursive:true});
   if (process.env.RENDER === 'true') {
     await cp(new URL('./www/windows-update/', import.meta.url), join(webRoot, 'windows-update'), {
       recursive: true, errorOnExist: true, force: false,

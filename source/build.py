@@ -293,7 +293,8 @@ def build(out):
     if not catalogue:
         raise ValueError("Original chat emoji categories are missing")
     chat = files["client/social-chat.js"].decode()
-    files["client/social-chat.js"] = once(chat, "/* original-emoji-categories */ []", catalogue.group(1)).encode()
+    files["client/social-chat.js"] = (once(chat, "/* original-emoji-categories */ []", catalogue.group(1))
+                                     + "\n" + (ROOT / "client/social-quick-inbox.js").read_text(encoding="utf8")).encode()
     font_files = sorted((ROOT / "client/fonts").rglob("*"))
     if not any(path.suffix == ".woff2" for path in font_files):
         raise ValueError("Missing bundled WOFF2 font")

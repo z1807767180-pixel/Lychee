@@ -222,6 +222,7 @@
     }
     function display() {
       if (dead) return;
+      main.dataset.playing=String(!!game&&!verdict(game.moves));
       if (!game) {
         status.textContent = '选择难度和先后手';
         levelSelect.value = selectedLevel;

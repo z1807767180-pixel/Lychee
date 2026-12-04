@@ -164,7 +164,7 @@
       return h(React.Fragment,null,board(g,h('span',{className:'qz-clock','aria-label':'剩余 '+count+' 秒'},ready?'…':count+' 秒')),
         h('div',{className:'qz-round'},h('b',null,'第 '+(g.round+1)+' / 5 题'),
         h('span',null,g.round===4?'末题双倍':g.question?.categoryName||'准备答题')),
-        h('section',{className:'qz-card qz-question'},h('h2',null,g.question?.prompt||'准备开局…'),
+        h('section',{className:'qz-card qz-question','data-ready':ready?'true':undefined},h('h2',null,g.question?.prompt||'准备开局…'),
           g.question?.options.map((option,i)=>{
             const mode=revealed&&i===g.answer?'correct':i===g.myChoice?'selected':'';
             return h('button',{type:'button',className:'qz-option '+mode,key:i,disabled:busy || ready || revealed || count===0 || g.myChoice!==null,

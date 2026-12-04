@@ -1,8 +1,9 @@
 import {initCircleInvitations,attachCircleInvitations,deliverCircleInvitation} from './circle-quiz-invitation.mjs';
 import {createHash,randomUUID,randomBytes} from 'node:crypto';
 import {InputError,reject,json,joinMembership,gardenText} from './accounts.mjs';
+import {chatBoundary,chatRetention} from './chat-retention.mjs';
 import {createSocialWake} from './social-wake.mjs';
-import {getDrawing,changeDrawing,readDrawingRoom,readDrawingChat} from './drawing-social.mjs';
+import {getDrawing,changeDrawing,readDrawingRoom,readDrawingChat,initDrawingPosts,drawingInfo,readDrawingChanges} from './drawing-social.mjs';
 import {socialStore} from './social-store.mjs';
 import {socialHistory} from './social-history.mjs';
 import {getPlay,changePlay,playRoom} from './social-play.mjs';
@@ -110,6 +111,19 @@ async function inviteRevision(q,account){
 async function bumpInvite(q,account){
   await q.run('INSERT INTO mc_invite_revision VALUES(?,1) ON CONFLICT(account) DO UPDATE SET revision=revision+1',account);
 }
+async function messageRevision(q,account){
+  const row=await q.first(`SELECT COALESCE((SELECT revision FROM mc_message_revision WHERE account=?),0)
+    +COALESCE((SELECT revision FROM mc_invite_revision WHERE account=?),0) AS revision`,account,account);
+  return row.revision;
+}
+async function bumpMessages(q,me,groupId,friendId){
+  await q.run(`INSERT INTO mc_message_revision(account,revision)
+    SELECT recipient,1 FROM (
+      SELECT account AS recipient FROM mc_members WHERE garden=?
+      UNION SELECT ? WHERE ? IS NOT NULL
+    ) WHERE recipient<>? ON CONFLICT(account) DO UPDATE SET revision=revision+1`,
+    groupId??null,friendId??null,friendId??null,me);
+}
 async function recallRevision(q,topic){
   return (await q.first('SELECT revision FROM mc_chat_recall_revision WHERE topic=?',topic))?.revision||0;
 }
@@ -124,7 +138,8 @@ async function messages(q,kind,scope,before,viewer,peer){
   params.unshift(viewer,viewer);
   const rows=await q.all('SELECT e.seq,e.id,e.author AS authorId,a.username AS name,e.body,e.created,CASE WHEN e.author=? THEN e.client_id END AS clientId'+attachment+' FROM mc_v8_entries e JOIN mc_accounts a ON a.id=e.author WHERE kind=? AND scope=?'+filter+' ORDER BY seq DESC LIMIT 100',...params);
   rows.reverse();
-  return {revision:await recallRevision(q,kind+':'+scope),messages:rows.map(({hasPhoto,...row})=>hasPhoto?{...row,imageUrl:'/api/v8/social?'+new URLSearchParams({view:kind==='dm'?'dmPhoto':'groupPhoto',accountId:viewer,id:kind==='dm'?peer:scope,messageId:row.id})}:row),through:rows.at(-1)?.seq??0,before:rows[0]?.seq??0};
+  const {boundary:cycle}=await q.first('SELECT boundary FROM mc_chat_cycle WHERE id=1');
+  return {cycle,revision:await recallRevision(q,kind+':'+scope),messages:rows.map(({hasPhoto,...row})=>hasPhoto?{...row,imageUrl:'/api/v8/social?'+new URLSearchParams({view:kind==='dm'?'dmPhoto':'groupPhoto',accountId:viewer,id:kind==='dm'?peer:scope,messageId:row.id})}:row),through:rows.at(-1)?.seq??0,before:rows[0]?.seq??0};
 }
 function legacyCursor(rows){
   const last=rows.at(-1);
@@ -213,19 +228,20 @@ async function get(q,session,params,history){
     return {code:saved?.code||null};
   }
   if(view==='home'){
-    const [groupRows,friends,requests,goals,originalGoals,plant,feedState,questionState]=await Promise.all([
+    const [groupRows,friends,requests,goals,originalGoals,plant,feedState,questionState,cycle,invites,inboxRevision,drawing]=await Promise.all([
       q.all(groupSelect+' ORDER BY g.name,g.id',me),
       q.all(friendsCte+"SELECT a.id,a.username AS name,(SELECT COUNT(*) FROM mc_v8_entries e WHERE e.kind='dm' AND e.author=a.id AND e.scope=MIN(a.id,me)||':'||MAX(a.id,me) AND e.seq>COALESCE((SELECT through FROM mc_v8_reads r WHERE r.account=me AND r.scope='dm:'||a.id),0)) AS unread FROM peers JOIN mc_accounts a ON a.id=peers.id,viewer ORDER BY a.username",me),
       q.all("SELECT a.id,a.username AS name,CASE WHEN f.sender=? THEN 'outgoing' ELSE 'incoming' END AS direction FROM mc_v8_friends f JOIN mc_accounts a ON a.id=CASE WHEN f.lo=? THEN f.hi ELSE f.lo END WHERE f.accepted=0 AND (f.lo=? OR f.hi=?) ORDER BY a.username",me,me,me,me),
       q.all("SELECT id,title,body,due,created,'account' AS source FROM mc_v8_goals WHERE account=?",me),
-      history.goals(q,me),tree(q,me),feedInfo(q,me,'feed'),feedInfo(q,me,'questions')]);
+      history.goals(q,me),tree(q,me),feedInfo(q,me,'feed'),feedInfo(q,me,'questions'),
+      q.first('SELECT boundary FROM mc_chat_cycle WHERE id=1'),inviteRevision(q,me),messageRevision(q,me),drawingInfo(q,me)]);
     const groups=groupRows.map(g=>groupFields(g,me));
     await attachCircleInvitations(q,me,groups);
     const self={id:me,name:session.username};
     const [plans]=await Promise.all([planList(q,me,groups,goals,originalGoals,history),addPreviews(q,me,groups,friends,history),stylePeople(q,history,me,[self,...friends,...requests])]);
     const feed=feedState.unread,questions=questionState.unread;
-    return {me:self,inviteRevision:await inviteRevision(q,me),accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
-      unread:{feed,questions,garden:feed+questions,groups:groups.reduce((n,g)=>n+g.unread,0),private:friends.reduce((n,f)=>n+f.unread,0)}};
+    return {me:self,chatCycle:cycle.boundary,inviteRevision:invites,messageRevision:inboxRevision,drawingRevision:drawing.revision,accountToolsGardenId:accountToolsGarden(me),groups,friends,requests,...plans,tree:plant,
+      unread:{feed,questions,drawing:drawing.unread,garden:feed+questions+drawing.unread,groups:groups.reduce((n,g)=>n+g.unread,0),private:friends.reduce((n,f)=>n+f.unread,0)}};
   }
   if(view==='group'){
     const g=await group(q,me,id),page=await messages(q,'group',id,params.get('before'),me);
@@ -547,17 +563,20 @@ async function change(q,session,p,history){
 export async function createSocial(options){
   const store=await socialStore(options),history=socialHistory(options.dataDir),wake=createSocialWake();
   await initCircleInvitations(store);
-  return {circleQuizInvite:(member,id,guestSlot)=>deliverCircleInvitation(store,wake,bumpInvite,member,id,guestSlot),close:()=>{wake.close();return store.close();},invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
+  await initDrawingPosts(store);
+  const retention=await chatRetention(store,options.dataDir);
+  return {ensureRetention:retention.ensure,circleQuizInvite:(member,id,guestSlot)=>deliverCircleInvitation(store,wake,bumpInvite,member,id,guestSlot),close:async()=>{wake.close();await retention.close();return store.close();},invalidateProfile:garden=>history.invalidate(garden),async handle(request,session){
     try{
       const params=new URL(request.url).searchParams;
       if(params.get('accountId')!==session.accountId)reject(403,'账号已切换，请重新打开');
       const view=params.get('view');
-      if(request.method==='GET'&&view==='inviteChanges'){
+      if(request.method==='GET'&&['inviteChanges','messageChanges'].includes(view)){
+        const message=view==='messageChanges';
         const me=session.accountId,after=Number(params.get('after'));
-        if(!Number.isSafeInteger(after)||after<0)reject(400,'邀请位置无效');
+        if(!Number.isSafeInteger(after)||after<0)reject(400,'消息位置无效');
         const wait=wake.watch('invite:'+me,request.signal);
         try{
-          const current=()=>store.transaction(false,q=>inviteRevision(q,me));
+          const current=()=>store.transaction(false,q=>message?messageRevision(q,me):inviteRevision(q,me));
           let revision=await current();
           if(revision===after&&!request.signal.aborted){await wait.promise;if(!request.signal.aborted)revision=await current();}
           return json({revision});
@@ -569,8 +588,10 @@ export async function createSocial(options){
         const me=session.accountId,scope=kind==='group'?id:pair(me,id).join(':');
         const current=()=>store.transaction(false,async q=>{
           if(kind==='group')await group(q,me,id);else await friend(q,me,id);
-          const last=await q.first('SELECT MAX(seq) AS seq FROM mc_v8_entries WHERE kind=? AND scope=?',kind,scope);
-          if((last.seq||0)<=through&&(!params.has('revision')||Number(params.get('revision'))===await recallRevision(q,kind+':'+scope)))return null;
+          const last=await q.first('SELECT MAX(seq) AS seq,(SELECT boundary FROM mc_chat_cycle WHERE id=1) AS cycle FROM mc_v8_entries WHERE kind=? AND scope=?',kind,scope);
+          if((!params.has('cycle')||Number(params.get('cycle'))===last.cycle)&&(last.seq||0)<=through&&
+            (!params.has('revision')||Number(params.get('revision'))===await recallRevision(q,kind+':'+scope))&&
+            (kind!=='group'||!params.has('legacyThrough')||params.get('legacyThrough')===legacyCursor(await history.chat(q,id,me))))return null;
           return get(q,session,new URLSearchParams({view:kind,id}),history);
         });
         const waiting=wake.watch(kind+':'+scope,request.signal);
@@ -626,17 +647,25 @@ export async function createSocial(options){
       }
       if(['playRoom','playPractice'].includes(params.get('view')))return await playRoom(request,session,store,options.domains);
       if(request.method==='GET'&&view==='drawChat')return json(await readDrawingChat(store,session.accountId,params,wake,request.signal));
+      if(request.method==='GET'&&view==='drawChanges')return json(await readDrawingChanges(store,session.accountId,params,wake,request.signal));
       if(request.method==='GET'&&params.get('view')==='drawRoom')return json(await readDrawingRoom(store,session.accountId,params));
       if(request.method==='GET')return json(await store.transaction(['playLobby','playMatch'].includes(params.get('view')),q=>get(q,session,params,history)));
       if(request.method!=='POST')reject(405,'不支持此操作');
       const p=await request.json().catch(()=>null);
       if(!p||typeof p!=='object'||Array.isArray(p))reject(400,'请求内容无效');
       const invitation=p.action==='drawInvite'||p.action==='playInvite';
-      const result=await store.transaction(true,async q=>{
+      const committed=await store.transaction(true,async q=>{
         const changed=await change(q,session,p,history);
         if(invitation&&!changed.already)await bumpInvite(q,p.friendId);
-        return changed;
+        const message=p.action==='message'||p.action==='recallDm';
+        if(message)await bumpMessages(q,session.accountId,p.groupId,p.friendId);
+        const recipients=message&&p.groupId?await q.all('SELECT account FROM mc_members WHERE garden=? AND account<>?',p.groupId,session.accountId):[];
+        return {changed,recipients};
       });
+      const {changed:{drawingWake,...result},recipients}=committed;
+      for(const account of drawingWake||[])wake.signal('draw-feed:'+account);
+      for(const row of recipients)wake.signal('invite:'+row.account);
+      if(p.action==='message'&&!p.groupId||p.action==='recallDm')wake.signal('invite:'+p.friendId);
       if(invitation&&!result.already)wake.signal('invite:'+p.friendId);
       if(p.action==='message'||p.action==='recallDm'||p.action==='drawInvite'||p.action==='playInvite'){
         const topic=p.groupId?'group:'+p.groupId:'dm:'+pair(session.accountId,p.friendId).join(':');
@@ -645,7 +674,7 @@ export async function createSocial(options){
       if(p.action==='drawPlay'&&p.op==='chat'||p.action==='drawLeave')wake.signal('draw:'+p.id);
       if(p.action==='message' && p.groupId && options.publish){
         const row=await store.transaction(false,q=>q.first("SELECT e.id,e.body,e.created,m.slot,(SELECT jpeg FROM mc_v813_dm_photo WHERE entry=e.id) AS picture FROM mc_v8_entries e JOIN mc_v8_legacy_delivery d ON e.id=d.entry AND d.delivered=0 AND d.recalled=0 JOIN mc_members m ON m.garden=e.scope AND m.account=e.author WHERE e.id=? AND e.author=? AND e.scope=?",result.id,session.accountId,p.groupId));
-        if(row&&day()===new Date(row.created+28800000).toISOString().slice(0,10)){
+        if(row&&row.created>=chatBoundary(Date.now())){
           await options.publish(request,session,p.groupId,row);
           await store.transaction(true,q=>q.run('UPDATE mc_v8_legacy_delivery SET delivered=1 WHERE entry=?',row.id));
         }
@@ -656,6 +685,13 @@ export async function createSocial(options){
       console.error('Social service unavailable:',error.name);
       return json({error:'暂时无法同步，请重试。'},503);
     }
+  },async legacyMessage(member){
+    const recipients=await store.transaction(true,async q=>{
+      await bumpMessages(q,member.accountId,member.gardenId);
+      return q.all('SELECT account FROM mc_members WHERE garden=? AND account<>?',member.gardenId,member.accountId);
+    });
+    for(const row of recipients)wake.signal('invite:'+row.account);
+    wake.signal('group:'+member.gardenId);
   },async recall(member,id){
     const parts=typeof id==='string'?id.split('.'):[];
     if(parts.length!==3||parts[1]!==String(member.slot)||!uuid.test(parts[2]))return;

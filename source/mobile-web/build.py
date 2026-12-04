@@ -17,13 +17,17 @@ from windows_updates import prepare as prepare_windows_updates
 from android_updates import prepare as prepare_android_updates
 from wheel_art import include_wheel_art
 from legacy_webview import prepare_legacy_webview
+from painter_build import mobile_painter, painter_service
+from android_web import stage_android_web
 
 SHARED = re.compile(rb"""(?<=[("'\x60])/((?:client|launch|scenes)/|windows/(?:team-share|workspace-nav)\.js|(?:app\.css|camp\.webp|meadow\.webp)\b)""")
 
 SERVER_MODULES = (
     "soup-categories", "index", "accounts", "turso-accounts", "domains", "ai-quota", "diet-store", "diet-vision", "diet-vision-result",
     "notification-source", "notify-push", "notify-push-transport", "notices", "quiz-game", "quiz-rounds",
-    "social", "social-wake", "circle-quiz-invitation", "social-store", "social-history", "social-play", "drawing-game", "drawing-words", "drawing-social",
+    "painter-cases", "painter-game", "painter-library", "painter-pixels", "painter-provider",
+    "social", "chat-retention", "social-wake", "circle-quiz-invitation", "social-store", "social-history", "social-play", "drawing-game", "drawing-words", "drawing-social",
+    "mobile-client",
 )
 
 
@@ -31,6 +35,7 @@ def build(out):
     with tempfile.TemporaryDirectory() as tmp:
         files = pack_checkout(Path(tmp) / "mobile.zip")
     files["client/social-tools-runtime.js"] = direct_runtime(files)
+    mobile_painter(files)
     shared_version = files["mobile/version.txt"].strip()
     rows = releases()
     version = rows[0]["version"]
@@ -77,6 +82,7 @@ def build(out):
     prepare_legacy_webview(out / 'mobile')
     # The reviewed game bundle contains its own engine; keep its exact release bytes.
     shutil.copytree(HERE / 'lychee-run', out / 'mobile/lychee-run')
+    stage_android_web(out)
     if out.name == "www":
         if os.environ.get("RENDER") == "true":
             prepare_windows_updates(ROOT / "distribution/windows/stable.json", out / "windows-update")
@@ -94,6 +100,7 @@ def build(out):
                 target.write_text(account_catalog(src.read_text(encoding="utf8"), rows), encoding="utf8")
             else:
                 shutil.copyfile(src, target)
+        painter_service(ROOT / "source/server", services)
     print(f"Prepared {sum(path.is_file() for path in out.rglob('*'))} mobile assets for {version}")
 
 

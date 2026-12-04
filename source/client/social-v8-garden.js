@@ -26,7 +26,7 @@
     for(const [kind,column] of Object.entries(columns)){
       section.append(tile(ui,column.label,column.summary,column.image,()=>ui.go('feed',{kind}),ui.home.unread[kind]));
     }
-    if(ui.drawingEnabled){const drawing=tile(ui,'画里有话','给好友留幅画','',()=>ui.go('drawFeed'));drawing.querySelector('img').src='/client/draw-icon.webp';section.append(drawing);}
+    if(ui.drawingEnabled){const drawing=tile(ui,'画里有话','给好友留幅画','',()=>ui.go('drawFeed'),ui.home.unread.drawing);drawing.querySelector('img').src='/client/draw-icon.webp';section.append(drawing);}
     section.append(tile(ui,'约定','我的计划与共同计划','tile-goal.webp',()=>ui.go('goals')),
       tile(ui,'荔枝树','我的树与好友小院','tile-tree.webp',()=>ui.go('tree')));
     ui.main.append(section);
